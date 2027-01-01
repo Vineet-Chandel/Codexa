@@ -70,22 +70,22 @@ export default function CodeBlock({ rawCode, language = "code", filename = null 
         : codeContent;
 
     return (
-        <div className="my-3.5 rounded-2xl overflow-hidden bg-[#111116]/90 backdrop-blur-md shadow-[0_8px_30px_rgba(0,0,0,0.4)] font-mono text-xs sm:text-[13px] group/code transition-all duration-200">
+        <div className="my-4 rounded-2xl overflow-hidden bg-[#111116]/90 backdrop-blur-md shadow-[0_8px_30px_rgba(0,0,0,0.4)] font-mono text-[18px] sm:text-[19.5px] group/code transition-all duration-200">
             {/* Code Block Header */}
-            <div className="flex items-center justify-between px-3.5 py-2 bg-[#17171e]/80 text-theme-text-muted select-none">
-                <div className="flex items-center gap-2 min-w-0">
+            <div className="flex items-center justify-between px-4 py-3 bg-[#17171e]/80 text-theme-text-muted select-none">
+                <div className="flex items-center gap-2.5 min-w-0">
                     {detectedFilename ? (
-                        <div className="flex items-center gap-1.5 text-zinc-200 font-sans text-xs font-medium truncate">
-                            <FileCode className="w-3.5 h-3.5 text-zinc-300 flex-shrink-0" />
+                        <div className="flex items-center gap-2 text-zinc-200 font-sans text-[18px] font-medium truncate">
+                            <FileCode className="w-[18px] h-[18px] text-zinc-300 flex-shrink-0" />
                             <span className="truncate">{detectedFilename}</span>
                         </div>
                     ) : (
-                        <div className="flex items-center gap-1.5 font-semibold text-zinc-300 uppercase tracking-wider text-[11px]">
-                            <Code className="w-3.5 h-3.5 text-zinc-300" />
+                        <div className="flex items-center gap-2 font-semibold text-zinc-300 uppercase tracking-wider text-[16.5px]">
+                            <Code className="w-[18px] h-[18px] text-zinc-300" />
                             <span>{cleanLang || "CODE"}</span>
                         </div>
                     )}
-                    <span className="text-[10px] text-theme-text-disabled hidden sm:inline px-1.5 py-0.5 rounded bg-white/[0.04]">
+                    <span className="text-[15px] text-theme-text-disabled hidden sm:inline px-2 py-0.5 rounded bg-white/[0.04]">
                         {lineCount} {lineCount === 1 ? "line" : "lines"}
                     </span>
                 </div>
@@ -93,7 +93,7 @@ export default function CodeBlock({ rawCode, language = "code", filename = null 
                 <div className="flex items-center gap-1.5">
                     <button
                         onClick={handleCopy}
-                        className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.05] hover:bg-white/10 text-theme-text-secondary hover:text-theme-text-primary transition-all text-xs font-medium cursor-pointer"
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/10 text-theme-text-secondary hover:text-theme-text-primary transition-all text-[18px] font-medium cursor-pointer"
                         title="Copy code"
                     >
                         {copied ? (
@@ -123,7 +123,7 @@ export default function CodeBlock({ rawCode, language = "code", filename = null 
                             paddingRight: "1em",
                             color: "rgba(255, 255, 255, 0.2)",
                             userSelect: "none",
-                            fontSize: "11px",
+                            fontSize: "16.5px",
                         }}
                         customStyle={{
                             margin: 0,
@@ -147,9 +147,9 @@ export default function CodeBlock({ rawCode, language = "code", filename = null 
                     <div className="absolute bottom-0 inset-x-0 h-20 bg-gradient-to-t from-[#111116] via-[#111116]/90 to-transparent flex items-end justify-center pb-2">
                         <button
                             onClick={() => setIsExpanded(true)}
-                            className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 hover:bg-white/30 text-zinc-300 hover:text-theme-text-primary text-xs font-semibold shadow-lg backdrop-blur-md transition-all cursor-pointer"
+                            className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/20 hover:bg-white/30 text-zinc-300 hover:text-theme-text-primary text-[18px] font-semibold shadow-lg backdrop-blur-md transition-all cursor-pointer"
                         >
-                            <ChevronDown className="w-3.5 h-3.5" />
+                            <ChevronDown className="w-[18px] h-[18px]" />
                             <span>Expand {lineCount - 25} more lines</span>
                         </button>
                     </div>
@@ -158,12 +158,12 @@ export default function CodeBlock({ rawCode, language = "code", filename = null 
 
             {/* Collapse footer when expanded */}
             {isLongCode && isExpanded && (
-                <div className="flex justify-center py-1.5 bg-[#14141a]">
+                <div className="flex justify-center py-2 bg-[#14141a]">
                     <button
                         onClick={() => setIsExpanded(false)}
-                        className="flex items-center gap-1 text-[11px] text-theme-text-muted hover:text-zinc-300 transition-colors font-medium cursor-pointer"
+                        className="flex items-center gap-1.5 text-[16.5px] text-theme-text-muted hover:text-zinc-300 transition-colors font-medium cursor-pointer"
                     >
-                        <ChevronUp className="w-3.5 h-3.5" />
+                        <ChevronUp className="w-[18px] h-[18px]" />
                         <span>Collapse code</span>
                     </button>
                 </div>

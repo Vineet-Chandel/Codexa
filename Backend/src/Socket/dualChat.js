@@ -7,6 +7,7 @@ const { authenticateSocket } = require("./Auth/authenticateSocket");
 const cookie = require("cookie");
 const typingHandler = require("./Handlers/typingHandler");
 const messageHandler = require("./Handlers/messageHandler");
+const { handleAIRequest, handleAICancel, handleAIResume } = require("./Handlers/aiStreamHandler");
 const {
     getOnlineUsers,
     addSocket,
@@ -117,6 +118,21 @@ module.exports = (server) => {
                         visible: data.visible !== false,
                         active: data.state !== "idle",
                     });
+                    break;
+                }
+                case "ai:request": {
+                    // Do not await so concurrent ai:cancel / ai:resume frames process immediately
+                    handleAIRequest(socket, data).catch((err) => {
+                        console.error("❌ ai:request error:", err?.message);
+                    });
+                    break;
+                }
+                case "ai:cancel": {
+                    handleAICancel(socket, data);
+                    break;
+                }
+                case "ai:resume": {
+                    handleAIResume(socket, data);
                     break;
                 }
                 default: {

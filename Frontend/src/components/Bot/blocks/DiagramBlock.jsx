@@ -16,31 +16,33 @@ import {
     Target
 } from "lucide-react";
 
-// Initialize mermaid once with custom sleek dark theme
+// Initialize mermaid once with crisp Obsidian + Vercel Blue flowchart theme
 mermaid.initialize({
     startOnLoad: false,
     theme: "dark",
     themeVariables: {
         darkMode: true,
-        background: "#0c0c10",
-        primaryColor: "#d4d4d8",
+        background: "#0b0c0f",
+        primaryColor: "#0c2345",
         primaryTextColor: "#f4f4f5",
-        primaryBorderColor: "#a1a1aa",
-        lineColor: "#e4e4e7",
-        secondaryColor: "#1e1b4b",
-        tertiaryColor: "#18181b",
-        textColor: "#e4e4e7",
-        mainBkg: "#181820",
-        nodeBorder: "#a1a1aa",
-        clusterBkg: "rgba(24, 24, 32, 0.7)",
-        clusterBorder: "rgba(255, 255, 255, 0.4)",
+        primaryBorderColor: "#0070F3",
+        lineColor: "#52525b",
+        secondaryColor: "#111622",
+        tertiaryColor: "#14171f",
+        textColor: "#f4f4f5",
+        mainBkg: "#0c2345",
+        nodeBorder: "#0070F3",
+        clusterBkg: "rgba(16, 22, 34, 0.75)",
+        clusterBorder: "rgba(50, 145, 255, 0.35)",
         fontFamily: "ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+        fontSize: "14px",
     },
     securityLevel: "loose",
     flowchart: {
         curve: "basis",
         htmlLabels: true,
         useMaxWidth: true,
+        padding: 14,
     },
 });
 
@@ -101,8 +103,11 @@ export default function DiagramBlock({ rawCode, isStreaming = false }) {
             try {
                 // Preprocess Mermaid code to auto-fix common syntax errors (like unquoted labels with parentheses)
                 let preprocessedCode = cleanCode;
-                // Fix unquoted square bracket nodes: ID[Text with (parens)] -> ID["Text with (parens)"]
-                preprocessedCode = preprocessedCode.replace(/([a-zA-Z0-9_-]+)\[([^"\]]+)\]/g, '$1["$2"]');
+                // Fix unquoted square bracket labels containing parens, skipping quoted ["..."], cylinder [(...)], and subroutine [[...]]
+                preprocessedCode = preprocessedCode.replace(
+                    /([a-zA-Z0-9_-]+)\[(?!\s*["(\[])([^\]\n]+)\]/g,
+                    '$1["$2"]',
+                );
 
                 // Ensure mermaid can parse the syntax
                 const parseResult = await mermaid.parse(preprocessedCode).catch((err) => err);
@@ -409,44 +414,44 @@ export default function DiagramBlock({ rawCode, isStreaming = false }) {
     }, [isFullscreen]);
 
     return (
-        <div className="my-4 rounded-2xl overflow-hidden bg-[#0d0d12]/90 backdrop-blur-md shadow-[0_10px_35px_rgba(0,0,0,0.5)] font-sans text-xs transition-all duration-300">
+        <div className="my-4 rounded-2xl overflow-hidden bg-[#0d0d12]/90 backdrop-blur-md shadow-[0_10px_35px_rgba(0,0,0,0.5)] font-sans text-[18px] transition-all duration-300">
             {/* Standard Header / Toolbar */}
-            <div className="flex items-center justify-between px-4 py-2.5 bg-[#14141d]/80 text-theme-text-muted select-none">
-                <div className="flex items-center gap-2">
-                    <div className="p-1 rounded-lg bg-white/20 text-zinc-300">
-                        <Network className="w-3.5 h-3.5" />
+            <div className="flex items-center justify-between px-5 py-3.5 bg-[#14141d]/80 text-theme-text-muted select-none">
+                <div className="flex items-center gap-2.5">
+                    <div className="p-1.5 rounded-lg bg-white/20 text-zinc-300">
+                        <Network className="w-[18px] h-[18px]" />
                     </div>
-                    <span className="font-semibold text-zinc-200 tracking-wide text-xs">
+                    <span className="font-semibold text-zinc-200 tracking-wide text-[18px]">
                         Architecture & Flow Diagram
                     </span>
                 </div>
 
-                <div className="flex items-center gap-1 sm:gap-2">
+                <div className="flex items-center gap-1.5 sm:gap-2.5">
                     {/* Preview / Source Tab Switcher */}
-                    <div className="flex items-center bg-theme-bg-primary/40 p-0.5 rounded-lg">
+                    <div className="flex items-center bg-theme-bg-primary/40 p-1 rounded-lg">
                         <button
                             onClick={() => setViewMode("preview")}
-                            className={`flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium transition-all ${
+                            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[16.5px] font-medium transition-all ${
                                 viewMode === "preview" ? "bg-white text-black shadow-sm" : "text-theme-text-muted hover:text-zinc-200"
                             }`}
                         >
-                            <Eye className="w-3 h-3" />
+                            <Eye className="w-4 h-4" />
                             <span>Preview</span>
                         </button>
                         <button
                             onClick={() => setViewMode("source")}
-                            className={`flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium transition-all ${
+                            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[16.5px] font-medium transition-all ${
                                 viewMode === "source" ? "bg-white text-black shadow-sm" : "text-theme-text-muted hover:text-zinc-200"
                             }`}
                         >
-                            <Code className="w-3 h-3" />
+                            <Code className="w-4 h-4" />
                             <span>Source</span>
                         </button>
                     </div>
 
                     <button
                         onClick={handleCopy}
-                        className="flex items-center gap-1 px-2 py-1 rounded-lg bg-white/[0.05] hover:bg-white/10 text-theme-text-secondary hover:text-theme-text-primary transition-all text-xs cursor-pointer"
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/10 text-theme-text-secondary hover:text-theme-text-primary transition-all text-[18px] cursor-pointer"
                         title="Copy Mermaid source"
                     >
                         {copied ? (

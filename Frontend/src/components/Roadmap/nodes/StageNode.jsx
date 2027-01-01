@@ -1,63 +1,52 @@
-import React, { memo } from 'react';
+import { memo } from 'react';
 import { Handle, Position } from '@xyflow/react';
+import { Check } from 'lucide-react';
 
 /**
- * Stage Node — Major milestone on the central spine.
- * Yellow/amber fill, bold text, centered on the roadmap spine.
+ * Stage Node — Major milestone pill along the center dark-obsidian spine.
  */
 const StageNode = memo(function StageNode({ data, selected }) {
-    const statusStyles = {
-        'completed': 'bg-[#0070F3]/10 border-[#0070F3] text-[#0060DF]',
-        'in-progress': 'bg-[#0070F3]/10 border-[#0070F3] text-[#0060DF]',
-        'not-started': 'bg-[#0070F3]/10 border-[#3291FF] text-[#0060DF]',
-        'locked': 'bg-gray-100 border-gray-300 text-gray-500',
-    };
-
     const status = data.status || 'not-started';
-    const baseStyle = statusStyles[status] || statusStyles['not-started'];
+    const isCompleted = status === 'completed';
+    const isInProgress = status === 'in-progress';
 
     return (
         <div
-            className={`
-                relative px-6 py-3.5 rounded-xl border-2 font-semibold text-center
-                shadow-sm transition-all duration-200 min-w-[200px] max-w-[240px]
-                ${baseStyle}
-                ${selected ? 'ring-2 ring-blue-500 ring-offset-2 ring-offset-white shadow-lg scale-105' : ''}
-                ${data.isRecommended ? 'ring-2 ring-blue-400 ring-offset-1 ring-offset-white' : ''}
-                cursor-pointer hover:shadow-md hover:scale-[1.02]
-            `}
+            className={`relative px-5 py-3.5 rounded-2xl border text-center transition-all duration-200 w-[250px] ${
+                isCompleted
+                    ? 'bg-[#0070F3]/18 border-[#0070F3]/65 text-white shadow-[0_0_24px_rgba(0,112,243,0.18)]'
+                    : isInProgress
+                      ? 'bg-[#0e1420] border-[#0070F3]/60 text-white animate-pulse-subtle'
+                      : 'bg-[#10141c] border-[#0070F3]/40 text-zinc-100 hover:border-[#3291FF]/80'
+            } ${selected ? 'ring-2 ring-[#3291FF] ring-offset-2 ring-offset-[#07080a] scale-[1.03]' : 'hover:scale-[1.015]'}`}
         >
-            <Handle type="target" position={Position.Top} className="!bg-amber-400 !border-amber-600 !w-2 !h-2" />
-            
+            <Handle type="target" position={Position.Top} className="!bg-[#0070F3] !border-[#3291FF] !w-2 !h-2" />
+            <Handle type="source" position={Position.Left} id="left" className="!bg-[#3291FF] !border-[#0070F3] !w-2 !h-2" />
+            <Handle type="source" position={Position.Right} id="right" className="!bg-[#3291FF] !border-[#0070F3] !w-2 !h-2" />
+
             <div className="flex flex-col items-center gap-1">
-                <span className="text-[15px] font-bold leading-tight tracking-tight">
+                <div className="flex items-center gap-1.5">
+                    <span className="text-[10px] font-mono font-bold uppercase tracking-[0.14em] text-[#3291FF]">
+                        Phase {(data.stageIndex ?? 0) + 1}
+                    </span>
+                    {data.topicCount > 0 && (
+                        <span className="text-[10px] font-mono text-zinc-500">
+                            · {data.topicCount}
+                        </span>
+                    )}
+                </div>
+                <span className="text-[13.5px] font-bold leading-snug tracking-tight text-white line-clamp-2">
                     {data.label}
                 </span>
-                {data.description && (
-                    <span className="text-[11px] font-normal opacity-60 leading-snug line-clamp-1">
-                        {data.description}
-                    </span>
-                )}
             </div>
 
-            {/* Status indicators */}
-            {status === 'completed' && (
-                <div className="absolute -top-2 -right-2 w-5 h-5 bg-[#0070F3] rounded-full flex items-center justify-center shadow-sm">
-                    <svg className="w-3 h-3 text-theme-text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                    </svg>
-                </div>
+            {isCompleted && (
+                <span className="absolute -top-2 -right-2 w-5 h-5 bg-[#0070F3] rounded-full flex items-center justify-center shadow-md">
+                    <Check className="w-3 h-3 text-white" strokeWidth={3} />
+                </span>
             )}
 
-            {data.isRecommended && status !== 'completed' && (
-                <div className="absolute -top-2 -right-2 w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center shadow-sm">
-                    <svg className="w-3 h-3 text-theme-text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                    </svg>
-                </div>
-            )}
-
-            <Handle type="source" position={Position.Bottom} className="!bg-amber-400 !border-amber-600 !w-2 !h-2" />
+            <Handle type="source" position={Position.Bottom} className="!bg-[#0070F3] !border-[#3291FF] !w-2 !h-2" />
         </div>
     );
 });

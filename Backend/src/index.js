@@ -2,6 +2,7 @@ require("dotenv").config();
 const express = require("express");
 const Codexa = require("./configs/Database");
 const app = express();
+app.disable("x-powered-by");
 app.set("trust proxy", 1);
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
@@ -10,16 +11,43 @@ const http = require("http");
 const server = http.createServer(app);
 require("./Socket/dualChat")(server);
 
+// Baseline HTTP security headers (no external dependency required)
+app.use((req, res, next) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("X-Frame-Options", "DENY");
+    res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+    res.setHeader("X-XSS-Protection", "0");
+    if (process.env.NODE_ENV === "production") {
+        res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+    }
+    next();
+});
+
 app.use(express.json({
     verify: (req, res, buf) => {
         req.rawBody = buf;
     }
 }));
 app.use(cookieParser());
+
+const allowedOrigins = Array.from(
+    new Set(
+        [process.env.AT_FRONT, process.env.AT_SYSTEM_API]
+            .filter(Boolean)
+            .map((origin) => origin.replace(/\/+$/, ""))
+    )
+);
+
 app.use(
     cors({
-        origin: process.env.AT_FRONT,
-        // origin: process.env.AT_SYSTEM_API,
+        origin: (origin, callback) => {
+            if (!origin) return callback(null, true);
+            const normalized = origin.replace(/\/+$/, "");
+            if (allowedOrigins.includes(normalized)) {
+                return callback(null, true);
+            }
+            return callback(new Error("Origin not allowed by CORS"));
+        },
         credentials: true
     })
 );
@@ -129,6 +157,34 @@ const PORT = process.env.PORT || 8000;
 
         await redis.connect();
         console.log("✅ Redis connected successfully");
+
+        const { attachRedisSync, keyPool, validateAIConfig, shutdownAI } = require("./services/ai/aiRouter");
+        const aiConfigCheck = validateAIConfig();
+        if (!aiConfigCheck.ok) {
+            for (const errMsg of aiConfigCheck.errors) console.error(`[AIRouter] Config error: ${errMsg}`);
+        }
+        for (const warnMsg of aiConfigCheck.warnings) {
+            console.warn(`[AIRouter] Config warning: ${warnMsg}`);
+        }
+        keyPool.ensureInitialized();
+        if (await attachRedisSync(redis)) {
+            console.log("✅ AI Router Redis authoritative cooldown sync enabled");
+        }
+
+        const handleShutdown = async (sig) => {
+            console.log(`[Server] Received ${sig}, draining connections...`);
+            await shutdownAI().catch(() => {});
+            server.close(() => {
+                if (redis.isOpen) {
+                    redis.quit().finally(() => process.exit(0));
+                } else {
+                    process.exit(0);
+                }
+            });
+            setTimeout(() => process.exit(0), 5_000).unref();
+        };
+        process.once("SIGTERM", () => handleShutdown("SIGTERM"));
+        process.once("SIGINT", () => handleShutdown("SIGINT"));
 
         if (process.env.ELEVENLABS_API_KEY) {
             console.log("✅ ElevenLabs API key: configured");

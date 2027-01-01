@@ -75,10 +75,10 @@ const CreateGoalBlock = ({ urlParams }) => {
                 disabled={status === 'creating'}
                 className={`w-full py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 text-[13px] font-bold transition-all ${
                     status === 'success' 
-                        ? 'bg-[#0070F3]/10 text-[#3291FF] border border-[#0070F3]/20 shadow-[0_0_15px_rgba(34,197,94,0.15)]'
+                        ? 'bg-[#0070F3]/12 text-[#3291FF] border border-[#0070F3]/30'
                         : status === 'error'
                         ? 'bg-red-500/10 text-red-400 border border-red-500/20'
-                        : 'bg-white hover:bg-zinc-200 text-black shadow-md hover:shadow-lg'
+                        : 'bg-white hover:bg-zinc-200 text-black'
                 }`}
             >
                 {status === 'idle' && (

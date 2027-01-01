@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from "react";
+import { motion } from "framer-motion";
 import { ArrowLeft, ArrowUpRight, Pause, Play, Table } from "lucide-react";
 
 const CANVAS_W = 656;
@@ -263,6 +264,7 @@ const DataModelsGraphPreview = () => {
   const arrowDimId = `${uid}-dm-dim`;
   const arrowBrightId = `${uid}-dm-bright`;
   const hiddenFieldCount = Math.max(0, model.fieldCount - model.fields.length);
+  const activeOutgoing = outgoingNodes[highlightedIdx] || outgoingNodes[0];
 
   return (
     <div
@@ -276,39 +278,39 @@ const DataModelsGraphPreview = () => {
       role="region"
       aria-label="Interactive data models relation graph preview"
     >
-      {/* Subtle monochrome dot grid matching DataArchitecture.jsx */}
+      {/* Subtle monochrome dot grid matching analytics preview (zero blur) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.085)_1px,transparent_1px)] bg-[size:22px_22px]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.065)_1px,transparent_1px)] bg-[size:22px_22px]"
       />
 
-      {/* Soft centered radial glow behind the focused model */}
-      <div
+      {/* Top flat sheen hairline matching analytics preview */}
+      <span
         aria-hidden="true"
-        className="dm-spotlight pointer-events-none absolute inset-0 m-auto w-[460px] h-[340px] max-w-full rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.075)_0%,rgba(255,255,255,0.02)_45%,transparent_72%)]"
+        className="pointer-events-none absolute inset-x-8 top-0 z-20 h-px bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.22),transparent)]"
       />
 
-      {/* Edge vignettes so graph dissolves cleanly into frame */}
+      {/* Edge vignettes so graph dissolves cleanly into flat frame */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-10 bg-[linear-gradient(to_bottom,#070709_0%,transparent_12%,transparent_84%,#070709_100%)]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-10 bg-[linear-gradient(to_right,rgba(7,7,9,0.72)_0%,transparent_6%,transparent_94%,rgba(7,7,9,0.72)_100%)]"
+        className="pointer-events-none absolute inset-0 z-10 bg-[linear-gradient(to_right,rgba(7,7,9,0.52)_0%,transparent_4%,transparent_96%,rgba(7,7,9,0.52)_100%)]"
       />
 
-      {/* Top HUD mirroring DataArchitecture.jsx floating navigation pill */}
+      {/* Flat monochrome top HUD with live relation readout */}
       <div className="absolute top-3.5 left-3.5 right-3.5 z-20 flex items-center justify-between gap-2 pointer-events-none">
-        <div className="pointer-events-auto inline-flex items-center gap-1.5 rounded-xl bg-[#0c0d11] border border-white/10 px-1.5 py-1 max-w-[74%]">
+        <div className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-[#111216] border border-white/[0.1] px-1.5 py-1 max-w-[74%]">
           <button
             type="button"
             onClick={() => selectModel("EvidenceSubmission")}
             disabled={activeModelKey === "EvidenceSubmission"}
-            className={`inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[10.5px] font-medium transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/60 ${
+            className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-medium transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/60 ${
               activeModelKey === "EvidenceSubmission"
-                ? "text-zinc-400 cursor-default"
-                : "bg-white/[0.08] text-zinc-200 hover:bg-white hover:text-black cursor-pointer"
+                ? "text-zinc-500 cursor-default"
+                : "bg-white/[0.08] text-zinc-200 hover:bg-white hover:text-[#09090b] cursor-pointer"
             }`}
           >
             <ArrowLeft className="w-3 h-3" />
@@ -317,18 +319,20 @@ const DataModelsGraphPreview = () => {
           <span className="text-[11px] font-semibold tracking-tight text-white truncate px-0.5">
             {model.name}
           </span>
-          <span className="hidden sm:inline text-[10px] font-mono tabular-nums text-zinc-400 pr-1.5 shrink-0">
-            {model.inCount} in · {model.outCount} out
-          </span>
+          {activeOutgoing && (
+            <span className="hidden md:inline-flex items-center gap-1 rounded-full bg-white/[0.07] px-2 py-0.5 text-[9.5px] font-mono text-zinc-300 truncate shrink-0">
+              {activeOutgoing.subLabel} → <span className="text-white">{activeOutgoing.name}</span>
+            </span>
+          )}
         </div>
 
-        <div className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-black/85 border border-white/10 pl-2.5 pr-1 py-1 shrink-0">
+        <div className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-[#111216] border border-white/[0.1] pl-2.5 pr-1 py-1 shrink-0">
           <span
             aria-hidden="true"
-            className={`w-1.5 h-1.5 rounded-full bg-white ${shouldCycle ? "dm-live-dot" : "opacity-60"}`}
+            className={`w-1.5 h-1.5 rounded-full bg-white ${shouldCycle ? "dm-live-dot" : "opacity-55"}`}
           />
-          <span className="text-[10px] font-medium text-zinc-300 hidden sm:inline">
-            Data Models
+          <span className="text-[10px] font-mono tabular-nums text-zinc-400 hidden sm:inline">
+            {model.inCount} in · {model.outCount} out
           </span>
           {!prefersReducedMotion && (
             <button
@@ -336,7 +340,7 @@ const DataModelsGraphPreview = () => {
               onClick={() => setIsPaused((p) => !p)}
               aria-pressed={isPaused}
               aria-label={isPaused ? "Resume data models graph animation" : "Pause data models graph animation"}
-              className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-white/[0.08] text-zinc-200 hover:bg-white/[0.16] hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/60"
+              className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-white/[0.08] text-zinc-200 hover:bg-white/[0.16] hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/60"
             >
               {isPaused ? <Play className="w-2.5 h-2.5 ml-0.5" /> : <Pause className="w-2.5 h-2.5" />}
             </button>
@@ -345,13 +349,16 @@ const DataModelsGraphPreview = () => {
       </div>
 
       {/* Responsive Ego-Graph Stage */}
-      <div
+      <motion.div
         key={activeModelKey}
+        initial={prefersReducedMotion ? false : { opacity: 0.72, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
         className="dm-stage relative shrink-0"
         style={{
           width: CANVAS_W,
           height: CANVAS_H,
-          transform: `scale(${scale})`,
+          scale,
           transformOrigin: "center center",
         }}
       >
@@ -468,9 +475,9 @@ const DataModelsGraphPreview = () => {
               type={clickable ? "button" : undefined}
               onClick={clickable ? () => selectModel(node.targetModel) : undefined}
               style={{ left: node.x, top: node.y, width: SIDE_W, height: SIDE_H }}
-              className={`dm-node absolute rounded-xl px-2.5 flex items-center justify-between gap-1.5 text-left bg-[#090a0d] border border-white/[0.08] shadow-[0_6px_18px_rgba(0,0,0,0.5)] ${
+              className={`dm-node absolute rounded-xl px-2.5 flex items-center justify-between gap-1.5 text-left bg-[#0c0d11] border border-white/[0.08] ${
                 clickable
-                  ? "cursor-pointer hover:bg-[#191b22] hover:border-white/25 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/60"
+                  ? "cursor-pointer hover:bg-[#15171d] hover:border-white/25 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/60"
                   : "cursor-default"
               }`}
             >
@@ -490,7 +497,7 @@ const DataModelsGraphPreview = () => {
           );
         })}
 
-        {/* Center Focused Entity Card (matches DataArchitecture.jsx isFocusCenter node) */}
+        {/* Center Focused Entity Card (flat crisp white accent header matching analytics preview) */}
         <div
           style={{
             left: CENTER_X,
@@ -498,16 +505,23 @@ const DataModelsGraphPreview = () => {
             width: CENTER_W,
             minHeight: CENTER_H,
           }}
-          className="absolute rounded-xl bg-[#0f1116] text-white border border-white/45 shadow-[0_0_38px_rgba(255,255,255,0.08),0_20px_50px_rgba(0,0,0,0.82)] px-3 py-2.5 flex flex-col"
+          className="absolute rounded-xl bg-[#0e1015] text-white border border-white/[0.28] px-3 py-2.5 flex flex-col overflow-hidden"
         >
-          <div className="flex items-center gap-1.5 min-w-0">
-            <Table className="w-3.5 h-3.5 text-white shrink-0" strokeWidth={1.85} />
-            <span className="text-[11.5px] font-semibold text-white truncate tracking-tight">
-              {model.name}
+          <div className="flex items-center justify-between gap-1.5 min-w-0">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span className="w-5 h-5 rounded-md bg-white text-[#09090b] flex items-center justify-center shrink-0">
+                <Table className="w-3 h-3" strokeWidth={2.1} />
+              </span>
+              <span className="text-[11.5px] font-semibold text-white truncate tracking-tight">
+                {model.name}
+              </span>
+            </div>
+            <span className="text-[8.5px] font-mono tabular-nums rounded bg-white/[0.08] px-1.5 py-0.5 text-zinc-300 shrink-0">
+              {model.fieldCount}
             </span>
           </div>
-          <div className="text-[9px] font-mono tabular-nums text-zinc-400 mt-0.5">
-            {model.fieldCount} fields · {model.outCount}→ / ←{model.inCount}
+          <div className="text-[9px] font-mono tabular-nums text-zinc-500 mt-1">
+            {model.outCount}→ out · ←{model.inCount} in
           </div>
 
           <div className="mt-2 pt-2 border-t border-white/[0.08] space-y-0.5">
@@ -522,16 +536,18 @@ const DataModelsGraphPreview = () => {
                   onMouseLeave={
                     field.targetIdx !== null ? () => setHoveredEdgeIdx(null) : undefined
                   }
-                  className={`dm-field-row flex items-center justify-between gap-2 rounded-md px-1.5 py-[2.5px] text-[9.5px] font-mono ${
+                  className={`dm-field-row flex items-center justify-between gap-2 rounded-md px-1.5 py-[3px] text-[9.5px] font-mono transition-colors duration-200 ${
                     isFieldLit
-                      ? "bg-white/[0.12] text-white"
-                      : "bg-transparent text-zinc-300"
+                      ? "bg-white text-[#09090b] font-semibold"
+                      : field.targetIdx !== null
+                      ? "bg-transparent text-zinc-200 cursor-pointer hover:bg-white/[0.06]"
+                      : "bg-transparent text-zinc-400"
                   }`}
                 >
                   <span className="truncate">{field.name}</span>
                   <span
                     className={`truncate shrink-0 max-w-[92px] ${
-                      isFieldLit ? "text-white" : "text-zinc-500"
+                      isFieldLit ? "text-[#09090b]/80" : "text-zinc-500"
                     }`}
                   >
                     {field.type}
@@ -560,10 +576,10 @@ const DataModelsGraphPreview = () => {
               onMouseEnter={() => setHoveredEdgeIdx(node.idx)}
               onMouseLeave={() => setHoveredEdgeIdx(null)}
               style={{ left: node.x, top: node.y, width: SIDE_W, height: SIDE_H }}
-              className={`dm-node absolute rounded-xl px-2.5 flex items-center justify-between gap-1.5 text-left ${
+              className={`dm-node absolute rounded-xl px-2.5 flex items-center justify-between gap-1.5 text-left transition-colors duration-200 ${
                 isActive
-                  ? "bg-[#1f212a] text-white border border-white/45 shadow-[0_0_24px_rgba(255,255,255,0.09),0_10px_24px_rgba(0,0,0,0.68)]"
-                  : "bg-[#090a0d] text-zinc-200 border border-white/[0.09] shadow-[0_6px_18px_rgba(0,0,0,0.48)] opacity-75"
+                  ? "bg-white text-[#09090b] border border-white"
+                  : "bg-[#0c0d11] text-zinc-200 border border-white/[0.08] opacity-75"
               } ${
                 clickable
                   ? "cursor-pointer hover:border-white/50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/60"
@@ -573,33 +589,54 @@ const DataModelsGraphPreview = () => {
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5 min-w-0">
                   <Table
-                    className={`w-3 h-3 shrink-0 transition-colors duration-300 ${
-                      isActive ? "text-white" : "text-zinc-500"
+                    className={`w-3 h-3 shrink-0 transition-colors duration-200 ${
+                      isActive ? "text-[#09090b]" : "text-zinc-500"
                     }`}
-                    strokeWidth={1.75}
+                    strokeWidth={isActive ? 2.1 : 1.75}
                   />
-                  <span className="text-[11px] font-semibold text-white truncate leading-tight">
+                  <span
+                    className={`text-[11px] font-semibold truncate leading-tight ${
+                      isActive ? "text-[#09090b]" : "text-white"
+                    }`}
+                  >
                     {node.name}
                   </span>
                 </div>
-                <div className="text-[8.5px] font-mono text-zinc-400 truncate leading-tight mt-0.5">
+                <div
+                  className={`text-[8.5px] font-mono truncate leading-tight mt-0.5 ${
+                    isActive ? "text-[#09090b]/70" : "text-zinc-400"
+                  }`}
+                >
                   {node.subLabel}
                 </div>
               </div>
               <ArrowUpRight
-                className={`w-3 h-3 shrink-0 transition-colors duration-300 ${
-                  isActive ? "text-white" : "text-zinc-600"
+                className={`w-3 h-3 shrink-0 transition-colors duration-200 ${
+                  isActive ? "text-[#09090b]" : "text-zinc-600"
                 }`}
               />
             </Tag>
           );
         })}
-      </div>
+      </motion.div>
 
-      {/* Bottom model selector rail matching ArchitectureGraphPreview */}
-      <div className="absolute bottom-3 left-3 right-3 z-20 flex items-center justify-center pointer-events-none">
+      {/* Bottom model selector rail matching analytics preview */}
+      <div className="absolute bottom-3 left-3 right-3 z-20 flex flex-col items-center gap-1.5 pointer-events-none">
+        <div className="flex items-center gap-1 w-[140px]" aria-hidden="true">
+          {MODEL_ORDER.map((key) => {
+            const current = key === activeModelKey;
+            return (
+              <span
+                key={`dm-prog-${key}`}
+                className={`h-[2px] flex-1 rounded-full transition-colors duration-300 ${
+                  current ? "bg-white" : "bg-white/[0.14]"
+                }`}
+              />
+            );
+          })}
+        </div>
         <div
-          className="pointer-events-auto flex items-center gap-1 rounded-full bg-black/85 border border-white/10 p-1 max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="pointer-events-auto flex items-center gap-1 rounded-full bg-[#111216] border border-white/[0.1] p-1 max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           role="tablist"
           aria-label="Focused data model"
         >
@@ -612,9 +649,9 @@ const DataModelsGraphPreview = () => {
                 role="tab"
                 aria-selected={selected}
                 onClick={() => selectModel(key)}
-                className={`shrink-0 rounded-full px-2.5 py-1 text-[10.5px] font-medium tracking-tight transition-all duration-300 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/60 ${
+                className={`shrink-0 rounded-full px-2.5 py-1 text-[10.5px] font-medium tracking-tight transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/60 ${
                   selected
-                    ? "bg-white text-black shadow-[0_2px_12px_rgba(255,255,255,0.22)]"
+                    ? "bg-white text-[#09090b] font-semibold"
                     : "text-zinc-400 hover:text-white hover:bg-white/[0.06]"
                 }`}
               >

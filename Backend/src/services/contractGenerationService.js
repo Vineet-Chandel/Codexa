@@ -1,21 +1,7 @@
-const { GoogleGenAI, Type, Schema } = require("@google/genai");
+const { Type } = require("@google/genai");
 const VerificationContract = require("../models/verificationContract");
 const Issue = require("../models/issue");
-
-// Multiple API keys for rotation when rate-limited
-const API_KEYS = [
-    process.env.GEMINI_VERIFICATION_CONTRACT_API_KEY,
-    process.env.GEMINI_VERIFICATION_ENGINE_API_KEY,
-    process.env.GEMINI_RESUME_API_KEY2,
-    process.env.GEMINI_CHAT_API_KEY,
-].filter(Boolean); // Remove any undefined keys
-
-// Create a GenAI client per key so we can rotate on 429
-const aiClients = API_KEYS.map(key => new GoogleGenAI({ apiKey: key }));
-
-if (aiClients.length === 0) {
-    console.error("⚠️  No Gemini API keys configured for contract generation!");
-}
+const { generateNativeGemini } = require("./ai/aiRouter");
 
 const SYSTEM_PROMPT = `
 You are Codexa's Verification Contract AI. Convert a software issue into a concise, testable, evidence-driven Verification Contract. This contract is the single source of truth for developers.
@@ -241,75 +227,27 @@ Issue Description:
 ${issueDesc}
 `;
 
-        let response;
-        const fallbackModels = [
-            process.env.GEMINI_MODEL || 'gemini-3.1-pro-preview',
-            'gemini-3.8-flash',
-            'gemini-3.5-flash-lite',
-            'gemini-3.6-flash',
-            'gemini-3.7-flash'
-        ];
-        const uniqueModels = [...new Set(fallbackModels)];
+        const fallbackJsonInstructions = `${SYSTEM_PROMPT}\n\nReturn ONLY a valid JSON object matching this top-level shape:\n{ "summary": string, "preconditions": string[], "strategicDirectives": [{ "description": string, "category": string, "priority": string }], "requirements": [{ "description": string, "category": string, "priority": string, "expectedOutcome": string, "verificationMethod": string, "evidenceTypes": string[], "confidence": number, "source": string }], "checkpoints": [{ "description": string, "type": string, "priority": string, "expectedOutcome": string, "evidenceRequirements": string[], "verificationMethod": string, "dependencies": string[], "confidence": number, "source": string }], "edgeCases": [{ "description": string, "required": boolean, "source": string }], "expectedBehaviors": [{ "condition": string, "expectedBehavior": string, "source": string }], "testExpectations": [{ "description": string, "expectedEvidence": string[], "source": string }], "evidenceRequirements": [{ "type": string, "description": string, "required": boolean, "source": string }], "subtasks": [{ "title": string, "description": string, "estimatedMinutes": number, "confidence": number, "priority": string, "dependencies": string[], "affectedAreas": string[], "verificationCriteria": string[] }], "ambiguities": string[], "readinessScore": number }`;
 
-        // Total attempts = models × keys (each combination tried once)
-        const maxAttempts = uniqueModels.length * aiClients.length;
-        let attempt = 0;
-        let currentModelIndex = 0;
-        let currentKeyIndex = 0;
+        const aiResult = await generateNativeGemini({
+            task: "contract",
+            contents: [{ role: 'user', parts: [{ text: promptText }] }],
+            config: {
+                systemInstruction: SYSTEM_PROMPT,
+                temperature: 0.1,
+                responseMimeType: "application/json",
+                responseSchema: contractSchema,
+            },
+            fallbackMessages: [
+                { role: "system", content: fallbackJsonInstructions },
+                { role: "user", content: promptText },
+            ],
+            fallbackTemperature: 0.1,
+            fallbackMaxTokens: 4096,
+            fallbackResponseFormat: { type: "json_object" },
+        });
 
-        while (attempt < maxAttempts) {
-            const selectedModel = uniqueModels[currentModelIndex];
-            const selectedClient = aiClients[currentKeyIndex];
-            const keyLabel = `key${currentKeyIndex + 1}/${aiClients.length}`;
-
-            try {
-                console.log(`[ContractGen] Attempt ${attempt + 1}/${maxAttempts}: model="${selectedModel}", ${keyLabel}`);
-                response = await selectedClient.models.generateContent({
-                    model: selectedModel,
-                    contents: [
-                        { role: 'user', parts: [{ text: promptText }] }
-                    ],
-                    config: {
-                        systemInstruction: SYSTEM_PROMPT,
-                        temperature: 0.1,
-                        responseMimeType: "application/json",
-                        responseSchema: contractSchema,
-                    }
-                });
-                break; // Success!
-            } catch (error) {
-                attempt++;
-
-                if ((error.status === 503 || error.status === 429) && attempt < maxAttempts) {
-                    // Rotate to next model
-                    const prevModel = selectedModel;
-                    currentModelIndex = (currentModelIndex + 1) % uniqueModels.length;
-
-                    // If we've cycled through all models, rotate to the next API key
-                    if (currentModelIndex === 0 && aiClients.length > 1) {
-                        currentKeyIndex = (currentKeyIndex + 1) % aiClients.length;
-                        console.warn(`[ContractGen] All models exhausted on ${keyLabel}. Rotating to key${currentKeyIndex + 1}/${aiClients.length}...`);
-                    }
-
-                    const waitTime = error.status === 429
-                        ? Math.min(5000, (() => {
-                            const match = error.message.match(/retry in (\d+(?:\.\d+)?)s/);
-                            return match ? (parseFloat(match[1]) + 1) * 1000 : 5000;
-                          })())
-                        : 2000;
-
-                    console.warn(`[ContractGen] "${prevModel}" → ${error.status}. Next: "${uniqueModels[currentModelIndex]}" (key${currentKeyIndex + 1}), wait ${(waitTime / 1000).toFixed(1)}s (${maxAttempts - attempt} left)`);
-                    await new Promise(resolve => setTimeout(resolve, waitTime));
-                } else {
-                    console.error(`[ContractGen] "${selectedModel}" failed permanently (${error.status || error.code}): ${error.message}`);
-                    throw error;
-                }
-            }
-        }
-
-        if (!response) {
-            throw new Error(`Contract generation failed: all ${maxAttempts} model×key combinations exhausted (429/503 on every attempt).`);
-        }
+        const response = { text: aiResult.text || "{}" };
 
 
         const defaults = {

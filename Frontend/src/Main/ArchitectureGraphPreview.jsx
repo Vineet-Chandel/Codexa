@@ -10,6 +10,7 @@ import {
   Brain,
   Bug,
   Cloud,
+  Cpu,
   CreditCard,
   Database,
   GitBranch,
@@ -35,7 +36,6 @@ import {
   Shield,
   ShieldCheck,
   Smartphone,
-  Sparkles,
   TrendingUp,
   Workflow,
   Zap,
@@ -133,7 +133,7 @@ const ARCHITECTURE_DATA = {
       icon: Cloud,
       count: 10,
       left: [
-        { id: "openai", label: "OpenAI", subLabel: "llm_inference", icon: Sparkles },
+        { id: "openai", label: "OpenAI", subLabel: "llm_inference", icon: Cpu },
         { id: "anthropic", label: "Anthropic", subLabel: "claude_api", icon: Asterisk },
         { id: "stripe", label: "Stripe", subLabel: "payment_gateway", icon: CreditCard },
         { id: "twilio", label: "Twilio", subLabel: "sms_notifications", icon: MessageSquare },
@@ -329,45 +329,50 @@ const ArchitectureGraphPreview = () => {
       role="region"
       aria-label="Interactive repository architecture graph preview"
     >
-      {/* Subtle architectural grid matching ArchitectureGraph.jsx */}
+      {/* Subtle architectural grid (flat, zero blur) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.042)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.042)_1px,transparent_1px)] bg-[size:32px_32px]"
+        className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.036)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.036)_1px,transparent_1px)] bg-[size:32px_32px]"
       />
 
-      {/* Soft radial spotlight centered behind the active viewport */}
-      <div
+      {/* Top flat sheen hairline matching analytics preview */}
+      <span
         aria-hidden="true"
-        className="ag-spotlight pointer-events-none absolute inset-0 m-auto w-[520px] h-[360px] max-w-full rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.085)_0%,rgba(255,255,255,0.025)_42%,transparent_72%)]"
+        className="pointer-events-none absolute inset-x-8 top-0 z-20 h-px bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.22),transparent)]"
       />
 
-      {/* Top/Bottom/Side black vignette fades so graph melts smoothly into frame */}
+      {/* Top/Bottom/Side black vignette fades so graph dissolves cleanly into flat frame */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-10 bg-[linear-gradient(to_bottom,#070709_0%,transparent_13%,transparent_78%,#070709_100%)]"
+        className="pointer-events-none absolute inset-0 z-10 bg-[linear-gradient(to_bottom,#070709_0%,transparent_12%,transparent_80%,#070709_100%)]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-10 bg-[linear-gradient(to_right,rgba(7,7,9,0.75)_0%,transparent_8%,transparent_92%,rgba(7,7,9,0.75)_100%)]"
+        className="pointer-events-none absolute inset-0 z-10 bg-[linear-gradient(to_right,rgba(7,7,9,0.68)_0%,transparent_7%,transparent_93%,rgba(7,7,9,0.68)_100%)]"
       />
 
-      {/* Minimal monochrome top HUD */}
+      {/* Minimal flat monochrome top HUD */}
       <div className="absolute top-3.5 left-3.5 right-3.5 z-20 flex items-center justify-between gap-2 pointer-events-none">
-        <div className="pointer-events-auto inline-flex items-center gap-2 rounded-full bg-black/85 border border-white/10 px-3 py-1">
+        <div className="pointer-events-auto inline-flex items-center gap-2 rounded-full bg-[#111216] border border-white/[0.1] px-3 py-1 min-w-0">
           <span
             aria-hidden="true"
-            className={`w-1.5 h-1.5 rounded-full bg-white ${
-              shouldCycle ? "ag-live-dot" : "opacity-60"
+            className={`w-1.5 h-1.5 rounded-full bg-white shrink-0 ${
+              shouldCycle ? "ag-live-dot" : "opacity-55"
             }`}
           />
-          <span className="text-[11px] font-medium tracking-tight text-zinc-200 font-display">
+          <span className="text-[11px] font-medium tracking-tight text-white font-display shrink-0">
             Architecture Graph
+          </span>
+          <span className="hidden sm:inline-block h-3 w-px bg-white/[0.12] shrink-0" aria-hidden="true" />
+          <span className="hidden sm:inline text-[10px] font-mono text-zinc-400 truncate">
+            {activeSection.label}
           </span>
         </div>
 
-        <div className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-black/85 border border-white/10 pl-2.5 pr-1 py-1">
-          <span className="text-[10px] font-mono tabular-nums text-zinc-400">
-            {String(activeIndex + 1).padStart(2, "0")} / {String(sections.length).padStart(2, "0")}
+        <div className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-[#111216] border border-white/[0.1] pl-2.5 pr-1 py-1 shrink-0">
+          <span className="text-[10px] font-mono tabular-nums text-white">
+            {String(activeIndex + 1).padStart(2, "0")}
+            <span className="text-zinc-500"> / {String(sections.length).padStart(2, "0")}</span>
           </span>
           {!prefersReducedMotion && (
             <button
@@ -375,7 +380,7 @@ const ArchitectureGraphPreview = () => {
               onClick={() => setIsPaused((p) => !p)}
               aria-pressed={isPaused}
               aria-label={isPaused ? "Resume architecture flow animation" : "Pause architecture flow animation"}
-              className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-white/[0.08] text-zinc-200 hover:bg-white/[0.16] hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/60"
+              className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-white/[0.08] text-zinc-200 hover:bg-white/[0.16] hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/60"
             >
               {isPaused ? <Play className="w-2.5 h-2.5 ml-0.5" /> : <Pause className="w-2.5 h-2.5" />}
             </button>
@@ -499,7 +504,7 @@ const ArchitectureGraphPreview = () => {
           })}
         </svg>
 
-        {/* Root Node (exact ArchitectureGraph.jsx RootNode styling + ScaleForge Enterprise label) */}
+        {/* Root Node (crisp flat solid white badge) */}
         <div
           style={{
             left: CX - ROOT_W / 2,
@@ -507,13 +512,13 @@ const ArchitectureGraphPreview = () => {
             width: ROOT_W,
             height: ROOT_H,
           }}
-          className="absolute rounded-2xl bg-white text-black shadow-[0_0_36px_rgba(255,255,255,0.22),0_14px_44px_rgba(255,255,255,0.12)] flex flex-col items-center justify-center px-4 text-center"
+          className="absolute rounded-2xl bg-white text-[#09090b] flex flex-col items-center justify-center px-4 text-center"
         >
-          <span className="text-[9.5px] font-semibold uppercase tracking-[0.22em] text-zinc-500 leading-none">
+          <span className="text-[9.5px] font-mono font-semibold uppercase tracking-[0.2em] text-zinc-500 leading-none">
             Architecture
           </span>
-          <span className="mt-1 inline-flex items-center gap-1.5 text-[14.5px] font-bold tracking-tight text-black leading-none whitespace-nowrap">
-            <GitBranch className="w-3.5 h-3.5 text-zinc-900 shrink-0" strokeWidth={2.1} />
+          <span className="mt-1 inline-flex items-center gap-1.5 text-[14.5px] font-bold tracking-tight text-[#09090b] leading-none whitespace-nowrap">
+            <GitBranch className="w-3.5 h-3.5 text-[#09090b] shrink-0" strokeWidth={2.2} />
             {ARCHITECTURE_DATA.projectName}
           </span>
         </div>
@@ -541,27 +546,27 @@ const ArchitectureGraphPreview = () => {
                 }}
                 className={`ag-node absolute rounded-2xl px-3.5 flex items-center justify-between gap-2 cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 ${
                   isActive
-                    ? "bg-white text-black shadow-[0_0_40px_rgba(255,255,255,0.22),0_12px_36px_rgba(255,255,255,0.14)] scale-[1.03]"
+                    ? "bg-white text-[#09090b] scale-[1.02]"
                     : isNear
-                    ? "bg-[#0e1015] text-zinc-100 border border-white/[0.12] shadow-[0_10px_28px_rgba(0,0,0,0.65)] opacity-80"
-                    : "bg-[#0c0d11] text-zinc-300 border border-white/[0.07] shadow-[0_10px_28px_rgba(0,0,0,0.6)] opacity-45"
+                    ? "bg-[#111216] text-zinc-100 border border-white/[0.11] opacity-85"
+                    : "bg-[#0b0c10] text-zinc-300 border border-white/[0.06] opacity-45"
                 }`}
               >
                 <span className="flex items-center gap-2 min-w-0">
                   <span
                     className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 transition-colors duration-300 ${
-                      isActive ? "bg-black/10 text-black" : "bg-white/[0.07] text-zinc-300"
+                      isActive ? "bg-[#09090b]/[0.08] text-[#09090b]" : "bg-white/[0.07] text-zinc-300"
                     }`}
                   >
-                    <HubIcon className="w-3.5 h-3.5" strokeWidth={1.85} />
+                    <HubIcon className="w-3.5 h-3.5" strokeWidth={1.9} />
                   </span>
                   <span className="text-[12px] font-semibold tracking-tight truncate">
                     {section.label}
                   </span>
                 </span>
                 <span
-                  className={`text-[10.5px] font-semibold tabular-nums px-1.5 py-0.5 rounded-md shrink-0 transition-colors duration-300 ${
-                    isActive ? "bg-zinc-950 text-white" : "bg-white/[0.07] text-zinc-400"
+                  className={`text-[10.5px] font-mono font-semibold tabular-nums px-1.5 py-0.5 rounded-md shrink-0 transition-colors duration-300 ${
+                    isActive ? "bg-[#09090b] text-white" : "bg-white/[0.07] text-zinc-400"
                   }`}
                 >
                   {section.count}
@@ -574,28 +579,30 @@ const ArchitectureGraphPreview = () => {
                 return (
                   <div
                     key={node.id}
+                    onClick={() => setActiveIndex(section.index)}
                     style={{
                       left: node.x,
                       top: node.y,
                       width: LEAF_W,
                       height: LEAF_H,
-                      transitionDelay: isActive ? `${node.edgeIndex * 35}ms` : "0ms",
+                      transitionDelay: isActive ? `${node.edgeIndex * 30}ms` : "0ms",
                     }}
-                    className={`ag-node absolute rounded-xl px-2.5 flex items-center justify-between gap-2 ${
+                    className={`ag-node absolute rounded-xl px-2.5 flex items-center justify-between gap-2 cursor-pointer ${
                       isActive
-                        ? "bg-[#171920] text-white border border-white/30 shadow-[0_0_24px_rgba(255,255,255,0.06),0_10px_26px_rgba(0,0,0,0.68)] opacity-100"
+                        ? "bg-[#111216] text-white border border-white/[0.24] hover:border-white/50 hover:bg-[#171920] opacity-100"
                         : isNear
-                        ? "bg-[#090a0d] text-zinc-200 border border-white/[0.08] shadow-[0_6px_18px_rgba(0,0,0,0.45)] opacity-65"
-                        : "bg-[#0d0e12] text-zinc-400 border border-white/[0.05] shadow-[0_6px_18px_rgba(0,0,0,0.4)] opacity-35"
+                        ? "bg-[#0a0b0e] text-zinc-200 border border-white/[0.08] hover:border-white/[0.18] opacity-65"
+                        : "bg-[#090a0d] text-zinc-400 border border-white/[0.05] opacity-35"
                     }`}
                   >
                     <div className="flex items-center gap-2 min-w-0">
-                      <LeafIcon
-                        className={`w-3.5 h-3.5 shrink-0 transition-colors duration-300 ${
-                          isActive ? "text-white" : "text-zinc-500"
+                      <span
+                        className={`w-6 h-6 rounded-md flex items-center justify-center shrink-0 transition-colors duration-300 ${
+                          isActive ? "bg-white text-[#09090b]" : "bg-white/[0.05] text-zinc-500"
                         }`}
-                        strokeWidth={1.75}
-                      />
+                      >
+                        <LeafIcon className="w-3.5 h-3.5" strokeWidth={1.85} />
+                      </span>
                       <div className="min-w-0">
                         <div className="text-[11.5px] font-medium text-white truncate leading-tight">
                           {node.label}
@@ -607,7 +614,7 @@ const ArchitectureGraphPreview = () => {
                     </div>
                     <ArrowUpRight
                       className={`w-3 h-3 shrink-0 transition-colors duration-300 ${
-                        isActive ? "text-zinc-200" : "text-zinc-700"
+                        isActive ? "text-white" : "text-zinc-700"
                       }`}
                     />
                   </div>
@@ -618,10 +625,24 @@ const ArchitectureGraphPreview = () => {
         })}
       </div>
 
-      {/* Bottom interactive layer selector rail */}
-      <div className="absolute bottom-3 left-3 right-3 z-20 flex items-center justify-center pointer-events-none">
+      {/* Bottom interactive layer selector rail + crisp flat step progress */}
+      <div className="absolute bottom-3 left-3 right-3 z-20 flex flex-col items-center gap-1.5 pointer-events-none">
+        <div className="flex items-center gap-1 w-[180px]" aria-hidden="true">
+          {sections.map((section) => {
+            const reached = section.index <= activeIndex;
+            const current = section.index === activeIndex;
+            return (
+              <span
+                key={`prog-${section.key}`}
+                className={`h-[2px] flex-1 rounded-full transition-colors duration-300 ${
+                  current ? "bg-white" : reached ? "bg-white/40" : "bg-white/[0.12]"
+                }`}
+              />
+            );
+          })}
+        </div>
         <div
-          className="pointer-events-auto flex items-center gap-1 rounded-full bg-black/85 border border-white/10 p-1 max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="pointer-events-auto flex items-center gap-1 rounded-full bg-[#111216] border border-white/[0.1] p-1 max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           role="tablist"
           aria-label="Architecture layers"
         >
@@ -634,9 +655,9 @@ const ArchitectureGraphPreview = () => {
                 role="tab"
                 aria-selected={selected}
                 onClick={() => setActiveIndex(section.index)}
-                className={`shrink-0 rounded-full px-2.5 py-1 text-[10.5px] font-medium tracking-tight transition-all duration-300 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/60 ${
+                className={`shrink-0 rounded-full px-2.5 py-1 text-[10.5px] font-medium tracking-tight transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/60 ${
                   selected
-                    ? "bg-white text-black shadow-[0_2px_12px_rgba(255,255,255,0.22)]"
+                    ? "bg-white text-[#09090b] font-semibold"
                     : "text-zinc-400 hover:text-white hover:bg-white/[0.06]"
                 }`}
               >

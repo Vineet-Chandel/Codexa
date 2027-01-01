@@ -24,6 +24,7 @@ describe('Verification Engine Test Suite', () => {
 
     beforeEach(() => {
         jest.clearAllMocks();
+        require('../services/ai/aiRouter').resetAIRouterForTests();
         const aiClientInstance = new OpenAI();
         mockCreate = aiClientInstance.chat.completions.create;
     });

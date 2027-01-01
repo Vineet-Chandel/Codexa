@@ -17,6 +17,12 @@ const BotConversationSchema = new Schema(
         topic: {
             type: String,
             enum: [
+                "Coding",
+                "Architecture",
+                "DSA",
+                "Roadmap",
+                "Debugging",
+                "Research",
                 "Resume",
                 "Interview",
                 "DevConnect",

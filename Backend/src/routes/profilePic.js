@@ -5,6 +5,7 @@ const uploadFile = require("../middlewares/multerProfile");
 const getDataUrl = require("../utils/buffer");
 const User = require("../models/user");
 const cloudinary = require("cloudinary").v2;
+const { invalidateAuthUser } = require("../services/authCacheService");
 
 profilePic.post(
     "/profile-pic/upload",
@@ -63,6 +64,7 @@ profilePic.post(
                 },
                 { returnDocument: 'after' }
             );
+            await invalidateAuthUser(req.user._id);
 
             res.json({
                 success: true,
@@ -110,6 +112,7 @@ profilePic.post(
                 },
                 { returnDocument: 'after' }
             );
+            await invalidateAuthUser(req.user._id);
 
             res.json({
                 success: true,

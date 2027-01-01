@@ -8,6 +8,18 @@ const Conversation = require("../models/conversation");
 const Team = require("../models/team");
 const crypto = require("crypto");
 const GithubInstallState = require("../models/githubInstallState");
+const User = require("../models/user");
+const {
+  validateInternalReturnTo,
+  buildSafeFrontendRedirect,
+  isOAuthVerificationConfigured,
+  buildGithubInstallUrl,
+  parseGithubRepoUrl,
+  encryptGithubToken,
+  decryptGithubToken,
+  sanitizeGithubForSelf,
+} = require("../utils/githubConnection");
+const { invalidateAuthUser } = require("../services/authCacheService");
 
 async function createProject(req, res) {
   try {
@@ -191,9 +203,164 @@ async function notifyLeaderToLink(req, res) {
   }
 }
 
+const startGithubAccountConnect = async (req, res) => {
+  try {
+    const userId = req.user._id.toString();
+    const safeReturnTo = validateInternalReturnTo(req.query.returnTo, "/app/dashboard");
+
+    const state = crypto.randomBytes(32).toString("hex");
+    await GithubInstallState.create({
+      state,
+      userId,
+      projectId: null,
+      purpose: "account",
+      returnTo: safeReturnTo,
+      expiresAt: new Date(Date.now() + 10 * 60 * 1000),
+      used: false,
+    });
+
+    const githubUrl = buildGithubInstallUrl(state);
+
+    if (req.xhr || (req.headers.accept && req.headers.accept.includes("json"))) {
+      return res.status(200).json({
+        success: true,
+        url: githubUrl,
+        oauthVerificationEnabled: isOAuthVerificationConfigured(),
+      });
+    }
+    return res.redirect(githubUrl);
+  } catch (error) {
+    console.error("GitHub account connect error:", error.message);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to start GitHub connection",
+    });
+  }
+};
+
+const getGithubConnection = async (req, res) => {
+  try {
+    return res.status(200).json({
+      success: true,
+      github: sanitizeGithubForSelf(req.user),
+      oauthVerificationEnabled: isOAuthVerificationConfigured(),
+    });
+  } catch (error) {
+    console.error("Failed to fetch GitHub connection status:", error.message);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to retrieve GitHub connection status",
+    });
+  }
+};
+
+const getAccountGithubRepositories = async (req, res) => {
+  try {
+    const gh = req.user?.github;
+    if (!gh?.connected || gh?.status !== "connected" || !gh?.installationId) {
+      return res.status(200).json({
+        success: true,
+        connected: false,
+        repositories: [],
+      });
+    }
+
+    const githubService = require("../services/githubService");
+    const rawRepos = await githubService.getInstallationRepositories(gh.installationId);
+    const repositories = (rawRepos || []).map((r) => ({
+      id: r.id,
+      name: r.name,
+      full_name: r.full_name,
+      private: Boolean(r.private),
+      html_url: r.html_url,
+      description: r.description || null,
+      default_branch: r.default_branch || "main",
+      language: r.language || null,
+      updated_at: r.updated_at || null,
+    }));
+
+    return res.status(200).json({
+      success: true,
+      connected: true,
+      repositories,
+    });
+  } catch (error) {
+    console.error("Failed to load account GitHub repositories:", error.message);
+    const status = error.status && error.status >= 400 && error.status < 600 ? error.status : 500;
+    return res.status(status).json({
+      success: false,
+      message: error.message || "Failed to load GitHub repositories",
+    });
+  }
+};
+
+const disconnectGithubAccount = async (req, res) => {
+  try {
+    const userWithToken = await User.findById(req.user._id).select(
+      "+github.accessTokenEncrypted +github.refreshTokenEncrypted"
+    );
+    if (!userWithToken) {
+      return res.status(404).json({ success: false, message: "User not found" });
+    }
+
+    const prevInstallationId = userWithToken.github?.installationId;
+    const githubService = require("../services/githubService");
+
+    // Best-effort OAuth token revocation if configured and stored
+    if (userWithToken.github?.accessTokenEncrypted) {
+      try {
+        const accessToken = decryptGithubToken(
+          userWithToken.github.accessTokenEncrypted,
+          userWithToken._id
+        );
+        if (accessToken) {
+          await githubService.revokeOAuthToken(accessToken);
+        }
+      } catch (err) {
+        console.warn("Could not decrypt/revoke previous GitHub OAuth token:", err.message);
+      }
+    }
+
+    userWithToken.github = {
+      connected: false,
+      status: "disconnected",
+      githubId: null,
+      username: null,
+      displayName: null,
+      avatarUrl: null,
+      profileUrl: null,
+      installationId: null,
+      accountType: null,
+      repoSelection: null,
+      connectedAt: null,
+      lastSyncedAt: new Date(),
+      accessTokenEncrypted: null,
+      refreshTokenEncrypted: null,
+      tokenExpiresAt: null,
+    };
+
+    await userWithToken.save();
+    await invalidateAuthUser(userWithToken._id);
+    if (prevInstallationId) {
+      await githubService.invalidateInstallationTokenCache(prevInstallationId);
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "GitHub account disconnected",
+      github: sanitizeGithubForSelf(userWithToken),
+    });
+  } catch (error) {
+    console.error("Failed to disconnect GitHub account:", error.message);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to disconnect GitHub account",
+    });
+  }
+};
+
 const startGithubInstall = async (req, res) => {
   try {
-
     const { projectId } = req.query;
     const userId = req.user._id.toString();
 
@@ -224,36 +391,36 @@ const startGithubInstall = async (req, res) => {
       });
     }
 
-    // 2. Generate secure state
+    const fallbackReturnTo = `/app/projects/${userId}/${project._id}`;
+    const safeReturnTo = validateInternalReturnTo(req.query.returnTo, fallbackReturnTo);
+
+    // 2. Generate secure cryptographic state
     const state = crypto.randomBytes(32).toString("hex");
 
-    // 3. Save state ↔ project ↔ user
+    // 3. Save state <-> project <-> user
     await GithubInstallState.create({
       state,
       userId,
       projectId: project._id,
+      purpose: "project",
+      returnTo: safeReturnTo,
       expiresAt: new Date(Date.now() + 10 * 60 * 1000),
       used: false,
     });
 
     // 4. Build GitHub installation URL
-    const githubUrl = new URL(
-      `https://github.com/apps/${process.env.GITHUB_APP_SLUG}/installations/new`
-    );
-
-    githubUrl.searchParams.set("state", state);
+    const githubUrl = buildGithubInstallUrl(state);
 
     // 5. Send user to GitHub (JSON for AJAX/JSON requests, redirect for direct navigation)
     if (req.xhr || (req.headers.accept && req.headers.accept.includes("json"))) {
       return res.status(200).json({
         success: true,
-        url: githubUrl.toString()
+        url: githubUrl,
       });
     }
-    return res.redirect(githubUrl.toString());
-
+    return res.redirect(githubUrl);
   } catch (error) {
-    console.error("GitHub installation error:", error);
+    console.error("GitHub installation error:", error.message);
 
     return res.status(500).json({
       success: false,
@@ -262,66 +429,244 @@ const startGithubInstall = async (req, res) => {
   }
 };
 
-
 const gitHubAccSetup = async (req, res) => {
   try {
-    const { installation_id, state } = req.query;
+    const { installation_id, state, code, setup_action, error: oauthError } = req.query;
 
-    console.log("installation_id:", installation_id);
-    console.log("state:", state);
-
-    if (!installation_id) {
-      return res.status(400).json({
-        success: false,
-        message: "installation_id is required"
-      });
+    // Require valid cryptographic state (no insecure fallback lookup)
+    if (typeof state !== "string" || !/^[0-9a-f]{64}$/i.test(state)) {
+      return res.redirect(
+        buildSafeFrontendRedirect("/connect-github", {
+          github: "error",
+          reason: "invalid_state",
+        })
+      );
     }
 
-    let installState;
-    if (state) {
-      // Find the specific state we created
-      installState = await GithubInstallState.findOne({
+    // Atomically consume state to prevent replay / TOCTOU races
+    const installState = await GithubInstallState.findOneAndUpdate(
+      {
         state,
         used: false,
-        expiresAt: { $gt: new Date() }
-      });
-    } else {
-      // Fallback: Find the latest active and unused install state
-      installState = await GithubInstallState.findOne({
-        used: false,
-        expiresAt: { $gt: new Date() }
-      }).sort({ createdAt: -1 });
-    }
+        expiresAt: { $gt: new Date() },
+      },
+      {
+        $set: {
+          used: true,
+          usedAt: new Date(),
+        },
+      },
+      { returnDocument: "after" }
+    );
 
     if (!installState) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid or expired GitHub installation state"
-      });
+      return res.redirect(
+        buildSafeFrontendRedirect("/connect-github", {
+          github: "error",
+          reason: "expired_state",
+        })
+      );
     }
 
-    console.log("Matched install state:", installState);
+    const targetPath = validateInternalReturnTo(
+      installState.returnTo,
+      installState.purpose === "project" && installState.projectId
+        ? `/app/projects/${installState.userId}/${installState.projectId}`
+        : "/app/dashboard"
+    );
 
-    const project = await Project.findById(installState.projectId);
-    if (project) {
-      project.githubInstallationId = Number(installation_id);
-      await project.save();
+    if (oauthError === "access_denied") {
+      return res.redirect(buildSafeFrontendRedirect(targetPath, { github: "cancelled" }));
     }
 
-    installState.used = true;
-    await installState.save();
+    if (setup_action === "request") {
+      return res.redirect(buildSafeFrontendRedirect(targetPath, { github: "requested" }));
+    }
 
-    const frontendUrl = process.env.AT_SYSTEM_API || "http://localhost:5173";
-    const redirectUsername = installState.userId || "user";
-    return res.redirect(`${frontendUrl}/app/projects/${redirectUsername}/${installState.projectId}?githubConnected=true`);
+    const installationId = Number(installation_id);
+    if (!Number.isInteger(installationId) || installationId <= 0) {
+      return res.redirect(
+        buildSafeFrontendRedirect(targetPath, {
+          github: "error",
+          reason: "missing_installation",
+        })
+      );
+    }
 
-  } catch (err) {
-    console.error("GitHub installation error:", err);
+    const githubService = require("../services/githubService");
+    const oauthConfigured = isOAuthVerificationConfigured();
+    const isProd = process.env.NODE_ENV === "production";
 
-    return res.status(500).json({
-      success: false,
-      message: "Unable to complete GitHub connection"
+    let verifiedGithubProfile = null;
+    let encryptedAccessToken = null;
+    let encryptedRefreshToken = null;
+    let tokenExpiresAt = null;
+    let installationMeta = null;
+
+    if (oauthConfigured) {
+      // Production-grade identity + installation ownership proof
+      if (!code || typeof code !== "string") {
+        if (installState.purpose === "account" || isProd) {
+          return res.redirect(
+            buildSafeFrontendRedirect(targetPath, {
+              github: "error",
+              reason: "missing_oauth_code",
+            })
+          );
+        }
+      } else {
+        const tokenPayload = await githubService.exchangeOAuthCode(code);
+        const accessToken = tokenPayload.access_token;
+        const [ghUser, installations] = await Promise.all([
+          githubService.getOAuthUser(accessToken),
+          githubService.getUserInstallations(accessToken),
+        ]);
+
+        const matchingInstallation = installations.find(
+          (inst) => Number(inst.id) === installationId
+        );
+        if (!matchingInstallation) {
+          return res.redirect(
+            buildSafeFrontendRedirect(targetPath, {
+              github: "error",
+              reason: "installation_unauthorized",
+            })
+          );
+        }
+
+        installationMeta = matchingInstallation;
+        verifiedGithubProfile = {
+          githubId: String(ghUser.id),
+          username: ghUser.login,
+          displayName: ghUser.name || ghUser.login,
+          avatarUrl: ghUser.avatar_url || null,
+          profileUrl: ghUser.html_url || `https://github.com/${ghUser.login}`,
+          accountType: matchingInstallation.account?.type || ghUser.type || "User",
+          repoSelection: matchingInstallation.repository_selection || null,
+        };
+
+        encryptedAccessToken = encryptGithubToken(accessToken, installState.userId);
+        if (tokenPayload.refresh_token) {
+          encryptedRefreshToken = encryptGithubToken(
+            tokenPayload.refresh_token,
+            installState.userId
+          );
+        }
+        if (tokenPayload.expires_in) {
+          tokenExpiresAt = new Date(Date.now() + Number(tokenPayload.expires_in) * 1000);
+        }
+      }
+    } else if (installState.purpose === "account" && isProd) {
+      // Fail closed in production when OAuth ownership verification isn't configured
+      return res.redirect(
+        buildSafeFrontendRedirect(targetPath, {
+          github: "error",
+          reason: "oauth_not_configured",
+        })
+      );
+    }
+
+    // Non-production fallback or supplemental installation lookup via GitHub App JWT
+    if (!verifiedGithubProfile && installState.purpose === "account") {
+      console.warn(
+        "[GitHub] GITHUB_CLIENT_ID / GITHUB_CLIENT_SECRET not set; verifying installation via App JWT in non-production mode. Enable 'Request user authorization (OAuth) during installation' before production."
+      );
+      installationMeta = await githubService.getInstallationDetails(installationId);
+      const acct = installationMeta?.account;
+      if (!acct?.id || !acct?.login) {
+        return res.redirect(
+          buildSafeFrontendRedirect(targetPath, {
+            github: "error",
+            reason: "installation_invalid",
+          })
+        );
+      }
+      verifiedGithubProfile = {
+        githubId: String(acct.id),
+        username: acct.login,
+        displayName: acct.login,
+        avatarUrl: acct.avatar_url || null,
+        profileUrl: acct.html_url || `https://github.com/${acct.login}`,
+        accountType: acct.type === "Organization" ? "Organization" : "User",
+        repoSelection: installationMeta.repository_selection || null,
+      };
+    }
+
+    if (installState.purpose === "account") {
+      const user = await User.findById(installState.userId);
+      if (!user) {
+        return res.redirect(
+          buildSafeFrontendRedirect("/login", { github: "error", reason: "user_missing" })
+        );
+      }
+
+      const isSuspended = Boolean(installationMeta?.suspended_at);
+
+      try {
+        user.github = {
+          connected: !isSuspended,
+          status: isSuspended ? "suspended" : "connected",
+          githubId: verifiedGithubProfile.githubId,
+          username: verifiedGithubProfile.username,
+          displayName: verifiedGithubProfile.displayName,
+          avatarUrl: verifiedGithubProfile.avatarUrl,
+          profileUrl: verifiedGithubProfile.profileUrl,
+          installationId,
+          accountType: verifiedGithubProfile.accountType,
+          repoSelection: verifiedGithubProfile.repoSelection,
+          connectedAt: new Date(),
+          lastSyncedAt: new Date(),
+          accessTokenEncrypted: encryptedAccessToken,
+          refreshTokenEncrypted: encryptedRefreshToken,
+          tokenExpiresAt,
+        };
+        await user.save();
+        await invalidateAuthUser(user._id);
+      } catch (saveErr) {
+        if (saveErr && saveErr.code === 11000) {
+          return res.redirect(
+            buildSafeFrontendRedirect(targetPath, {
+              github: "error",
+              reason: "already_linked",
+            })
+          );
+        }
+        throw saveErr;
+      }
+
+      await githubService.invalidateInstallationTokenCache(installationId);
+      return res.redirect(buildSafeFrontendRedirect(targetPath, { github: "connected" }));
+    }
+
+    // Project-scoped GitHub App installation flow
+    const project = await Project.findOne({
+      _id: installState.projectId,
+      createdBy: installState.userId,
     });
+    if (!project) {
+      return res.redirect(
+        buildSafeFrontendRedirect(targetPath, {
+          github: "error",
+          reason: "project_not_found",
+        })
+      );
+    }
+
+    project.githubInstallationId = installationId;
+    await project.save();
+    await githubService.invalidateInstallationTokenCache(installationId);
+
+    return res.redirect(
+      buildSafeFrontendRedirect(targetPath, { githubConnected: "true" })
+    );
+  } catch (err) {
+    console.error("GitHub setup callback error:", err.message);
+    return res.redirect(
+      buildSafeFrontendRedirect("/connect-github", {
+        github: "error",
+        reason: "setup_failed",
+      })
+    );
   }
 };
 
@@ -376,7 +721,13 @@ const getGithubRepositories = async (req, res) => {
       }
     }
 
-    if (!project.githubInstallationId) {
+    const effectiveInstallationId =
+      project.githubInstallationId ||
+      (req.user?.github?.connected && req.user?.github?.status === "connected"
+        ? req.user.github.installationId
+        : null);
+
+    if (!effectiveInstallationId) {
       return res.status(200).json({
         success: true,
         repositories: []
@@ -385,7 +736,7 @@ const getGithubRepositories = async (req, res) => {
 
     // Fetch repositories
     const githubService = require("../services/githubService");
-    const repositories = await githubService.getInstallationRepositories(project.githubInstallationId);
+    const repositories = await githubService.getInstallationRepositories(effectiveInstallationId);
 
     return res.status(200).json({
       success: true,
@@ -452,10 +803,16 @@ const connectProjectRepository = async (req, res) => {
       }
     }
 
-    if (!project.githubInstallationId && !repositoryUrl) {
+    const effectiveInstallationId =
+      project.githubInstallationId ||
+      (req.user?.github?.connected && req.user?.github?.status === "connected"
+        ? req.user.github.installationId
+        : null);
+
+    if (!effectiveInstallationId && !repositoryUrl) {
       return res.status(400).json({
         success: false,
-        message: "GitHub installation not connected for this project",
+        message: "GitHub installation not connected for this project or account",
       });
     }
 
@@ -463,12 +820,8 @@ const connectProjectRepository = async (req, res) => {
     let selectedRepo;
 
     if (repositoryUrl) {
-      const cleanUrl = repositoryUrl.replace(/\/$/, "");
-      const parts = cleanUrl.replace("https://github.com/", "").split("/");
-      const owner = parts[0];
-      const name = parts[1];
-
-      if (!owner || !name) {
+      const parsedRepo = parseGithubRepoUrl(repositoryUrl);
+      if (!parsedRepo) {
         return res.status(400).json({
           success: false,
           message: "Invalid GitHub repository URL format",
@@ -477,20 +830,24 @@ const connectProjectRepository = async (req, res) => {
 
       selectedRepo = {
         id: Math.floor(Math.random() * 10000000) + 10000000,
-        name,
-        owner: { login: owner },
-        html_url: cleanUrl,
-        description: `Simulated connection for repository: ${owner}/${name}`,
+        name: parsedRepo.name,
+        owner: { login: parsedRepo.owner },
+        html_url: parsedRepo.htmlUrl,
+        description: `Manual connection for repository: ${parsedRepo.owner}/${parsedRepo.name}`,
         default_branch: "main"
       };
     } else {
-      const repositories = await githubService.getInstallationRepositories(project.githubInstallationId);
+      const repositories = await githubService.getInstallationRepositories(effectiveInstallationId);
       selectedRepo = repositories.find(r => r.id === Number(repositoryId));
       if (!selectedRepo) {
         return res.status(400).json({
           success: false,
           message: "Repository does not belong to the authorized installation",
         });
+      }
+      // Persist user's verified installation onto project when reused
+      if (!project.githubInstallationId) {
+        project.githubInstallationId = effectiveInstallationId;
       }
     }
 
@@ -505,7 +862,7 @@ const connectProjectRepository = async (req, res) => {
         name: selectedRepo.name,
         description: selectedRepo.description || null,
         defaultBranch: selectedRepo.default_branch || 'main',
-        installationId: project.githubInstallationId || 99999
+        installationId: effectiveInstallationId || 99999
       },
       { upsert: true, returnDocument: 'after' }
     );
@@ -556,17 +913,24 @@ const syncProjectRepository = async (req, res) => {
       });
     }
 
-    // Verify team membership
-    const TeamMember = require("../models/teamMember");
-    const membership = await TeamMember.findOne({
-      teamId: project.teamId,
-      userId: req.user._id,
-      status: 'active'
-    });
-    if (!membership) {
+    // Verify authorization (team member or creator for personal projects)
+    if (project.teamId) {
+      const TeamMember = require("../models/teamMember");
+      const membership = await TeamMember.findOne({
+        teamId: project.teamId,
+        userId: req.user._id,
+        status: 'active'
+      });
+      if (!membership) {
+        return res.status(403).json({
+          success: false,
+          message: "Not authorized to access this project",
+        });
+      }
+    } else if (project.createdBy.toString() !== req.user._id.toString()) {
       return res.status(403).json({
         success: false,
-        message: "Not authorized to access this project",
+        message: "Not authorized to access this personal project",
       });
     }
 
@@ -1021,6 +1385,10 @@ module.exports = {
   archiveProject,
   deleteProject,
   notifyLeaderToLink,
+  startGithubAccountConnect,
+  getGithubConnection,
+  getAccountGithubRepositories,
+  disconnectGithubAccount,
   startGithubInstall,
   gitHubAccSetup,
   getGithubRepositories,

@@ -1,21 +1,46 @@
-import React from 'react';
-import { ZoomIn, ZoomOut, Maximize, Target } from 'lucide-react';
+import { ZoomIn, ZoomOut, Maximize2, Map } from 'lucide-react';
 import { useReactFlow } from '@xyflow/react';
 
-export default function RoadmapToolbar() {
+export default function RoadmapToolbar({ showMiniMap = false, onToggleMiniMap }) {
     const { zoomIn, zoomOut, fitView } = useReactFlow();
 
     return (
-        <div className="shastra-roadmap-toolbar">
-            <button onClick={() => zoomIn()} aria-label="Zoom In" title="Zoom In">
-                <ZoomIn className="w-5 h-5" />
+        <div className="shastra-roadmap-toolbar" role="toolbar" aria-label="Roadmap canvas controls">
+            <button
+                type="button"
+                onClick={() => zoomIn({ duration: 220 })}
+                aria-label="Zoom in"
+                title="Zoom in"
+            >
+                <ZoomIn className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
-            <button onClick={() => zoomOut()} aria-label="Zoom Out" title="Zoom Out">
-                <ZoomOut className="w-5 h-5" />
+            <button
+                type="button"
+                onClick={() => zoomOut({ duration: 220 })}
+                aria-label="Zoom out"
+                title="Zoom out"
+            >
+                <ZoomOut className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
-            <button onClick={() => fitView({ padding: 0.2, duration: 800 })} aria-label="Fit View" title="Fit to Screen">
-                <Maximize className="w-4 h-4" />
+            <button
+                type="button"
+                onClick={() => fitView({ padding: 0.18, duration: 400 })}
+                aria-label="Fit roadmap to view"
+                title="Fit to screen"
+            >
+                <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
+            {onToggleMiniMap && (
+                <button
+                    type="button"
+                    onClick={onToggleMiniMap}
+                    aria-pressed={showMiniMap}
+                    aria-label="Toggle minimap"
+                    title={showMiniMap ? 'Hide minimap' : 'Show minimap'}
+                >
+                    <Map className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+            )}
         </div>
     );
 }

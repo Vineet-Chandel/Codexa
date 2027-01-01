@@ -1,22 +1,78 @@
-const OpenAI = require("openai");
 const crypto = require("crypto");
 const redis = require("../configs/redis");
 const { BOT_SYSTEM_PROMPT } = require("../config/botKnowledge");
 const mongoose = require("mongoose");
 const BotConversation = require("../models/botConversation");
 const BotMessage = require("../models/botMessage");
+const ResearchRecord = require("../models/researchRecord");
 const TeamMember = require("../models/teamMember");
-
-// Reuse the same Groq/OpenAI-compat client pattern as aiWork.js
-const groq = new OpenAI({
-    apiKey: process.env.GEMINI_CHAT_API_KEY || process.env.GROQ_CHAT_API_KEY,
-    baseURL: "https://generativelanguage.googleapis.com/v1beta/openai/",
-});
+const {
+    generateChatCompletion,
+    streamChatCompletion,
+} = require("../services/ai/aiRouter");
+const { sanitizeErrorMessage } = require("../services/ai/aiErrorClassifier");
+const { orchestrateShastraResponse } = require("../services/shastra/responseOrchestrator");
 
 const CACHE_TTL_SECONDS = 60 * 60 * 24; // 24 hours
 const MAX_TOKENS = 3500;
-const MODEL = "gemini-2.5-flash"; // High capacity model for deep reasoning & knowledge
-const FAST_MODEL = "gemini-2.5-flash"; // Ultra-fast lightweight model for title generation
+
+/**
+ * Safe SSE lifecycle wrapper:
+ * - prevents duplicate terminal events ([DONE] + error)
+ * - skips writes after client disconnect
+ * - propagates client disconnect via AbortController (listening to res "close", not req "close")
+ */
+function createSseSession(res) {
+    const abortController = new AbortController();
+    let ended = false;
+
+    const onClose = () => {
+        if (!res.writableEnded) {
+            abortController.abort();
+        }
+    };
+    res.on("close", onClose);
+
+    res.setHeader("Content-Type", "text/event-stream");
+    res.setHeader("Cache-Control", "no-cache");
+    res.setHeader("Connection", "keep-alive");
+    res.setHeader("X-Accel-Buffering", "no");
+    res.flushHeaders();
+
+    const isOpen = () => !ended && !res.writableEnded && !res.destroyed;
+
+    return {
+        signal: abortController.signal,
+        isOpen,
+        send: (payload) => {
+            if (!isOpen()) return false;
+            res.write(`data: ${JSON.stringify(payload)}\n\n`);
+            return true;
+        },
+        endDone: () => {
+            if (ended) return;
+            ended = true;
+            res.off("close", onClose);
+            if (!res.writableEnded && !res.destroyed) {
+                res.write(`data: [DONE]\n\n`);
+                res.end();
+            }
+        },
+        endError: (message, code = "STREAM_INTERRUPTED") => {
+            if (ended) return;
+            ended = true;
+            res.off("close", onClose);
+            if (!res.writableEnded && !res.destroyed) {
+                res.write(`data: ${JSON.stringify({ error: sanitizeErrorMessage(message), code })}\n\n`);
+                res.end();
+            }
+        },
+        cleanup: () => {
+            ended = true;
+            res.off("close", onClose);
+        },
+    };
+}
 
 /**
  * Normalize a question for cache keying:
@@ -79,17 +135,18 @@ async function streamCachedResponse(res, text, metaData = {}) {
  */
 async function generateTitleAndTopic(userText) {
     try {
-        const prompt = `You are a helpful conversation categorizer for a technical engineering copilot. For the user message below, create a short 3-5 word concise title and classify it into exactly one of these topics: ["Coding", "Architecture", "DSA", "Roadmap", "Debugging", "DevConnect", "ProjectManager", "DevToolkit", "General"]. Return pure valid JSON only in this exact format: {"title": "...", "topic": "..."}. Do not include markdown formatting or quotes around the JSON object.\n\nUser Message: "${userText.slice(0, 300)}"`;
-        const resp = await groq.chat.completions.create({
-            model: FAST_MODEL,
+        const prompt = `You are a helpful conversation categorizer for a technical engineering & research copilot. For the user message below, create a short 3-5 word concise title and classify it into exactly one of these topics: ["Coding", "Architecture", "DSA", "Roadmap", "Debugging", "Research", "DevConnect", "ProjectManager", "DevToolkit", "General"]. Return pure valid JSON only in this exact format: {"title": "...", "topic": "..."}. Do not include markdown formatting or quotes around the JSON object.\n\nUser Message: "${userText.slice(0, 300)}"`;
+        const { content } = await generateChatCompletion({
+            task: "chat_fast",
             temperature: 0.3,
-            max_tokens: 50,
-            response_format: { type: "json_object" },
+            maxTokens: 60,
+            responseFormat: { type: "json_object" },
+            timeoutMs: 12_000,
             messages: [{ role: "user", content: prompt }],
         });
-        const parsed = JSON.parse(resp.choices[0].message.content);
+        const parsed = JSON.parse(content);
         const title = parsed.title || userText.slice(0, 30) + "...";
-        const validTopics = ["Coding", "Architecture", "DSA", "Roadmap", "Debugging", "DevConnect", "ProjectManager", "DevToolkit", "General"];
+        const validTopics = ["Coding", "Architecture", "DSA", "Roadmap", "Debugging", "Research", "DevConnect", "ProjectManager", "DevToolkit", "General"];
         const topic = validTopics.includes(parsed.topic) ? parsed.topic : "General";
         return { title, topic };
     } catch (err) {
@@ -117,11 +174,8 @@ const botChat = async (req, res) => {
             return res.status(400).json({ error: "Message too long. Please keep it under 1000 characters." });
         }
 
-        res.setHeader("Content-Type", "text/event-stream");
-        res.setHeader("Cache-Control", "no-cache");
-        res.setHeader("Connection", "keep-alive");
-        res.setHeader("X-Accel-Buffering", "no");
-        res.flushHeaders();
+        const sse = createSseSession(res);
+        let activeStream = null;
 
         const normalized = normalizeQuestion(message);
         const cacheKey = hashQuestion(normalized, userName);
@@ -138,6 +192,7 @@ const botChat = async (req, res) => {
         }
 
         if (cached) {
+            sse.cleanup();
             return streamCachedResponse(res, cached);
         }
 
@@ -147,41 +202,53 @@ const botChat = async (req, res) => {
             userContext += `\n• USER GREETING: The user speaking to you is named "${cleanName}". Whenever they greet you, warmly greet them back by taking their name in your opening paragraph.`;
         }
 
-        const stream = await groq.chat.completions.create({
-            model: MODEL,
+        try {
+            activeStream = await streamChatCompletion({
+                task: "chat",
+                maxTokens: MAX_TOKENS,
+                signal: sse.signal,
+                tenantId: req.user?._id ? String(req.user._id) : req.ip || null,
+                requestId: req.headers?.["x-request-id"] || null,
+                messages: [
+                    { role: "system", content: BOT_SYSTEM_PROMPT + userContext },
+                    { role: "user", content: message.trim() },
+                ],
+            });
 
-            max_tokens: MAX_TOKENS,
-            stream: true,
-            messages: [
-                { role: "system", content: BOT_SYSTEM_PROMPT + userContext },
-                { role: "user", content: message.trim() },
-            ],
-        });
+            let fullResponse = "";
 
-        let fullResponse = "";
-
-        for await (const chunk of stream) {
-            const token = chunk.choices?.[0]?.delta?.content;
-            if (token) {
-                fullResponse += token;
-                res.write(`data: ${JSON.stringify({ token })}\n\n`);
+            for await (const chunk of activeStream.stream) {
+                const token = chunk.choices?.[0]?.delta?.content;
+                if (token) {
+                    fullResponse += token;
+                    if (!sse.send({ token })) break;
+                }
             }
-        }
 
-        res.write(`data: [DONE]\n\n`);
-        res.end();
-
-        if (!isGreetingOrShort && fullResponse.length > 0) {
-            redis
-                .setEx(cacheKey, CACHE_TTL_SECONDS, fullResponse)
-                .then(() => console.log(`✅ Bot response cached: ${cacheKey}`))
-                .catch((err) => console.warn("⚠️ Redis write error (bot cache):", err.message));
+            if (sse.isOpen()) {
+                sse.endDone();
+                if (!isGreetingOrShort && fullResponse.length > 0) {
+                    redis
+                        .setEx(cacheKey, CACHE_TTL_SECONDS, fullResponse)
+                        .then(() => console.log(`✅ Bot response cached: ${cacheKey}`))
+                        .catch((err) => console.warn("⚠️ Redis write error (bot cache):", err.message));
+                }
+            } else {
+                sse.cleanup();
+            }
+        } catch (streamErr) {
+            if (streamErr?.code === "AI_CANCELLED") {
+                sse.cleanup();
+                return;
+            }
+            console.error("❌ Bot controller stream error:", sanitizeErrorMessage(streamErr.message));
+            sse.endError("Stream interrupted. Please try again.", streamErr?.phase === "mid_stream" ? "MID_STREAM_ERROR" : "STREAM_ERROR");
         }
     } catch (err) {
-        console.error("❌ Bot controller error:", err.message);
+        console.error("❌ Bot controller error:", sanitizeErrorMessage(err.message));
         if (!res.headersSent) {
             res.status(500).json({ error: "Something went wrong. Please try again." });
-        } else {
+        } else if (!res.writableEnded && !res.destroyed) {
             res.write(`data: ${JSON.stringify({ error: "Stream interrupted. Please try again." })}\n\n`);
             res.end();
         }
@@ -210,17 +277,16 @@ const listConversations = async (req, res) => {
             query.updatedAt = { $lt: new Date(cursor) };
         }
 
-        // If search term provided, query title regex or message content
+        // If search term provided, query only conversations owned by this user
         if (search && search.trim() !== "") {
-            const searchRegex = new RegExp(search.trim(), "i");
-
-            // Find matching messages for this user first
+            const searchRegex = new RegExp(search.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+            const userConvoIds = await BotConversation.find({ userId }).distinct("_id");
             const matchingMsgs = await BotMessage.find({
+                conversationId: { $in: userConvoIds },
                 content: { $regex: searchRegex },
             }).select("conversationId");
 
             const msgConvoIds = matchingMsgs.map((m) => m.conversationId);
-
             query.$or = [{ title: searchRegex }, { _id: { $in: msgConvoIds } }];
         }
 
@@ -346,7 +412,12 @@ const postMessage = async (req, res) => {
     try {
         const { id } = req.params;
         const userId = req.user._id;
-        const { message, language = 'hinglish' } = req.body;
+        const {
+            message,
+            language = "english",
+            researchMode = "auto",
+            webResearch = false,
+        } = req.body;
 
         if (!message || typeof message !== "string" || message.trim().length === 0) {
             return res.status(400).json({ error: "Message is required." });
@@ -364,110 +435,122 @@ const postMessage = async (req, res) => {
             content: message.trim(),
         });
 
-        // Set up SSE streaming headers
-        res.setHeader("Content-Type", "text/event-stream");
-        res.setHeader("Cache-Control", "no-cache");
-        res.setHeader("Connection", "keep-alive");
-        res.setHeader("X-Accel-Buffering", "no");
-        res.flushHeaders();
+        const sse = createSseSession(res);
 
         // Inform client of user message ID immediately
-        res.write(`data: ${JSON.stringify({ userMessageId: userMsg._id })}\n\n`);
+        sse.send({ userMessageId: userMsg._id });
 
-        // Load recent history for context (strictly limited to last 6 messages / 3 turns for credit & speed optimization)
+        // Load recent history (up to 12 messages / 6 turns) including structuredData for continuity
         const pastMessages = await BotMessage.find({ conversationId: id, _id: { $ne: userMsg._id } })
             .sort({ createdAt: -1 })
-            .limit(6)
+            .limit(12)
+            .select("role content structuredData sources")
             .lean();
         pastMessages.reverse();
 
-        // Build prompt with context
+        // Build optional user team context (used only when asking about Codexa workspaces)
         const userName = req.user.firstName || req.user.userName || req.user.username || "";
-        let userContext = `\n\n=====================================================\nMANDATORY FORMATTING & STRUCTURING INSTRUCTIONS\n=====================================================\n• NEAT PARAGRAPH BREAKDOWN: You MUST format your reply cleanly with well-defined paragraphs separated by line breaks (double newlines). Avoid dense, single-paragraph responses.\n• BREAK ON TOPIC CLOSURE: Once an opening greeting or a specific topic/feature description is finished, break the line immediately before introducing the next thought or question to keep the output neat, clean, and highly scannable.`;
-        if (userName) {
-            userContext += `\n• USER GREETING: The user speaking to you is named "${userName}".`;
-        }
-
-        // Fetch user's active teams to provide context for project/team creation
+        let teamContext = "";
+        if (userName) teamContext += `User's name: "${userName}".\n`;
         try {
-            const memberships = await TeamMember.find({ userId, status: 'active' }).populate('teamId', 'name');
-            const activeTeams = memberships.map(m => m.teamId).filter(Boolean);
-            if (activeTeams.length > 0) {
-                userContext += `\n\n=====================================================\nUSER ACTIVE TEAMS CONTEXT\n=====================================================\nThe user is currently a member of the following teams:\n`;
-                activeTeams.forEach(t => {
-                    userContext += `- Team Name: "${t.name}" (ID: ${t._id})\n`;
-                });
-                userContext += `\nWhen the user wants to create a project, ALWAYS ask if it should be an "Independent Project" or "Part of a Team". If they say it is part of a team, display these teams and ask them to choose one. If they want it independent, do not attach a team.`;
-            } else {
-                userContext += `\n\n=====================================================\nUSER ACTIVE TEAMS CONTEXT\n=====================================================\nThe user is not currently in any teams. If they ask to create a project, default to creating an Independent Project, or advise them to create a Team first.`;
+            const memberships = await TeamMember.find({ userId, status: "active" }).populate("teamId", "name");
+            const activeTeams = memberships.map((m) => m.teamId).filter(Boolean);
+            if (activeTeams.length > 0 && /\b(?:team|project|codexa|goal|workspace)\b/i.test(message)) {
+                teamContext += `Active Codexa teams: ${activeTeams.map((t) => `"${t.name}" (ID: ${t._id})`).join(", ")}.`;
             }
         } catch (err) {
             console.warn("⚠️ Could not fetch user teams for bot context:", err.message);
         }
 
-        userContext += getLanguageInstruction(language);
+        try {
+            const safeResearchMode = ["auto", "quick", "deep", "off"].includes(researchMode) ? researchMode : "auto";
+            const result = await orchestrateShastraResponse({
+                message: message.trim(),
+                pastMessages,
+                researchMode: safeResearchMode,
+                webResearchEnabled: Boolean(webResearch),
+                preferredLanguage: language,
+                teamContext,
+                platformKnowledge: BOT_SYSTEM_PROMPT,
+                maxTokens: MAX_TOKENS,
+                signal: sse.signal,
+                tenantId: String(userId),
+                conversationId: String(id),
+                requestId: req.headers?.["x-request-id"] || null,
+                emit: (payload) => sse.send(payload),
+            });
 
-        const chatMessages = [{ role: "system", content: BOT_SYSTEM_PROMPT + userContext }];
-        pastMessages.forEach((pm) => {
-            chatMessages.push({ role: pm.role, content: pm.content });
-        });
-        chatMessages.push({ role: "user", content: message.trim() });
-
-        // Stream from Groq with optimized temperature for rapid inference
-        const stream = await groq.chat.completions.create({
-            model: MODEL,
-
-            max_tokens: MAX_TOKENS,
-            stream: true,
-            messages: chatMessages,
-        });
-
-        let fullResponse = "";
-        for await (const chunk of stream) {
-            const token = chunk.choices?.[0]?.delta?.content;
-            if (token) {
-                fullResponse += token;
-                res.write(`data: ${JSON.stringify({ token })}\n\n`);
+            if (!sse.isOpen() && !result.content) {
+                sse.cleanup();
+                return;
             }
+
+            // Persist completed assistant response with canonical envelope & verified sources
+            const assistantMsg = await BotMessage.create({
+                conversationId: id,
+                role: "assistant",
+                content: result.content || "I couldn't generate a response at this moment.",
+                schemaVersion: result.schemaVersion || null,
+                structuredData: result.structuredData || null,
+                sources: result.sources || [],
+                researchMode: result.researchMode || "none",
+                researchMeta: result.researchMeta || null,
+                followUps: result.structuredData?.suggestedFollowUps || [],
+            });
+
+            if (result.researchRecordPayload) {
+                ResearchRecord.create({
+                    ...result.researchRecordPayload,
+                    userId,
+                    conversationId: id,
+                    messageId: assistantMsg._id,
+                }).catch((e) => console.warn("⚠️ ResearchRecord persist warning:", e.message));
+            }
+
+            sse.send({
+                messageId: assistantMsg._id,
+                followUps: assistantMsg.followUps,
+                researchMeta: assistantMsg.researchMeta,
+            });
+
+            // Update conversation summary and updatedAt
+            const previewText = message.trim().slice(0, 80) + (message.trim().length > 80 ? "..." : "");
+            let updatedTitle = conversation.title;
+            let updatedTopic = conversation.topic;
+
+            // Auto-generate title on first turn
+            if (conversation.title === "New Chat") {
+                const meta = await generateTitleAndTopic(message.trim());
+                updatedTitle = meta.title;
+                updatedTopic = meta.topic;
+                sse.send({ meta: { title: updatedTitle, topic: updatedTopic } });
+            }
+
+            await BotConversation.findByIdAndUpdate(id, {
+                title: updatedTitle,
+                topic: updatedTopic,
+                lastMessagePreview: previewText,
+                updatedAt: new Date(),
+            });
+
+            sse.endDone();
+        } catch (streamErr) {
+            if (streamErr?.code === "AI_CANCELLED") {
+                sse.cleanup();
+                return;
+            }
+            console.error("❌ postMessage stream error:", sanitizeErrorMessage(streamErr.message));
+            sse.endError(
+                "Stream interrupted: " + sanitizeErrorMessage(streamErr.message),
+                streamErr?.phase === "mid_stream" ? "MID_STREAM_ERROR" : "STREAM_ERROR",
+            );
         }
-
-        // Persist completed assistant response in database
-        const assistantMsg = await BotMessage.create({
-            conversationId: id,
-            role: "assistant",
-            content: fullResponse || "I couldn't generate a response at this moment.",
-        });
-
-        res.write(`data: ${JSON.stringify({ messageId: assistantMsg._id })}\n\n`);
-
-        // Update conversation summary and updatedAt
-        const previewText = message.trim().slice(0, 80) + (message.trim().length > 80 ? "..." : "");
-        let updatedTitle = conversation.title;
-        let updatedTopic = conversation.topic;
-
-        // Auto-generate title on first turn
-        if (conversation.title === "New Chat") {
-            const meta = await generateTitleAndTopic(message.trim());
-            updatedTitle = meta.title;
-            updatedTopic = meta.topic;
-            res.write(`data: ${JSON.stringify({ meta: { title: updatedTitle, topic: updatedTopic } })}\n\n`);
-        }
-
-        await BotConversation.findByIdAndUpdate(id, {
-            title: updatedTitle,
-            topic: updatedTopic,
-            lastMessagePreview: previewText,
-            updatedAt: new Date(),
-        });
-
-        res.write(`data: [DONE]\n\n`);
-        res.end();
     } catch (err) {
-        console.error("❌ postMessage error:", err.message);
+        console.error("❌ postMessage error:", sanitizeErrorMessage(err.message));
         if (!res.headersSent) {
-            res.status(500).json({ error: "Something went wrong: " + err.message });
+            res.status(500).json({ error: "Something went wrong: " + sanitizeErrorMessage(err.message) });
         } else {
-            res.write(`data: ${JSON.stringify({ error: "Stream interrupted: " + err.message })}\n\n`);
+            res.write(`data: ${JSON.stringify({ error: "Stream interrupted: " + sanitizeErrorMessage(err.message) })}\n\n`);
             res.end();
         }
     }
@@ -485,6 +568,16 @@ const updateMessageReaction = async (req, res) => {
         }
 
         const { reaction, feedbackNote } = req.body;
+        const userId = req.user._id;
+
+        const existing = await BotMessage.findById(id).select("conversationId").lean();
+        if (!existing) {
+            return res.status(404).json({ error: "Message not found." });
+        }
+        const ownsConversation = await BotConversation.exists({ _id: existing.conversationId, userId });
+        if (!ownsConversation) {
+            return res.status(403).json({ error: "Access denied." });
+        }
 
         const updateObj = {
             reaction,
@@ -494,11 +587,7 @@ const updateMessageReaction = async (req, res) => {
             updateObj.feedbackNote = feedbackNote;
         }
 
-        const message = await BotMessage.findByIdAndUpdate(id, { $set: updateObj }, { returnDocument: 'after' }).lean();
-        if (!message) {
-            return res.status(404).json({ error: "Message not found." });
-        }
-
+        const message = await BotMessage.findByIdAndUpdate(id, { $set: updateObj }, { returnDocument: "after" }).lean();
         res.json({ message });
     } catch (err) {
         console.error("❌ updateMessageReaction error:", err.message);
@@ -535,53 +624,74 @@ const regenerateMessage = async (req, res) => {
             createdAt: assistantMsg.updatedAt || assistantMsg.createdAt,
         });
 
-        // Get recent past history up to this assistant message (capped at 6 for token credit saving)
+        // Get recent past history up to this assistant message
         const earlierMsgs = await BotMessage.find({
             conversationId: assistantMsg.conversationId,
             createdAt: { $lt: assistantMsg.createdAt },
-        }).sort({ createdAt: -1 }).limit(6).lean();
+        }).sort({ createdAt: -1 }).limit(12).select("role content structuredData sources").lean();
         earlierMsgs.reverse();
 
-        res.setHeader("Content-Type", "text/event-stream");
-        res.setHeader("Cache-Control", "no-cache");
-        res.setHeader("Connection", "keep-alive");
-        res.setHeader("X-Accel-Buffering", "no");
-        res.flushHeaders();
+        const lastUserTurn = [...earlierMsgs].reverse().find((m) => m.role === "user");
+        const promptText = lastUserTurn?.content || "";
+        const priorHistory = lastUserTurn ? earlierMsgs.filter((m) => m._id !== lastUserTurn._id) : earlierMsgs;
 
-        const formatInstruct = `\n\n=====================================================\nMANDATORY FORMATTING & STRUCTURING INSTRUCTIONS\n=====================================================\n• NEAT PARAGRAPH BREAKDOWN: You MUST format your reply cleanly with well-defined paragraphs separated by line breaks (double newlines). Avoid dense, single-paragraph responses.\n• BREAK ON TOPIC CLOSURE: Once an opening greeting or a specific topic/feature description is finished, break the line immediately before introducing the next thought or question.`;
+        const sse = createSseSession(res);
 
-        const chatMessages = [{ role: "system", content: BOT_SYSTEM_PROMPT + formatInstruct + getLanguageInstruction(language) }];
-        earlierMsgs.forEach((pm) => chatMessages.push({ role: pm.role, content: pm.content }));
+        try {
+            const safeResearchMode = ["auto", "quick", "deep", "off"].includes(req.body?.researchMode) ? req.body.researchMode : (assistantMsg.researchMode && assistantMsg.researchMode !== "none" ? assistantMsg.researchMode : "auto");
+            const result = await orchestrateShastraResponse({
+                message: promptText,
+                pastMessages: priorHistory,
+                researchMode: safeResearchMode,
+                webResearchEnabled: Boolean(req.body?.webResearch),
+                preferredLanguage: language,
+                platformKnowledge: BOT_SYSTEM_PROMPT,
+                maxTokens: MAX_TOKENS,
+                signal: sse.signal,
+                tenantId: String(userId),
+                conversationId: String(assistantMsg.conversationId),
+                requestId: req.headers?.["x-request-id"] || null,
+                emit: (payload) => sse.send(payload),
+            });
 
-        const stream = await groq.chat.completions.create({
-            model: MODEL,
-
-            max_tokens: MAX_TOKENS,
-            stream: true,
-            messages: chatMessages,
-        });
-
-        let newContent = "";
-        for await (const chunk of stream) {
-            const token = chunk.choices?.[0]?.delta?.content;
-            if (token) {
-                newContent += token;
-                res.write(`data: ${JSON.stringify({ token })}\n\n`);
+            if (!sse.isOpen() && !result.content) {
+                sse.cleanup();
+                return;
             }
+
+            assistantMsg.content = result.content || "Unable to regenerate response.";
+            assistantMsg.schemaVersion = result.schemaVersion || null;
+            assistantMsg.structuredData = result.structuredData || null;
+            assistantMsg.sources = result.sources || [];
+            assistantMsg.researchMode = result.researchMode || "none";
+            assistantMsg.researchMeta = result.researchMeta || null;
+            assistantMsg.followUps = result.structuredData?.suggestedFollowUps || [];
+            await assistantMsg.save();
+
+            sse.send({
+                messageId: assistantMsg._id,
+                regenerated: true,
+                followUps: assistantMsg.followUps,
+                researchMeta: assistantMsg.researchMeta,
+            });
+            sse.endDone();
+        } catch (streamErr) {
+            if (streamErr?.code === "AI_CANCELLED") {
+                sse.cleanup();
+                return;
+            }
+            console.error("❌ regenerateMessage stream error:", sanitizeErrorMessage(streamErr.message));
+            sse.endError(
+                "Stream interrupted: " + sanitizeErrorMessage(streamErr.message),
+                streamErr?.phase === "mid_stream" ? "MID_STREAM_ERROR" : "STREAM_ERROR",
+            );
         }
-
-        assistantMsg.content = newContent || "Unable to regenerate response.";
-        await assistantMsg.save();
-
-        res.write(`data: ${JSON.stringify({ messageId: assistantMsg._id, regenerated: true })}\n\n`);
-        res.write(`data: [DONE]\n\n`);
-        res.end();
     } catch (err) {
-        console.error("❌ regenerateMessage error:", err.message);
+        console.error("❌ regenerateMessage error:", sanitizeErrorMessage(err.message));
         if (!res.headersSent) {
-            res.status(500).json({ error: "Failed to regenerate message: " + err.message });
+            res.status(500).json({ error: "Failed to regenerate message: " + sanitizeErrorMessage(err.message) });
         } else {
-            res.write(`data: ${JSON.stringify({ error: "Stream interrupted: " + err.message })}\n\n`);
+            res.write(`data: ${JSON.stringify({ error: "Stream interrupted: " + sanitizeErrorMessage(err.message) })}\n\n`);
             res.end();
         }
     }
@@ -627,56 +737,71 @@ const editMessage = async (req, res) => {
             return res.json({ success: true, message: userMsg });
         }
 
-        // Stream fresh AI response
-        res.setHeader("Content-Type", "text/event-stream");
-        res.setHeader("Cache-Control", "no-cache");
-        res.setHeader("Connection", "keep-alive");
-        res.setHeader("X-Accel-Buffering", "no");
-        res.flushHeaders();
+        // Stream fresh orchestrated response
+        const sse = createSseSession(res);
 
         const earlierMsgs = await BotMessage.find({
             conversationId: userMsg.conversationId,
-            createdAt: { $lte: userMsg.createdAt },
-        }).sort({ createdAt: -1 }).limit(6).lean();
+            createdAt: { $lt: userMsg.createdAt },
+        }).sort({ createdAt: -1 }).limit(12).select("role content structuredData sources").lean();
         earlierMsgs.reverse();
 
-        const formatInstruct = `\n\n=====================================================\nMANDATORY FORMATTING & STRUCTURING INSTRUCTIONS\n=====================================================\n• NEAT PARAGRAPH BREAKDOWN: You MUST format your reply cleanly with well-defined paragraphs separated by line breaks (double newlines). Avoid dense, single-paragraph responses.\n• BREAK ON TOPIC CLOSURE: Once an opening greeting or a specific topic/feature description is finished, break the line immediately before introducing the next thought or question.`;
+        try {
+            const result = await orchestrateShastraResponse({
+                message: userMsg.content,
+                pastMessages: earlierMsgs,
+                researchMode: ["auto", "quick", "deep", "off"].includes(req.body?.researchMode) ? req.body.researchMode : "auto",
+                webResearchEnabled: Boolean(req.body?.webResearch),
+                preferredLanguage: language,
+                platformKnowledge: BOT_SYSTEM_PROMPT,
+                maxTokens: MAX_TOKENS,
+                signal: sse.signal,
+                tenantId: String(userId),
+                conversationId: String(userMsg.conversationId),
+                requestId: req.headers?.["x-request-id"] || null,
+                emit: (payload) => sse.send(payload),
+            });
 
-        const chatMessages = [{ role: "system", content: BOT_SYSTEM_PROMPT + formatInstruct + getLanguageInstruction(language) }];
-        earlierMsgs.forEach((pm) => chatMessages.push({ role: pm.role, content: pm.content }));
-
-        const completionStream = await groq.chat.completions.create({
-            model: MODEL,
-            temperature: 0.6,
-            max_tokens: MAX_TOKENS,
-            stream: true,
-            messages: chatMessages,
-        });
-
-        let fullResponse = "";
-        for await (const chunk of completionStream) {
-            const token = chunk.choices?.[0]?.delta?.content;
-            if (token) {
-                fullResponse += token;
-                res.write(`data: ${JSON.stringify({ token })}\n\n`);
+            if (!sse.isOpen() && !result.content) {
+                sse.cleanup();
+                return;
             }
+
+            const assistantMsg = await BotMessage.create({
+                conversationId: userMsg.conversationId,
+                role: "assistant",
+                content: result.content,
+                schemaVersion: result.schemaVersion || null,
+                structuredData: result.structuredData || null,
+                sources: result.sources || [],
+                researchMode: result.researchMode || "none",
+                researchMeta: result.researchMeta || null,
+                followUps: result.structuredData?.suggestedFollowUps || [],
+            });
+
+            sse.send({
+                messageId: assistantMsg._id,
+                followUps: assistantMsg.followUps,
+                researchMeta: assistantMsg.researchMeta,
+            });
+            sse.endDone();
+        } catch (streamErr) {
+            if (streamErr?.code === "AI_CANCELLED") {
+                sse.cleanup();
+                return;
+            }
+            console.error("❌ editMessage stream error:", sanitizeErrorMessage(streamErr.message));
+            sse.endError(
+                "Stream interrupted: " + sanitizeErrorMessage(streamErr.message),
+                streamErr?.phase === "mid_stream" ? "MID_STREAM_ERROR" : "STREAM_ERROR",
+            );
         }
-
-        const assistantMsg = await BotMessage.create({
-            conversationId: userMsg.conversationId,
-            role: "assistant",
-            content: fullResponse,
-        });
-
-        res.write(`data: ${JSON.stringify({ messageId: assistantMsg._id })}\n\n`);
-        res.write(`data: [DONE]\n\n`);
-        res.end();
     } catch (err) {
-        console.error("❌ editMessage error:", err.message);
+        console.error("❌ editMessage error:", sanitizeErrorMessage(err.message));
         if (!res.headersSent) {
-            res.status(500).json({ error: "Failed to edit message: " + err.message });
+            res.status(500).json({ error: "Failed to edit message: " + sanitizeErrorMessage(err.message) });
         } else {
-            res.write(`data: ${JSON.stringify({ error: "Stream interrupted: " + err.message })}\n\n`);
+            res.write(`data: ${JSON.stringify({ error: "Stream interrupted: " + sanitizeErrorMessage(err.message) })}\n\n`);
             res.end();
         }
     }
@@ -742,7 +867,7 @@ const getSharedConversation = async (req, res) => {
 
         const messages = await BotMessage.find({ conversationId: conversation._id })
             .sort({ createdAt: 1 })
-            .select("role content reaction createdAt") // Omit feedback notes and previous content for public viewing
+            .select("role content reaction createdAt schemaVersion structuredData sources researchMode researchMeta followUps")
             .lean();
 
         // Remove sensitive fields from conversation
@@ -753,6 +878,67 @@ const getSharedConversation = async (req, res) => {
     } catch (err) {
         console.error("❌ getSharedConversation error:", err.message);
         res.status(500).json({ error: "Failed to retrieve shared conversation." });
+    }
+};
+
+/**
+ * PATCH /api/messages/:id/save
+ * Toggle saving an assistant research answer to the user's Research Library
+ */
+const toggleSaveMessage = async (req, res) => {
+    try {
+        const { id } = req.params;
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({ error: "Invalid message ID format." });
+        }
+        const userId = req.user._id;
+        const msg = await BotMessage.findById(id);
+        if (!msg || msg.role !== "assistant") {
+            return res.status(404).json({ error: "Message not found." });
+        }
+        const ownsConversation = await BotConversation.exists({ _id: msg.conversationId, userId });
+        if (!ownsConversation) {
+            return res.status(403).json({ error: "Access denied." });
+        }
+        const nextSaved = typeof req.body?.saved === "boolean" ? req.body.saved : !msg.savedToLibrary;
+        msg.savedToLibrary = nextSaved;
+        msg.savedAt = nextSaved ? new Date() : null;
+        await msg.save();
+        res.json({ messageId: msg._id, savedToLibrary: msg.savedToLibrary, savedAt: msg.savedAt });
+    } catch (err) {
+        console.error("❌ toggleSaveMessage error:", err.message);
+        res.status(500).json({ error: "Failed to update saved research status." });
+    }
+};
+
+/**
+ * GET /api/research-library
+ * Retrieve user's saved research answers across conversations
+ */
+const listSavedResearch = async (req, res) => {
+    try {
+        const userId = req.user._id;
+        const convos = await BotConversation.find({ userId }).select("_id title topic").lean();
+        const convoMap = new Map(convos.map((c) => [String(c._id), c]));
+        const items = await BotMessage.find({
+            conversationId: { $in: convos.map((c) => c._id) },
+            savedToLibrary: true,
+        })
+            .sort({ savedAt: -1, updatedAt: -1 })
+            .limit(100)
+            .select("conversationId content structuredData sources schemaVersion researchMode savedAt createdAt")
+            .lean();
+
+        res.json({
+            items: items.map((item) => ({
+                ...item,
+                conversationTitle: convoMap.get(String(item.conversationId))?.title || "Conversation",
+                conversationTopic: convoMap.get(String(item.conversationId))?.topic || "General",
+            })),
+        });
+    } catch (err) {
+        console.error("❌ listSavedResearch error:", err.message);
+        res.status(500).json({ error: "Failed to load research library." });
     }
 };
 
@@ -767,6 +953,8 @@ module.exports = {
     updateMessageReaction,
     regenerateMessage,
     editMessage,
+    toggleSaveMessage,
+    listSavedResearch,
     shareConversation,
     getSharedConversation,
 };

@@ -1,5 +1,134 @@
 const jwt = require("jsonwebtoken");
 const axios = require("axios");
+const redis = require("../configs/redis");
+const { validateOwnerRepo, validateCommitSha } = require("../utils/githubConnection");
+
+const GITHUB_API_TIMEOUT_MS = 10_000;
+const GITHUB_TREE_TIMEOUT_MS = 15_000;
+const TOKEN_CACHE_TTL_SEC = 50 * 60; // GitHub installation tokens live 60m; cache 50m safely
+const TOKEN_CACHE_PREFIX = "codexa:github:inst_token:";
+const inMemoryTokenCache = new Map();
+
+function githubHeaders(authValue, accept = "application/vnd.github+json") {
+  const headers = {
+    Accept: accept,
+    "User-Agent": "Codexa-App",
+    "X-GitHub-Api-Version": "2022-11-28",
+  };
+  if (authValue) {
+    headers.Authorization = authValue;
+  }
+  return headers;
+}
+
+function isProductionEnv() {
+  return process.env.NODE_ENV === "production";
+}
+
+function encodeRepoPath(filePath) {
+  if (typeof filePath !== "string" || !filePath.trim()) {
+    throw new Error("Invalid file path");
+  }
+  const normalized = filePath.replace(/^\/+/, "");
+  const segments = normalized.split("/");
+  if (segments.some((seg) => seg === "" || seg === "." || seg === ".." || seg.includes("\0"))) {
+    throw new Error("Invalid file path segment");
+  }
+  return segments.map((seg) => encodeURIComponent(seg)).join("/");
+}
+
+function formatGithubError(error, fallbackMessage) {
+  const status = error?.response?.status;
+  const remaining = error?.response?.headers?.["x-ratelimit-remaining"];
+  if (status === 403 && remaining === "0") {
+    const err = new Error("GitHub API rate limit exceeded. Please try again shortly.");
+    err.status = 429;
+    return err;
+  }
+  if (status === 404) {
+    const err = new Error("GitHub resource or installation was not found.");
+    err.status = 404;
+    return err;
+  }
+  if (status === 401) {
+    const err = new Error("GitHub authentication failed. Please reconnect GitHub.");
+    err.status = 401;
+    return err;
+  }
+  if (status === 403) {
+    const err = new Error("GitHub denied access to this resource or installation is suspended.");
+    err.status = 403;
+    return err;
+  }
+  const err = new Error(fallbackMessage || error?.message || "GitHub request failed");
+  err.status = status || 502;
+  return err;
+}
+
+async function getCachedInstallationToken(installationId) {
+  const cacheKey = `${TOKEN_CACHE_PREFIX}${installationId}`;
+  const memEntry = inMemoryTokenCache.get(String(installationId));
+  if (memEntry && memEntry.expiresAt > Date.now()) {
+    return memEntry.token;
+  }
+  if (memEntry) {
+    inMemoryTokenCache.delete(String(installationId));
+  }
+
+  try {
+    if (redis && redis.isOpen) {
+      const cached = await redis.get(cacheKey);
+      if (cached) {
+        inMemoryTokenCache.set(String(installationId), {
+          token: cached,
+          expiresAt: Date.now() + 5 * 60 * 1000,
+        });
+        return cached;
+      }
+    }
+  } catch {
+    // Best-effort cache read
+  }
+  return null;
+}
+
+async function setCachedInstallationToken(installationId, token, expiresAtIso) {
+  const now = Date.now();
+  const parsedExpiry = expiresAtIso ? Date.parse(expiresAtIso) : now + 60 * 60 * 1000;
+  const safeExpiry = Math.max(now + 60_000, parsedExpiry - 5 * 60 * 1000);
+  const ttlSec = Math.max(60, Math.min(TOKEN_CACHE_TTL_SEC, Math.floor((safeExpiry - now) / 1000)));
+
+  inMemoryTokenCache.set(String(installationId), {
+    token,
+    expiresAt: safeExpiry,
+  });
+
+  // Bound in-memory cache size
+  if (inMemoryTokenCache.size > 500) {
+    const firstKey = inMemoryTokenCache.keys().next().value;
+    if (firstKey !== undefined) inMemoryTokenCache.delete(firstKey);
+  }
+
+  try {
+    if (redis && redis.isOpen) {
+      await redis.set(`${TOKEN_CACHE_PREFIX}${installationId}`, token, { EX: ttlSec });
+    }
+  } catch {
+    // Best-effort cache write
+  }
+}
+
+async function invalidateInstallationTokenCache(installationId) {
+  if (!installationId) return;
+  inMemoryTokenCache.delete(String(installationId));
+  try {
+    if (redis && redis.isOpen) {
+      await redis.del(`${TOKEN_CACHE_PREFIX}${installationId}`);
+    }
+  } catch {
+    // Best-effort cache clear
+  }
+}
 
 function getPrivateKey() {
   const key = process.env.GITHUB_APP_PRIVATE_KEY;
@@ -31,26 +160,143 @@ function generateAppJwt() {
 }
 
 async function getInstallationAccessToken(installationId) {
+  const parsedId = Number(installationId);
+  if (!Number.isInteger(parsedId) || parsedId <= 0 || parsedId === 99999) {
+    throw new Error("Invalid GitHub installation ID");
+  }
+
+  const cached = await getCachedInstallationToken(parsedId);
+  if (cached) {
+    return cached;
+  }
+
   try {
     const appJwt = generateAppJwt();
     const response = await axios.post(
-      `https://api.github.com/app/installations/${installationId}/access_tokens`,
+      `https://api.github.com/app/installations/${parsedId}/access_tokens`,
       {},
       {
-        headers: {
-          Authorization: `Bearer ${appJwt}`,
-          Accept: "application/vnd.github+json",
-          "User-Agent": "Codexa-App",
-        },
+        timeout: GITHUB_API_TIMEOUT_MS,
+        headers: githubHeaders(`Bearer ${appJwt}`),
       }
     );
-    return response.data.token;
+    const token = response.data.token;
+    await setCachedInstallationToken(parsedId, token, response.data.expires_at);
+    return token;
   } catch (error) {
     console.error("Failed to get installation access token:", error.message);
     if (error.response && error.response.status === 401) {
       throw new Error("GitHub rejected the request (401 Unauthorized). Please verify that your GITHUB_APP_ID and GITHUB_APP_PRIVATE_KEY in .env are correct and match each other.");
     }
-    throw error;
+    throw formatGithubError(error, "Unable to mint GitHub installation token");
+  }
+}
+
+async function getInstallationDetails(installationId) {
+  const parsedId = Number(installationId);
+  if (!Number.isInteger(parsedId) || parsedId <= 0) {
+    throw new Error("Invalid GitHub installation ID");
+  }
+  try {
+    const appJwt = generateAppJwt();
+    const response = await axios.get(
+      `https://api.github.com/app/installations/${parsedId}`,
+      {
+        timeout: GITHUB_API_TIMEOUT_MS,
+        headers: githubHeaders(`Bearer ${appJwt}`),
+      }
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Failed to fetch installation details:", error.message);
+    throw formatGithubError(error, "Unable to retrieve GitHub App installation details");
+  }
+}
+
+async function exchangeOAuthCode(code) {
+  if (!code || typeof code !== "string") {
+    throw new Error("GitHub authorization code is missing");
+  }
+  const clientId = (process.env.GITHUB_CLIENT_ID || "").trim();
+  const clientSecret = (process.env.GITHUB_CLIENT_SECRET || "").trim();
+  if (!clientId || !clientSecret) {
+    throw new Error("GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET must be configured.");
+  }
+
+  const response = await axios.post(
+    "https://github.com/login/oauth/access_token",
+    {
+      client_id: clientId,
+      client_secret: clientSecret,
+      code,
+    },
+    {
+      timeout: GITHUB_API_TIMEOUT_MS,
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+        "User-Agent": "Codexa-App",
+      },
+    }
+  );
+
+  if (response.data?.error) {
+    throw new Error(response.data.error_description || response.data.error || "GitHub OAuth token exchange failed");
+  }
+  if (!response.data?.access_token) {
+    throw new Error("GitHub OAuth did not return an access token");
+  }
+  return response.data;
+}
+
+async function getOAuthUser(accessToken) {
+  try {
+    const response = await axios.get("https://api.github.com/user", {
+      timeout: GITHUB_API_TIMEOUT_MS,
+      headers: githubHeaders(`Bearer ${accessToken}`),
+    });
+    return response.data;
+  } catch (error) {
+    throw formatGithubError(error, "Unable to fetch authenticated GitHub user profile");
+  }
+}
+
+async function getUserInstallations(accessToken) {
+  try {
+    const installations = [];
+    for (let page = 1; page <= 5; page += 1) {
+      const response = await axios.get("https://api.github.com/user/installations", {
+        params: { per_page: 100, page },
+        timeout: GITHUB_API_TIMEOUT_MS,
+        headers: githubHeaders(`Bearer ${accessToken}`),
+      });
+      const batch = response.data?.installations || [];
+      installations.push(...batch);
+      if (batch.length < 100) break;
+    }
+    return installations;
+  } catch (error) {
+    throw formatGithubError(error, "Unable to verify GitHub App installations for this user");
+  }
+}
+
+async function revokeOAuthToken(accessToken) {
+  const clientId = (process.env.GITHUB_CLIENT_ID || "").trim();
+  const clientSecret = (process.env.GITHUB_CLIENT_SECRET || "").trim();
+  if (!accessToken || !clientId || !clientSecret) return false;
+  try {
+    await axios.delete(`https://api.github.com/applications/${encodeURIComponent(clientId)}/token`, {
+      timeout: GITHUB_API_TIMEOUT_MS,
+      headers: {
+        ...githubHeaders(null),
+        Authorization: `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString("base64")}`,
+      },
+      data: { access_token: accessToken },
+    });
+    return true;
+  } catch (error) {
+    console.warn("Best-effort GitHub OAuth token revocation failed:", error.message);
+    return false;
   }
 }
 
@@ -62,20 +308,33 @@ async function getInstallationRepositories(installationId) {
 
   try {
     const token = await getInstallationAccessToken(installationId);
-    const response = await axios.get(
-      "https://api.github.com/installation/repositories",
-      {
-        headers: {
-          Authorization: `token ${token}`,
-          Accept: "application/vnd.github+json",
-          "User-Agent": "Codexa-App",
-        },
+    const repositories = [];
+    const maxPages = 10;
+
+    for (let page = 1; page <= maxPages; page += 1) {
+      const response = await axios.get(
+        "https://api.github.com/installation/repositories",
+        {
+          params: { per_page: 100, page },
+          timeout: GITHUB_API_TIMEOUT_MS,
+          headers: githubHeaders(`token ${token}`),
+        }
+      );
+      const batch = response.data?.repositories || [];
+      repositories.push(...batch);
+      const linkHeader = response.headers?.link || "";
+      if (batch.length < 100 || !linkHeader.includes('rel="next"')) {
+        break;
       }
-    );
-    return response.data.repositories || [];
+    }
+
+    return repositories;
   } catch (error) {
+    if (error?.response?.status === 401) {
+      await invalidateInstallationTokenCache(installationId);
+    }
     console.error("Failed to fetch installation repositories:", error.message);
-    throw error;
+    throw formatGithubError(error, "Failed to fetch GitHub repositories");
   }
 }
 
@@ -319,8 +578,14 @@ function getMockDataForRepo(repo) {
 }
 
 async function getInstallationBranches(installationId, owner, repo) {
+  if (!validateOwnerRepo(owner, repo)) {
+    throw new Error("Invalid repository owner or name");
+  }
   const privateKey = getPrivateKey();
   if (!privateKey) {
+    if (isProductionEnv()) {
+      throw new Error("GITHUB_APP_PRIVATE_KEY is not configured in production.");
+    }
     console.warn("Using mock branches because GITHUB_APP_PRIVATE_KEY is not configured.");
     return getMockDataForRepo(repo).branches;
   }
@@ -328,29 +593,29 @@ async function getInstallationBranches(installationId, owner, repo) {
   try {
     const token = await getInstallationAccessToken(installationId);
     const response = await axios.get(
-      `https://api.github.com/repos/${owner}/${repo}/branches`,
+      `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/branches`,
       {
-        headers: {
-          Authorization: `token ${token}`,
-          Accept: "application/vnd.github+json",
-          "User-Agent": "Codexa-App",
-        },
+        timeout: GITHUB_API_TIMEOUT_MS,
+        headers: githubHeaders(`token ${token}`),
       }
     );
     return response.data || [];
   } catch (error) {
     console.error(`Failed to fetch branches for ${owner}/${repo}:`, error.message);
-    throw error;
+    throw formatGithubError(error, `Failed to fetch branches for ${owner}/${repo}`);
   }
 }
 
 async function getInstallationCommits(installationId, owner, repo, sha, page = 1, perPage = 30) {
+  if (!validateOwnerRepo(owner, repo)) {
+    throw new Error("Invalid repository owner or name");
+  }
   const privateKey = getPrivateKey();
-  const pageNum = Number(page) || 1;
-  const pageSize = Number(perPage) || 30;
+  const pageNum = Math.max(1, Number(page) || 1);
+  const pageSize = Math.min(100, Math.max(1, Number(perPage) || 30));
 
   // 1. Try with GitHub App installation token if available
-  if (privateKey && installationId && Number(installationId) !== 99999) {
+  if (privateKey && installationId && Number(installationId) > 0 && Number(installationId) !== 99999) {
     try {
       const token = await getInstallationAccessToken(installationId);
       const params = { page: pageNum, per_page: pageSize };
@@ -358,14 +623,11 @@ async function getInstallationCommits(installationId, owner, repo, sha, page = 1
         params.sha = sha;
       }
       const response = await axios.get(
-        `https://api.github.com/repos/${owner}/${repo}/commits`,
+        `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/commits`,
         {
           params,
-          headers: {
-            Authorization: `token ${token}`,
-            Accept: "application/vnd.github+json",
-            "User-Agent": "Codexa-App"
-          }
+          timeout: GITHUB_API_TIMEOUT_MS,
+          headers: githubHeaders(`token ${token}`),
         }
       );
       if (Array.isArray(response.data) && response.data.length > 0) {
@@ -383,13 +645,11 @@ async function getInstallationCommits(installationId, owner, repo, sha, page = 1
       params.sha = sha;
     }
     const response = await axios.get(
-      `https://api.github.com/repos/${owner}/${repo}/commits`,
+      `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/commits`,
       {
         params,
-        headers: {
-          Accept: "application/vnd.github+json",
-          "User-Agent": "Codexa-App"
-        }
+        timeout: GITHUB_API_TIMEOUT_MS,
+        headers: githubHeaders(null),
       }
     );
     if (Array.isArray(response.data) && response.data.length > 0) {
@@ -403,8 +663,14 @@ async function getInstallationCommits(installationId, owner, repo, sha, page = 1
 }
 
 async function getInstallationPullRequests(installationId, owner, repo, state = "open", perPage = 30) {
+  if (!validateOwnerRepo(owner, repo)) {
+    throw new Error("Invalid repository owner or name");
+  }
   const privateKey = getPrivateKey();
   if (!privateKey) {
+    if (isProductionEnv()) {
+      throw new Error("GITHUB_APP_PRIVATE_KEY is not configured in production.");
+    }
     console.warn("Using mock PRs because GITHUB_APP_PRIVATE_KEY is not configured.");
     const mockData = getMockDataForRepo(repo);
     return mockData.prs.filter(pr => pr.state === state);
@@ -413,26 +679,29 @@ async function getInstallationPullRequests(installationId, owner, repo, state = 
   try {
     const token = await getInstallationAccessToken(installationId);
     const response = await axios.get(
-      `https://api.github.com/repos/${owner}/${repo}/pulls`,
+      `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/pulls`,
       {
-        params: { state, per_page: perPage },
-        headers: {
-          Authorization: `token ${token}`,
-          Accept: "application/vnd.github+json",
-          "User-Agent": "Codexa-App",
-        },
+        params: { state, per_page: Math.min(100, Number(perPage) || 30) },
+        timeout: GITHUB_API_TIMEOUT_MS,
+        headers: githubHeaders(`token ${token}`),
       }
     );
     return response.data || [];
   } catch (error) {
     console.error(`Failed to fetch PRs for ${owner}/${repo}:`, error.message);
-    throw error;
+    throw formatGithubError(error, `Failed to fetch PRs for ${owner}/${repo}`);
   }
 }
 
 async function getInstallationWorkflowRuns(installationId, owner, repo, perPage = 10) {
+  if (!validateOwnerRepo(owner, repo)) {
+    throw new Error("Invalid repository owner or name");
+  }
   const privateKey = getPrivateKey();
   if (!privateKey) {
+    if (isProductionEnv()) {
+      throw new Error("GITHUB_APP_PRIVATE_KEY is not configured in production.");
+    }
     console.warn("Using mock workflow runs because GITHUB_APP_PRIVATE_KEY is not configured.");
     return getMockDataForRepo(repo).workflowRuns;
   }
@@ -440,38 +709,35 @@ async function getInstallationWorkflowRuns(installationId, owner, repo, perPage 
   try {
     const token = await getInstallationAccessToken(installationId);
     const response = await axios.get(
-      `https://api.github.com/repos/${owner}/${repo}/actions/runs`,
+      `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/actions/runs`,
       {
-        params: { per_page: perPage },
-        headers: {
-          Authorization: `token ${token}`,
-          Accept: "application/vnd.github+json",
-          "User-Agent": "Codexa-App",
-        },
+        params: { per_page: Math.min(100, Number(perPage) || 10) },
+        timeout: GITHUB_API_TIMEOUT_MS,
+        headers: githubHeaders(`token ${token}`),
       }
     );
     return response.data?.workflow_runs || [];
   } catch (error) {
     console.error(`Failed to fetch workflow runs for ${owner}/${repo}:`, error.message);
-    throw error;
+    throw formatGithubError(error, `Failed to fetch workflow runs for ${owner}/${repo}`);
   }
 }
 
 async function getCommitDetails(installationId, owner, repo, sha) {
+  if (!validateOwnerRepo(owner, repo) || !validateCommitSha(sha)) {
+    throw new Error("Invalid repository identifier or commit SHA");
+  }
   const privateKey = getPrivateKey();
 
   // 1. Try with GitHub App installation token
-  if (privateKey && installationId && Number(installationId) !== 99999) {
+  if (privateKey && installationId && Number(installationId) > 0 && Number(installationId) !== 99999) {
     try {
       const token = await getInstallationAccessToken(installationId);
       const response = await axios.get(
-        `https://api.github.com/repos/${owner}/${repo}/commits/${sha}`,
+        `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/commits/${encodeURIComponent(sha)}`,
         {
-          headers: {
-            Authorization: `token ${token}`,
-            Accept: "application/vnd.github+json",
-            "User-Agent": "Codexa-App",
-          },
+          timeout: GITHUB_API_TIMEOUT_MS,
+          headers: githubHeaders(`token ${token}`),
         }
       );
       if (response.data && response.data.sha) {
@@ -485,12 +751,10 @@ async function getCommitDetails(installationId, owner, repo, sha) {
   // 2. Try public GitHub API
   try {
     const response = await axios.get(
-      `https://api.github.com/repos/${owner}/${repo}/commits/${sha}`,
+      `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/commits/${encodeURIComponent(sha)}`,
       {
-        headers: {
-          Accept: "application/vnd.github+json",
-          "User-Agent": "Codexa-App",
-        },
+        timeout: GITHUB_API_TIMEOUT_MS,
+        headers: githubHeaders(null),
       }
     );
     if (response.data && response.data.sha) {
@@ -588,20 +852,20 @@ async function getWorkflowRunJobs(installationId, owner, repo, runId) {
 // ─── Architecture Analysis Methods ───
 
 async function getRepositoryInfo(installationId, owner, repo) {
+  if (!validateOwnerRepo(owner, repo)) {
+    throw new Error("Invalid repository owner or name");
+  }
   const privateKey = getPrivateKey();
 
   // Try authenticated
-  if (privateKey && installationId && Number(installationId) !== 99999) {
+  if (privateKey && installationId && Number(installationId) > 0 && Number(installationId) !== 99999) {
     try {
       const token = await getInstallationAccessToken(installationId);
       const response = await axios.get(
-        `https://api.github.com/repos/${owner}/${repo}`,
+        `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`,
         {
-          headers: {
-            Authorization: `token ${token}`,
-            Accept: "application/vnd.github+json",
-            "User-Agent": "Codexa-App",
-          },
+          timeout: GITHUB_API_TIMEOUT_MS,
+          headers: githubHeaders(`token ${token}`),
         }
       );
       return response.data;
@@ -613,37 +877,35 @@ async function getRepositoryInfo(installationId, owner, repo) {
   // Try public
   try {
     const response = await axios.get(
-      `https://api.github.com/repos/${owner}/${repo}`,
+      `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`,
       {
-        headers: {
-          Accept: "application/vnd.github+json",
-          "User-Agent": "Codexa-App",
-        },
+        timeout: GITHUB_API_TIMEOUT_MS,
+        headers: githubHeaders(null),
       }
     );
     return response.data;
   } catch (err) {
     console.error(`Public repo info fetch failed for ${owner}/${repo}:`, err.message);
-    throw err;
+    throw formatGithubError(err, `Failed to load repository ${owner}/${repo}`);
   }
 }
 
 async function getRepositoryTree(installationId, owner, repo, sha = 'HEAD', recursive = true) {
+  if (!validateOwnerRepo(owner, repo)) {
+    throw new Error("Invalid repository owner or name");
+  }
   const privateKey = getPrivateKey();
   const queryParams = recursive ? '?recursive=1' : '';
 
   // Try authenticated
-  if (privateKey && installationId && Number(installationId) !== 99999) {
+  if (privateKey && installationId && Number(installationId) > 0 && Number(installationId) !== 99999) {
     try {
       const token = await getInstallationAccessToken(installationId);
       const response = await axios.get(
-        `https://api.github.com/repos/${owner}/${repo}/git/trees/${sha}${queryParams}`,
+        `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/trees/${encodeURIComponent(sha)}${queryParams}`,
         {
-          headers: {
-            Authorization: `token ${token}`,
-            Accept: "application/vnd.github+json",
-            "User-Agent": "Codexa-App",
-          },
+          timeout: GITHUB_TREE_TIMEOUT_MS,
+          headers: githubHeaders(`token ${token}`),
         }
       );
       return response.data;
@@ -655,38 +917,37 @@ async function getRepositoryTree(installationId, owner, repo, sha = 'HEAD', recu
   // Try public
   try {
     const response = await axios.get(
-      `https://api.github.com/repos/${owner}/${repo}/git/trees/${sha}${queryParams}`,
+      `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/trees/${encodeURIComponent(sha)}${queryParams}`,
       {
-        headers: {
-          Accept: "application/vnd.github+json",
-          "User-Agent": "Codexa-App",
-        },
+        timeout: GITHUB_TREE_TIMEOUT_MS,
+        headers: githubHeaders(null),
       }
     );
     return response.data;
   } catch (err) {
     console.error(`Public tree fetch failed for ${owner}/${repo}:`, err.message);
-    throw err;
+    throw formatGithubError(err, `Failed to load repository tree for ${owner}/${repo}`);
   }
 }
 
 async function getFileContent(installationId, owner, repo, path, ref) {
+  if (!validateOwnerRepo(owner, repo)) {
+    throw new Error("Invalid repository owner or name");
+  }
+  const encodedPath = encodeRepoPath(path);
   const privateKey = getPrivateKey();
   const params = ref ? { ref } : {};
 
   // Try authenticated
-  if (privateKey && installationId && Number(installationId) !== 99999) {
+  if (privateKey && installationId && Number(installationId) > 0 && Number(installationId) !== 99999) {
     try {
       const token = await getInstallationAccessToken(installationId);
       const response = await axios.get(
-        `https://api.github.com/repos/${owner}/${repo}/contents/${path}`,
+        `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}`,
         {
           params,
-          headers: {
-            Authorization: `token ${token}`,
-            Accept: "application/vnd.github.v3.raw",
-            "User-Agent": "Codexa-App",
-          },
+          timeout: GITHUB_API_TIMEOUT_MS,
+          headers: githubHeaders(`token ${token}`, "application/vnd.github.v3.raw"),
         }
       );
       return response.data;
@@ -698,13 +959,11 @@ async function getFileContent(installationId, owner, repo, path, ref) {
   // Try public
   try {
     const response = await axios.get(
-      `https://api.github.com/repos/${owner}/${repo}/contents/${path}`,
+      `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}`,
       {
         params,
-        headers: {
-          Accept: "application/vnd.github.v3.raw",
-          "User-Agent": "Codexa-App",
-        },
+        timeout: GITHUB_API_TIMEOUT_MS,
+        headers: githubHeaders(null, "application/vnd.github.v3.raw"),
       }
     );
     return response.data;
@@ -715,23 +974,23 @@ async function getFileContent(installationId, owner, repo, path, ref) {
 }
 
 async function getRepositoryLanguages(installationId, owner, repo) {
+  if (!validateOwnerRepo(owner, repo)) {
+    throw new Error("Invalid repository owner or name");
+  }
   const privateKey = getPrivateKey();
 
   // Try authenticated
-  if (privateKey && installationId && Number(installationId) !== 99999) {
+  if (privateKey && installationId && Number(installationId) > 0 && Number(installationId) !== 99999) {
     try {
       const token = await getInstallationAccessToken(installationId);
       const response = await axios.get(
-        `https://api.github.com/repos/${owner}/${repo}/languages`,
+        `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/languages`,
         {
-          headers: {
-            Authorization: `token ${token}`,
-            Accept: "application/vnd.github+json",
-            "User-Agent": "Codexa-App",
-          },
+          timeout: GITHUB_API_TIMEOUT_MS,
+          headers: githubHeaders(`token ${token}`),
         }
       );
-      return response.data; // { "JavaScript": 12345, "CSS": 6789, ... }
+      return response.data;
     } catch (err) {
       console.warn(`Authenticated languages fetch failed for ${owner}/${repo}: ${err.message}`);
     }
@@ -740,12 +999,10 @@ async function getRepositoryLanguages(installationId, owner, repo) {
   // Try public
   try {
     const response = await axios.get(
-      `https://api.github.com/repos/${owner}/${repo}/languages`,
+      `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/languages`,
       {
-        headers: {
-          Accept: "application/vnd.github+json",
-          "User-Agent": "Codexa-App",
-        },
+        timeout: GITHUB_API_TIMEOUT_MS,
+        headers: githubHeaders(null),
       }
     );
     return response.data;
@@ -758,6 +1015,12 @@ async function getRepositoryLanguages(installationId, owner, repo) {
 module.exports = {
   generateAppJwt,
   getInstallationAccessToken,
+  getInstallationDetails,
+  exchangeOAuthCode,
+  getOAuthUser,
+  getUserInstallations,
+  revokeOAuthToken,
+  invalidateInstallationTokenCache,
   getInstallationRepositories,
   getPrivateKey,
   getInstallationBranches,

@@ -134,7 +134,7 @@ const Footer = ({ user }) => {
         });
     };
     return (
-        <div className=' bg-black w-full py-10 pt-20 flex flex-col items-center justify-center'>
+        <div className=' bg-transparent w-full py-10 pt-20 flex flex-col items-center justify-center'>
             {/* Top Wave/Border Section */}
 
 

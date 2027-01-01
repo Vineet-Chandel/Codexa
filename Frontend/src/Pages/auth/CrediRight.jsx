@@ -1,299 +1,412 @@
-import React, { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import {
+    AudioLines,
+    BarChart3,
+    Bell,
+    Blocks,
+    BookOpen,
+    Bot,
+    BrainCircuit,
+    CalendarDays,
+    CheckCircle2,
+    Clock,
+    Cloud,
+    Code2,
+    Cpu,
+    Database,
+    FileCode2,
+    FileDiff,
+    FolderKanban,
+    GitBranch,
+    GitCommitHorizontal,
+    Github,
+    GitPullRequest,
+    Globe,
+    Kanban,
+    KeyRound,
+    Layers,
+    Lock,
+    MessageSquare,
+    Network,
+    NotebookPen,
+    ScanSearch,
+    Search,
+    Send,
+    Server,
+    ShieldCheck,
+    Sparkles,
+    Target,
+    Terminal,
+    Users,
+    Video,
+    Webhook,
+    Workflow,
+    Zap,
+} from "lucide-react";
 import { CodexaWordmark } from "@/components/CodexaBrand";
 
-const socialLinks = [
-    {
-        title: "GitHub",
-        icon: (
-            <svg className='w-6 ' xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-                <path fill="#000" d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5c.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34c-.46-1.16-1.11-1.47-1.11-1.47c-.91-.62.07-.6.07-.6c1 .07 1.53 1.03 1.53 1.03c.87 1.52 2.34 1.07 2.91.83c.09-.65.35-1.09.63-1.34c-2.22-.25-4.55-1.11-4.55-4.92c0-1.11.38-2 1.03-2.71c-.1-.25-.45-1.29.1-2.64c0 0 .84-.27 2.75 1.02c.79-.22 1.65-.33 2.5-.33s1.71.11 2.5.33c1.91-1.29 2.75-1.02 2.75-1.02c.55 1.35.2 2.39.1 2.64c.65.71 1.03 1.6 1.03 2.71c0 3.82-2.34 4.66-4.57 4.91c.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2"></path>
-            </svg>
-        ),
-        link: "https://github.com/Vineet-Chandel/Codexa"
-    },
-    {
-        title: "Instagram",
-        icon: (
-            <svg className='w-5 ' xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-                <path fill="#000" d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4zm9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8A1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5a5 5 0 0 1-5 5a5 5 0 0 1-5-5a5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3a3 3 0 0 0 3 3a3 3 0 0 0 3-3a3 3 0 0 0-3-3"></path>
-            </svg>
-        ),
-        link: "https://www.instagram.com/codexa/"
-    },
-    {
-        title: "X",
-        icon: (
-            <svg className='w-5 ' xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
-                <path fill="#000" d="M9.294 6.928L14.357 1h-1.2L8.762 6.147L5.25 1H1.2l5.31 7.784L1.2 15h1.2l4.642-5.436L10.751 15h4.05zM7.651 8.852l-.538-.775L2.832 1.91h1.843l3.454 4.977l.538.775l4.491 6.47h-1.843z"></path>
-            </svg>
-        ),
-        link: "https://x.com/codexa"
-    },
-    {
-        title: "Youtube",
-        icon: (
-            <svg className='w-5 ' xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-                <path fill="#000" d="m10 15l5.19-3L10 9zm11.56-7.83c.13.47.22 1.1.28 1.9c.07.8.1 1.49.1 2.09L22 12c0 2.19-.16 3.8-.44 4.83c-.25.9-.83 1.48-1.73 1.73c-.47.13-1.33.22-2.65.28c-1.3.07-2.49.1-3.59.1L12 19c-4.19 0-6.8-.16-7.83-.44c-.9-.25-1.48-.83-1.73-1.73c-.13-.47-.22-1.1-.28-1.9c-.07-.8-.1-1.49-.1-2.09L2 12c0-2.19.16-3.8.44-4.83c.25-.9.83-1.48 1.73-1.73c.47-.13 1.33-.22 2.65-.28c1.3-.07 2.49-.1 3.59-.1L12 5c4.19 0 6.8.16 7.83.44c.9.25 1.48.83 1.73 1.73"></path>
-            </svg>
-        ),
-        link: "https://www.youtube.com/@Codexa-Social"
-    },
-];
-const features = [
-    {
-        id: "collab",
-        icon: (
-            <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" width={20} height={20}>
-                <path d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a2 2 0 01-2-2v-1" />
-                <path d="M15 3H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l4-4h4a2 2 0 002-2V5a2 2 0 00-2-2z" />
-            </svg>
-        ),
-        title: "Real-time Collaboration Layer",
-        sub: "Messaging, meetings, and code — all in one space",
-        badges: ["Live chat", "Voice & video", "Rich media"],
-        points: [
-            { strong: "Unified messaging", text: " — team channels, DMs, and threaded discussions without switching apps." },
-            { strong: "Voice & video calls", text: " — built-in meeting rooms, no third-party conferencing needed." },
-            { strong: "Rich media sharing", text: " — share code snippets, screenshots, and files with context-aware previews." },
-        ],
-    },
-    {
-        id: "resume",
-        icon: (
-            <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" width={20} height={20}>
-                <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
-                <polyline points="14 2 14 8 20 8" />
-                <line x1="16" y1="13" x2="8" y2="13" />
-                <line x1="16" y1="17" x2="8" y2="17" />
-                <polyline points="10 9 9 9 8 9" />
-            </svg>
-        ),
-        title: "AI-Powered Resume Engine",
-        sub: "ATS-friendly resumes tailored to every role",
-        badges: ["AI analysis", "ATS-optimised", "Multi-template"],
-        points: [
-            { strong: "Smart onboarding", text: " — captures skills, education, projects, and achievements during signup." },
-            { strong: "Role-adaptive tailoring", text: " — AI rewrites and highlights experiences based on the job description." },
-            { strong: "ATS compatibility", text: " — structured output passes automated screening filters at top companies." },
-            { strong: "Portfolio generation", text: " — builds a shareable developer portfolio alongside the resume." },
-        ],
-    },
-    {
-        id: "projects",
-        icon: (
-            <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" width={20} height={20}>
-                <rect x="3" y="3" width="7" height="7" />
-                <rect x="14" y="3" width="7" height="7" />
-                <rect x="14" y="14" width="7" height="7" />
-                <rect x="3" y="14" width="7" height="7" />
-            </svg>
-        ),
-        title: "Smart Project Scheduler",
-        sub: "AI insights that replace the need for a dedicated PM",
-        badges: ["Dashboards", "Workspaces", "Bottleneck alerts"],
-        points: [
-            { strong: "Team workspaces", text: " — create projects, form teams, and collaborate in shared environments." },
-            { strong: "Personal task boards", text: " — every developer gets a private space to manage their goals and backlog." },
-            { strong: "Leader dashboard", text: " — track contributions, visualise productivity, and spot blockers instantly." },
-            { strong: "AI bottleneck detection", text: " — proactively surfaces blocked tasks before they delay your sprint." },
-        ],
-    },
+// 42 icons mapped directly to real Codexa / CodeSarthi modules and stack
+const CODEXA_NODES = [
+    // Collaboration & DevConnect
+    { key: "chat", Icon: MessageSquare, label: "Discussions & Chat" },
+    { key: "teams", Icon: Users, label: "Teams & Connections" },
+    { key: "meetings", Icon: Video, label: "Meetings" },
+    { key: "alerts", Icon: Bell, label: "Notifications" },
+    { key: "messages", Icon: Send, label: "Messaging & Outbox" },
+    { key: "explore", Icon: Globe, label: "Public Projects & Explore" },
 
+    // Code, GitHub, PRs & Verification
+    { key: "code", Icon: Code2, label: "Code" },
+    { key: "pr", Icon: GitPullRequest, label: "Pull Requests" },
+    { key: "commit", Icon: GitCommitHorizontal, label: "Commit Stream" },
+    { key: "branch", Icon: GitBranch, label: "Branches & Sync" },
+    { key: "github", Icon: Github, label: "GitHub Integration" },
+    { key: "diff", Icon: FileDiff, label: "Commit Diffs" },
+    { key: "verify", Icon: ShieldCheck, label: "AI Verification Contracts" },
+    { key: "done", Icon: CheckCircle2, label: "Evidence Verified" },
+    { key: "webhook", Icon: Webhook, label: "GitHub Webhooks" },
 
+    // Architecture, Repo Analyzer & Data Models
+    { key: "arch", Icon: Network, label: "Architecture Graph" },
+    { key: "analyzer", Icon: ScanSearch, label: "Repo Analyzer" },
+    { key: "database", Icon: Database, label: "Data Models & MongoDB" },
+    { key: "workflow", Icon: Workflow, label: "Pipelines & Mermaid" },
+    { key: "server", Icon: Server, label: "Express API & Workers" },
+    { key: "blocks", Icon: Blocks, label: "Modular Architecture" },
+
+    // Shastra AI & Intelligence
+    { key: "shastra", Icon: Sparkles, label: "Shastra AI" },
+    { key: "ai-router", Icon: BrainCircuit, label: "Multi-Model AI Router" },
+    { key: "agents", Icon: Bot, label: "Verification Agents" },
+    { key: "tts", Icon: AudioLines, label: "Voice & TTS" },
+    { key: "cpu", Icon: Cpu, label: "Compute Engine" },
+    { key: "terminal", Icon: Terminal, label: "Developer CLI" },
+
+    // Project Manager, Scheduler & Dev Diary
+    { key: "kanban", Icon: Kanban, label: "Project Boards" },
+    { key: "scheduler", Icon: CalendarDays, label: "Smart Scheduler" },
+    { key: "goals", Icon: Target, label: "Daily Goals" },
+    { key: "clock", Icon: Clock, label: "Capacity & Focus" },
+    { key: "analytics", Icon: BarChart3, label: "Team Analytics" },
+    { key: "notes", Icon: NotebookPen, label: "Block-Editor Notes" },
+    { key: "folders", Icon: FolderKanban, label: "Personal Projects" },
+
+    // Toolkit, Security & Vault
+    { key: "docs", Icon: BookOpen, label: "Tech Docs" },
+    { key: "flashcards", Icon: Layers, label: "Flashcards" },
+    { key: "blogs", Icon: FileCode2, label: "Engineering Blogs" },
+    { key: "vault", Icon: KeyRound, label: "Environments Vault" },
+    { key: "kms", Icon: Lock, label: "AES-256 & KMS" },
+    { key: "redis", Icon: Zap, label: "Redis & BullMQ" },
+    { key: "search", Icon: Search, label: "Command Search" },
+    { key: "cloud", Icon: Cloud, label: "Media & Storage" },
 ];
 
-const CrediRight = () => {
-    const [openId, setOpenId] = useState(null);
-    const toggle = (id) => setOpenId(openId === id ? null : id);
+const STAGE_WIDTH = 720;
+const STAGE_HEIGHT = 900;
 
-    return (
-        <div className="h-full">
+/**
+ * Builds 14 parallel, mathematically non-crossing sweeping Bezier strips
+ * (translated along the shared curve normal so adjacent lanes keep >=42px
+ * separation across the entire frame), carrying 3 upright rounded-square
+ * icon boxes each (14 × 3 = 42 real Codexa icons) plus 4 framing tracks.
+ */
+function buildStripsAndBadges() {
+    const laneCount = 14;
+    const framingIndexes = [-2, -1, 14, 15];
+    const step = 45;
+    const nxRaw = 0.28;
+    const nyRaw = -0.96;
+    const nLen = Math.hypot(nxRaw, nyRaw);
+    const nx = nxRaw / nLen;
+    const ny = nyRaw / nLen;
 
-            <div className=" w-full h-full bg-transparent  text-accent rounded-2xl p-2 lg:p-4  relative overflow-hidden group">
+    const base = {
+        x1: -110,
+        y1: 255,
+        cx1: 170,
+        cy1: 230,
+        cx2: 420,
+        cy2: 530,
+        x2: 840,
+        y2: 525,
+    };
 
+    const makePath = (idx) => {
+        const k = idx - (laneCount - 1) / 2;
+        const ox = k * step * nx;
+        const oy = k * step * ny;
+        const r = (n) => Number(n.toFixed(1));
+        return `M ${r(base.x1 + ox)} ${r(base.y1 + oy)} C ${r(base.cx1 + ox)} ${r(base.cy1 + oy)}, ${r(base.cx2 + ox)} ${r(base.cy2 + oy)}, ${r(base.x2 + ox)} ${r(base.y2 + oy)}`;
+    };
 
-                <div className="relative z-10 flex flex-col justify-between h-full">
+    const framingStrips = framingIndexes.map((idx, pos) => ({
+        id: `frame-${pos}`,
+        d: makePath(idx),
+        baseOpacity: 0.045,
+        strokeWidth: 0.75,
+    }));
 
-                    <div className="flex flex-col justify-between items-center h-fit gap-4">
-                        <div className="relative w-full rounded-2xl border border-white/20 hover:border-white/40 transition-all duration-300 bg-black p-4 sm:p-6 flex flex-col gap-4 shadow-xl group/hero">
-                            {/* Corner Plus Icons */}
-                            <span className="absolute top-0 left-0 -translate-x-1/2 -translate-y-1/2 text-white/70 text-2xl font-light leading-none select-none z-20 pointer-events-none group-hover/hero:text-white transition-colors duration-300">+</span>
-                            <span className="absolute top-0 right-0 translate-x-1/2 -translate-y-1/2 text-white/70 text-2xl font-light leading-none select-none z-20 pointer-events-none group-hover/hero:text-white transition-colors duration-300">+</span>
-                            <span className="absolute bottom-0 left-0 -translate-x-1/2 translate-y-1/2 text-white/70 text-2xl font-light leading-none select-none z-20 pointer-events-none group-hover/hero:text-white transition-colors duration-300">+</span>
-                            <span className="absolute bottom-0 right-0 translate-x-1/2 translate-y-1/2 text-white/70 text-2xl font-light leading-none select-none z-20 pointer-events-none group-hover/hero:text-white transition-colors duration-300">+</span>
+    const strips = [];
+    const badges = [];
 
-                            {/* Background */}
-                            <div className="absolute inset-0 rounded-2xl z-0 overflow-hidden pointer-events-none bg-[radial-gradient(circle_at_top_right,rgba(255, 255, 255,.18),transparent_35%),radial-gradient(circle_at_bottom_left,rgba(255, 255, 255,.15),transparent_35%)]" />
+    for (let i = 0; i < laneCount; i += 1) {
+        const t = i / (laneCount - 1);
+        const depth = Math.sin(t * Math.PI);
+        const d = makePath(i);
+        const duration = 22 + ((i * 5) % 8) * 2.1;
+        const dash = 18 + ((i * 3) % 6) * 2.8;
+        const gap = Number((100 - dash).toFixed(1));
+        const baseOpacity = Number((0.065 + depth * 0.085).toFixed(3));
+        const trailOpacity = Number((0.2 + depth * 0.28).toFixed(3));
 
-                            {/* Illustration */}
-                            <div className="relative z-10 w-full flex rounded-xl bg-white/10 items-center justify-center px-6 py-10 sm:py-12 border border-white/5 text-white">
-                                <CodexaWordmark
-                                    className="drop-shadow-md"
-                                    markClassName="h-[46px] sm:h-[60px] lg:h-[74px]"
-                                    textClassName="text-[54px] sm:text-[70px] lg:text-[86px]"
-                                />
-                            </div>
+        strips.push({
+            id: `strip-${i}`,
+            d,
+            baseOpacity,
+            trailOpacity,
+            strokeWidth: i % 4 === 0 ? 1.05 : 0.85,
+            duration: Number(duration.toFixed(1)),
+            delay: Number((-((i * 2.9) % duration)).toFixed(1)),
+            dashArray: `${dash} ${gap}`,
+        });
 
-                            {/* Content */}
-                            <div className="relative z-10 w-full flex-1">
+        // 3 evenly phase-shifted icon boxes per lane (42 total) with calm center-weighted depth
+        const laneDuration = 30 + ((i * 7) % 7) * 2.2;
+        const lanePhaseOffset = ((i * 0.19) % 1) * laneDuration;
+        const badgePeakOpacity = Number((0.72 + depth * 0.24).toFixed(2));
+        const borderAlpha = Number((0.11 + depth * 0.09).toFixed(3));
+        const iconBrightness = depth > 0.45 ? "text-zinc-100" : "text-zinc-300";
 
-                                <h2 className="text-3xl sm:text-5xl font-extrabold text-white font-poppins mb-4 tracking-tight">
-                                    Codexa
-                                </h2>
-
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3">
-
-                                    <div className="flex items-center gap-2.5">
-                                        <span className="text-zinc-300 text-xs">●</span>
-                                        <span className="text-sm text-white/80 font-medium">
-                                            Build. Collaborate. Get Hired.
-                                        </span>
-                                    </div>
-
-                                    <div className="flex items-center gap-2.5">
-                                        <span className="text-zinc-300 text-xs">●</span>
-                                        <span className="text-sm text-white/80 font-medium">
-                                            An ecosystem that empowers developers.
-                                        </span>
-                                    </div>
-
-                                    <div className="flex items-center gap-2.5">
-                                        <span className="text-[#3291FF] text-xs">●</span>
-                                        <span className="text-sm text-white/80 font-medium">
-                                            Where developers build & collaborate.
-                                        </span>
-                                    </div>
-
-                                    <div className="flex items-center gap-2.5">
-                                        <span className="text-[#3291FF] text-xs">●</span>
-                                        <span className="text-sm text-white/80 font-medium">
-                                            Built by developers, for developers.
-                                        </span>
-                                    </div>
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                        <div className="space-y-3 w-full">
-                            {features.map((feature) => {
-                                const isOpen = openId === feature.id;
-                                return (
-                                    <div
-                                        key={feature.id}
-                                        className="bg-base-100 rounded-2xl border border-white/5 hover:border-white/20 transition-all duration-300 overflow-hidden"
-                                    >
-                                        <div
-                                            className="flex items-center gap-3 p-4 cursor-pointer"
-                                            onClick={() => toggle(feature.id)}
-                                        >
-                                            <div className="w-9 h-9 bg-secondary rounded-lg flex items-center justify-center text-base-100 flex-shrink-0">
-                                                {feature.icon}
-                                            </div>
-                                            <div className="flex-1 min-w-0">
-                                                <h3 className="font-bold text-secondary-content text-sm md:text-base">{feature.title}</h3>
-                                                <p className="text-info text-xs md:text-sm truncate">{feature.sub}</p>
-                                            </div>
-                                            <svg
-                                                viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-                                                strokeLinecap="round" strokeLinejoin="round" width={16} height={16}
-                                                className={`flex-shrink-0 text-accent transition-transform duration-300 ${isOpen ? "rotate-90" : ""}`}
-                                            >
-                                                <polyline points="9 18 15 12 9 6" />
-                                            </svg>
-                                        </div>
-
-                                        <div className={`transition-all duration-300 ease-in-out overflow-hidden ${isOpen ? "max-h-96 opacity-100" : "max-h-0 opacity-0"}`}>
-                                            <div className="px-4 pb-4 border-t border-white/10 pt-3 space-y-3">
-                                                <ul className="space-y-2">
-                                                    {feature.points.map((point, i) => (
-                                                        <li key={i} className="flex items-center gap-4 text-sm">
-                                                            <svg className="rotate-45" width="12" height="12" viewBox="0 0 14 14" fill="none">
-                                                                <path d="M12.6286 1.04921L0.4829 5.52396C0.290486 5.59619 0.168389 5.78988 0.190123 5.99572C0.211219 6.2022 0.369753 6.36713 0.574952 6.39589L6.95147 7.30682L7.8624 13.6833C7.89116 13.8885 8.05673 14.0477 8.26193 14.0688C8.40128 14.0841 8.53553 14.033 8.6295 13.939C8.67488 13.8937 8.71068 13.8387 8.73369 13.776L13.2084 1.63029C13.2698 1.46408 13.2289 1.2787 13.1042 1.15405C12.9796 1.02939 12.7942 0.988481 12.6286 1.04921Z" fill='#ffffff' />
-                                                            </svg>
-                                                            <span className="text-info leading-relaxed">
-                                                                <span className="font-semibold text-white">{point.strong}</span>
-                                                                {point.text}
-                                                            </span>
-                                                        </li>
-                                                    ))}
-                                                </ul>
-                                                <div className="flex flex-wrap gap-2 pt-1">
-                                                    {feature.badges.map((badge) => (
-                                                        <span key={badge} className="text-xs px-3 py-1 rounded-full bg-base-300 text-secondary-content border border-secondary">
-                                                            {badge}
-                                                        </span>
-                                                    ))}
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                );
-                            })}
-                        </div>
-                    </div>
-
-
-
-                    <div className='w-full h-[10%]  mt-5 flex flex-row gap-2 justify-between px-2 lg:px-5 items-center'>
-                        <div className='flex items-center justify-center font-roboto text-sm font-semibold'>
-                            © 2026 – Codexa
-                        </div>
-                        <div className='flex items-center justify-center gap-2 sm:gap-5 md:gap-2 lg:gap-0'>
-                            {socialLinks.map((item, index) => (
-                                <div key={index} className='flex items-center gap-2 sm:gap-5 md:gap-2 lg:gap-0'>
-                                    <div className='bg-white rounded-full flex items-center justify-center shadow-sm hover:scale-105 transition-transform'>
-                                        <a target='_blank' rel='noopener noreferrer' href={item.link} className='text-black text-xl'>
-                                            {item.icon}
-                                        </a>
-                                    </div>
-                                    {index < socialLinks.length - 1 && (
-                                        <span className='w-[1px] h-4 bg-black/50 mx:2 lg:mx-4'></span>
-                                    )}
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-
-                </div>
-
-            </div>
-
-
-            {/* Add CSS for animations */}
-            <style>{`
-        @keyframes fadeIn {
-          from { opacity: 0; transform: translateY(5px); }
-          to { opacity: 1; transform: translateY(0); }
+        for (let slot = 0; slot < 3; slot += 1) {
+            const node = CODEXA_NODES[i * 3 + slot];
+            if (!node) continue;
+            const delay = -((lanePhaseOffset + (slot * laneDuration) / 3) % laneDuration);
+            const restPct = Number((14 + ((slot * 29 + i * 11) % 68)).toFixed(1));
+            badges.push({
+                ...node,
+                d,
+                laneIndex: i,
+                duration: Number(laneDuration.toFixed(2)),
+                delay: Number(delay.toFixed(2)),
+                restPct,
+                badgePeakOpacity,
+                borderAlpha,
+                iconBrightness,
+            });
         }
-        
-        @keyframes shake {
-          0%, 100% { transform: translateX(0); }
-          25% { transform: translateX(-5px); }
-          75% { transform: translateX(5px); }
-        }
-        
-        @keyframes gradient {
-          0%, 100% { background-position: 0% 50%; }
-          50% { background-position: 100% 50%; }
-        }
-        
-        .animate-fadeIn {
-          animation: fadeIn 0.3s ease-in-out;
-        }
-        
-        .shake {
-          animation: shake 0.3s ease-in-out;
-        }
-        
-        .animate-gradient {
-          background-size: 200% 200%;
-          animation: gradient 3s ease infinite;
-        }
-      `}</style></div>
-    )
+    }
+
+    return { framingStrips, strips, badges };
 }
 
-export default CrediRight
+const CrediRight = () => {
+    const containerRef = useRef(null);
+    const [stageScale, setStageScale] = useState(1);
+    const { framingStrips, strips, badges } = useMemo(() => buildStripsAndBadges(), []);
+
+    useEffect(() => {
+        const el = containerRef.current;
+        if (!el) return;
+
+        const updateScale = () => {
+            const rect = el.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+            // Cover scale keeps SVG rails & HTML icon boxes locked to exact pixel coords
+            const nextScale = Math.max(rect.width / STAGE_WIDTH, rect.height / STAGE_HEIGHT);
+            setStageScale(nextScale);
+        };
+
+        updateScale();
+        const observer = new ResizeObserver(updateScale);
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, []);
+
+    return (
+        <aside
+            ref={containerRef}
+            className="relative w-full h-full min-h-[260px] lg:min-h-screen bg-[#0a0a0c] text-white overflow-hidden flex flex-col justify-between p-7 sm:p-10 lg:p-12 select-none"
+        >
+            {/* Subtle radial depth wash */}
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_55%_at_30%_25%,rgba(255,255,255,0.038),transparent_72%)]"
+            />
+
+            {/* Strictly isolated stage containing SVG tracks + HTML rounded-square icon boxes */}
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 overflow-hidden"
+                style={{ contain: "strict", transform: "translateZ(0)" }}
+            >
+                <div
+                    style={{
+                        width: `${STAGE_WIDTH}px`,
+                        height: `${STAGE_HEIGHT}px`,
+                        position: "absolute",
+                        left: "50%",
+                        top: "50%",
+                        transform: `translate(-50%, -50%) scale(${stageScale})`,
+                        transformOrigin: "center center",
+                    }}
+                >
+                    <svg
+                        viewBox={`0 0 ${STAGE_WIDTH} ${STAGE_HEIGHT}`}
+                        width={STAGE_WIDTH}
+                        height={STAGE_HEIGHT}
+                        fill="none"
+                        className="absolute inset-0 block"
+                    >
+                        {framingStrips.map((strip) => (
+                            <path
+                                key={strip.id}
+                                d={strip.d}
+                                stroke="#ffffff"
+                                strokeOpacity={strip.baseOpacity}
+                                strokeWidth={strip.strokeWidth}
+                                strokeLinecap="round"
+                            />
+                        ))}
+
+                        {strips.map((strip) => (
+                            <path
+                                key={`base-${strip.id}`}
+                                d={strip.d}
+                                stroke="#ffffff"
+                                strokeOpacity={strip.baseOpacity}
+                                strokeWidth={strip.strokeWidth}
+                                strokeLinecap="round"
+                            />
+                        ))}
+
+                        {strips.map((strip) => (
+                            <path
+                                key={`trail-${strip.id}`}
+                                d={strip.d}
+                                pathLength="100"
+                                stroke="#ffffff"
+                                strokeOpacity={strip.trailOpacity}
+                                strokeWidth={strip.strokeWidth}
+                                strokeLinecap="round"
+                                strokeDasharray={strip.dashArray}
+                                className="codexa-strip-trail"
+                                style={{
+                                    animationDuration: `${strip.duration}s`,
+                                    animationDelay: `${strip.delay}s`,
+                                }}
+                            />
+                        ))}
+                    </svg>
+
+                    {/* 42 upright square rounded-border icon nodes riding directly along parallel strips */}
+                    {badges.map(({ key, Icon, d, duration, delay, restPct, badgePeakOpacity, borderAlpha, iconBrightness }) => (
+                        <div
+                            key={key}
+                            className={`codexa-strip-badge absolute top-0 left-0 w-[32px] h-[32px] rounded-[9px] border bg-[#101116] ${iconBrightness} flex items-center justify-center shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_2px_8px_rgba(0,0,0,0.48)]`}
+                            style={{
+                                borderColor: `rgba(255,255,255,${borderAlpha})`,
+                                offsetPath: `path("${d}")`,
+                                offsetRotate: "0deg",
+                                offsetAnchor: "50% 50%",
+                                "--codexa-rest": `${restPct}%`,
+                                "--codexa-peak": badgePeakOpacity,
+                                animationDuration: `${duration}s`,
+                                animationDelay: `${delay}s`,
+                            }}
+                        >
+                            <Icon className="w-[14px] h-[14px]" strokeWidth={1.85} />
+                        </div>
+                    ))}
+                </div>
+            </div>
+
+            {/* Protective edge scrims so brand mark, quote, and divider stay calm and razor legible */}
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-[#0a0a0c] via-[#0a0a0c]/75 to-transparent"
+                style={{ transform: "translateZ(0)" }}
+            />
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-[#0a0a0c] via-[#0a0a0c]/90 to-transparent"
+                style={{ transform: "translateZ(0)" }}
+            />
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-[#0a0a0c]/70 to-transparent"
+                style={{ transform: "translateZ(0)" }}
+            />
+
+            {/* Top-left Codexa brand wordmark (promoted independent layer) */}
+            <div className="relative z-10" style={{ transform: "translateZ(0)" }}>
+                <Link
+                    to="/"
+                    aria-label="Codexa Home"
+                    className="group inline-flex items-center text-white hover:opacity-90 transition-opacity motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/70 rounded-md"
+                >
+                    <CodexaWordmark
+                        markClassName="h-[24px] sm:h-[28px]"
+                        textClassName="text-[26px] sm:text-[30px]"
+                    />
+                </Link>
+            </div>
+
+            {/* Bottom-left editorial testimonial (promoted independent layer) */}
+            <figure className="relative z-10 max-w-[480px]" style={{ transform: "translateZ(0)" }}>
+                <blockquote className="text-[19px] sm:text-[22px] font-medium leading-[1.38] tracking-[-0.015em] text-zinc-100">
+                    &ldquo;Codexa keeps our repositories, sprint issues, and AI code reviews inside one calm workspace &mdash; so we ship faster with fewer blind spots.&rdquo;
+                </blockquote>
+                <figcaption className="mt-3.5 text-[15px] font-mono text-zinc-400">
+                    ~ Vineet Singh &middot; Builder @Codexa
+                </figcaption>
+            </figure>
+
+            <style>{`
+                .codexa-strip-trail {
+                    stroke-dashoffset: 0;
+                }
+                .codexa-strip-badge {
+                    offset-distance: var(--codexa-rest, 40%);
+                    opacity: var(--codexa-peak, 0.9);
+                }
+                @media (prefers-reduced-motion: no-preference) {
+                    .codexa-strip-trail {
+                        animation-name: codexaStripTrail;
+                        animation-timing-function: linear;
+                        animation-iteration-count: infinite;
+                    }
+                    .codexa-strip-badge {
+                        will-change: offset-distance, opacity;
+                        animation-name: codexaBadgeRide;
+                        animation-timing-function: linear;
+                        animation-iteration-count: infinite;
+                    }
+                }
+                @keyframes codexaStripTrail {
+                    from { stroke-dashoffset: 0; }
+                    to { stroke-dashoffset: -100; }
+                }
+                @keyframes codexaBadgeRide {
+                    0% {
+                        offset-distance: 0%;
+                        opacity: 0;
+                    }
+                    10% {
+                        opacity: var(--codexa-peak, 0.92);
+                    }
+                    84% {
+                        opacity: var(--codexa-peak, 0.92);
+                    }
+                    100% {
+                        offset-distance: 100%;
+                        opacity: 0;
+                    }
+                }
+            `}</style>
+        </aside>
+    );
+};
+
+export default CrediRight;

@@ -39,12 +39,12 @@ const Devs = () => {
   return (
     <div
       id="founder"
-      className='bg-black  p-1.5'>
+      className='bg-transparent p-1.5'>
       <div
         className="
 
 overflow-hidden
-bg-black flex lg:flex-row flex-col items-center gap-8 py-10
+bg-transparent flex lg:flex-row flex-col items-center gap-8 py-10
 "
       >
 

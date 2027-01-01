@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import axios from 'axios';
 import { motion, AnimatePresence } from 'framer-motion';
+import { evaluatePasswordStrength } from '../../utils/passwordPolicy';
 import BASE_URL from './baseURL';
 
 const ForgotPassword = ({ onClose, addToast }) => {
@@ -72,10 +73,20 @@ const ForgotPassword = ({ onClose, addToast }) => {
         }
     };
 
+    const newPasswordEval = evaluatePasswordStrength(newPassword, { gmail: identifier, username: identifier });
+
     const handleResetPassword = async (e) => {
         e.preventDefault();
         if (!newPassword.trim()) {
             addToast({ type: 'error', title: 'Error', message: 'Please enter new password' });
+            return;
+        }
+        if (!newPasswordEval.valid) {
+            addToast({
+                type: 'error',
+                title: 'Weak Password',
+                message: newPasswordEval.errors[0] || 'Please choose a stronger password.'
+            });
             return;
         }
 
@@ -207,12 +218,28 @@ const ForgotPassword = ({ onClose, addToast }) => {
                                     <div className="flex items-center rounded-2xl px-4 py-3 border border-accent bg-base-300">
                                         <input
                                             type="password"
+                                            autoComplete="new-password"
                                             placeholder="Enter new password"
                                             className="w-full outline-none text-primary bg-transparent placeholder-accent-content placeholder:opacity-70"
                                             value={newPassword}
                                             onChange={(e) => setNewPassword(e.target.value)}
                                             required
                                         />
+                                    </div>
+                                    <div className="space-y-1.5 pt-1">
+                                        <div className="flex items-center justify-between text-xs text-gray-400">
+                                            <span>Strength</span>
+                                            <span className="text-white font-medium">{newPasswordEval.label}</span>
+                                        </div>
+                                        <div className="h-1 bg-white/10 rounded-full overflow-hidden">
+                                            <div
+                                                className={`h-full transition-all ${newPasswordEval.score <= 2 ? 'bg-red-400' : 'bg-white'}`}
+                                                style={{ width: `${newPasswordEval.score * 20}%` }}
+                                            />
+                                        </div>
+                                        <p className="text-[11px] text-gray-400">
+                                            10+ chars with upper, lower, number &amp; symbol — no name, email, or common words.
+                                        </p>
                                     </div>
                                 </div>
                                 <button

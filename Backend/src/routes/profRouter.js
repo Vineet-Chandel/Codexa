@@ -9,6 +9,8 @@ const redis = require("../configs/redis");
 const crypto = require("crypto");
 
 const { Resend } = require('resend');
+const { sanitizeGithubForSelf, sanitizeGithubForPublic } = require("../utils/githubConnection");
+const { invalidateAuthUser, clearAuthCookie, revokeJwt } = require("../services/authCacheService");
 
 const resend = new Resend(String(process.env.RESEND_API_KEY));
 
@@ -50,6 +52,7 @@ profileRouter.get("/profile/me", userAuth, async (req, res) => {
                 dateOfPasswordChange: user.dateOfPasswordChange,
                 isVerified: user.isVerified,
                 tier: user.tier,
+                github: sanitizeGithubForSelf(user),
             }
 
         });
@@ -841,6 +844,7 @@ profileRouter.patch("/profile/update-identity", userAuth, async (req, res) => {
 
                         user.gmail = newGmail;
                         await user.save();
+                        await invalidateAuthUser(user._id);
 
                         const { data, error } = await resend.emails.send({
                             from: 'Codexa <nova@codexa.in>',
@@ -1600,6 +1604,7 @@ profileRouter.patch("/profile/update-identity", userAuth, async (req, res) => {
                         });
                         user.username = newUsername;
                         await user.save();
+                        await invalidateAuthUser(user._id);
                     }
                 } else if (newGmail && newUsername) {
 
@@ -2137,6 +2142,7 @@ Account of the Codexa ${oldGmail} is been switched to this email !!
                     user.gmail = newGmail;
                     user.username = newUsername;
                     await user.save();
+                    await invalidateAuthUser(user._id);
                 }
 
 
@@ -2646,6 +2652,10 @@ profileRouter.delete("/profile/me/delete", userAuth, async (req, res) => {
                         message: "User not found or already deleted"
                     });
                 }
+                await invalidateAuthUser(user._id);
+                if (req.authTokenPayload?.jti) {
+                    await revokeJwt(req.authTokenPayload.jti, req.authTokenPayload.exp);
+                }
 
                 // Cleanup related data to prevent ghost users
                 try {
@@ -2673,11 +2683,7 @@ profileRouter.delete("/profile/me/delete", userAuth, async (req, res) => {
                 } catch (cleanupError) {
                     console.error("Error during user cleanup:", cleanupError);
                 }
-                res.clearCookie("token", {
-                    httpOnly: true,
-                    secure: process.env.NODE_ENV === "production",
-                    sameSite: "strict"
-                });
+                clearAuthCookie(res, "token", false);
 
 
 
@@ -2830,7 +2836,7 @@ profileRouter.post("/profile/others", async (req, res) => {
 
         const otherUser = await User.findOne({ username: trimmedUsername })
             .select(
-                "firstName middleName lastName username about photoUrl skills gmail profession college gender age"
+                "firstName middleName lastName username about photoUrl skills gmail profession college gender age github.connected github.status github.username github.profileUrl"
             );
 
 
@@ -2841,10 +2847,12 @@ profileRouter.post("/profile/others", async (req, res) => {
             });
         }
 
+        const safeProfile = otherUser.toObject();
+        safeProfile.github = sanitizeGithubForPublic(otherUser);
 
         res.status(200).json({
             success: true,
-            data: otherUser
+            data: safeProfile
         });
 
     } catch (err) {

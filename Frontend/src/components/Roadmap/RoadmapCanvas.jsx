@@ -1,13 +1,10 @@
-import React, { useCallback, useEffect, useState, useMemo } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
     ReactFlow,
     Background,
-    Controls,
     MiniMap,
     useNodesState,
     useEdgesState,
-    addEdge,
-    Panel,
     useReactFlow,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
@@ -17,8 +14,8 @@ import TopicNode from './nodes/TopicNode';
 import SubtopicNode from './nodes/SubtopicNode';
 import InfoCard from './nodes/InfoCard';
 import { PrimaryEdge, SecondaryEdge, BranchEdge } from './edges/RoadmapEdges';
+import RoadmapToolbar from './RoadmapToolbar';
 
-// Register custom node and edge types outside component to avoid re-renders
 const nodeTypes = {
     stage: StageNode,
     topic: TopicNode,
@@ -32,71 +29,81 @@ const edgeTypes = {
     branch: BranchEdge,
 };
 
-const defaultViewport = { x: 0, y: 0, zoom: 0.8 };
-
-export default function RoadmapCanvas({ initialNodes, initialEdges, onNodeClick }) {
+export default function RoadmapCanvas({
+    initialNodes,
+    initialEdges,
+    focusNodeId = null,
+    onNodeClick,
+}) {
     const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
     const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
-    const { fitView } = useReactFlow();
+    const [showMiniMap, setShowMiniMap] = useState(false);
+    const { fitView, setCenter } = useReactFlow();
 
-    // Update state if props change (e.g., new data loaded)
     useEffect(() => {
         setNodes(initialNodes);
         setEdges(initialEdges);
-        // Add a small delay to allow React Flow to measure nodes before fitting
-        setTimeout(() => {
-            fitView({ padding: 0.2, duration: 800 });
-        }, 100);
+        const timer = setTimeout(() => {
+            fitView({ padding: 0.16, duration: 350, maxZoom: 1 });
+        }, 80);
+        return () => clearTimeout(timer);
     }, [initialNodes, initialEdges, setNodes, setEdges, fitView]);
 
-    const onConnect = useCallback(
-        (params) => setEdges((eds) => addEdge({ ...params, type: 'primary' }, eds)),
-        [setEdges],
-    );
-
-    const handleNodeClick = useCallback((event, node) => {
-        if (onNodeClick) {
-            onNodeClick(node);
+    // Jump smoothly to a stage when clicked in the sidebar
+    useEffect(() => {
+        if (!focusNodeId) return;
+        const target = nodes.find((n) => n.id === focusNodeId);
+        if (target) {
+            setCenter(target.position.x + 125, target.position.y + 40, { zoom: 0.9, duration: 400 });
         }
-    }, [onNodeClick]);
+    }, [focusNodeId, nodes, setCenter]);
+
+    const handleNodeClick = useCallback(
+        (_event, node) => {
+            onNodeClick?.(node);
+        },
+        [onNodeClick],
+    );
 
     return (
-        <ReactFlow
-            nodes={nodes}
-            edges={edges}
-            onNodesChange={onNodesChange}
-            onEdgesChange={onEdgesChange}
-            onConnect={onConnect}
-            onNodeClick={handleNodeClick}
-            nodeTypes={nodeTypes}
-            edgeTypes={edgeTypes}
-            defaultViewport={defaultViewport}
-            minZoom={0.1}
-            maxZoom={2}
-            fitView
-            fitViewOptions={{ padding: 0.2 }}
-            attributionPosition="bottom-right"
-            className="shastra-roadmap-canvas"
-        >
-            <Background color="#E5E7EB" gap={40} size={1} />
-            <Controls showInteractive={false} className="bg-white border-gray-200 shadow-sm" />
-            <MiniMap 
-                nodeStrokeColor={(n) => {
-                    if (n.type === 'stage') return '#0070F3';
-                    if (n.type === 'topic') return '#3B82F6';
-                    return '#9CA3AF';
-                }}
-                nodeColor={(n) => {
-                    if (n.type === 'stage') return '#FEF3C7';
-                    if (n.type === 'topic') return '#ffffff';
-                    return '#F3F4F6';
-                }}
-                nodeBorderRadius={8}
-                maskColor="rgba(249, 250, 251, 0.7)"
-                className="bg-white border-gray-200 shadow-sm rounded-lg"
+        <div className="relative w-full h-full">
+            <ReactFlow
+                nodes={nodes}
+                edges={edges}
+                onNodesChange={onNodesChange}
+                onEdgesChange={onEdgesChange}
+                onNodeClick={handleNodeClick}
+                nodeTypes={nodeTypes}
+                edgeTypes={edgeTypes}
+                minZoom={0.25}
+                maxZoom={1.8}
+                fitView
+                fitViewOptions={{ padding: 0.16, maxZoom: 1 }}
+                proOptions={{ hideAttribution: true }}
+                className="shastra-roadmap-canvas"
+            >
+                <Background color="rgba(255,255,255,0.06)" gap={28} size={1} />
+                {showMiniMap && (
+                    <MiniMap
+                        position="bottom-left"
+                        pannable
+                        zoomable
+                        nodeStrokeColor={(n) => (n.type === 'stage' ? '#3291FF' : 'rgba(255,255,255,0.16)')}
+                        nodeColor={(n) => {
+                            if (n.type === 'stage') return '#0070F3';
+                            if (n.data?.status === 'completed') return '#0e3a6e';
+                            return '#1a1d24';
+                        }}
+                        nodeBorderRadius={6}
+                        maskColor="rgba(7, 8, 10, 0.78)"
+                    />
+                )}
+            </ReactFlow>
+
+            <RoadmapToolbar
+                showMiniMap={showMiniMap}
+                onToggleMiniMap={() => setShowMiniMap((prev) => !prev)}
             />
-        </ReactFlow>
+        </div>
     );
 }
-
-

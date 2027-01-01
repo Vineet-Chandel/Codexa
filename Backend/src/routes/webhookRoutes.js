@@ -16,18 +16,23 @@ router.post('/', async (req, res) => {
         return res.status(400).json({ error: 'Missing GitHub webhook headers' });
     }
 
-    const secret = process.env.GITHUB_WEBHOOK_SECRET || process.env.GITHUB_APP_SECRET || 'test_secret';
+    const secret = (process.env.GITHUB_WEBHOOK_SECRET || process.env.GITHUB_APP_SECRET || '').trim();
+    if (!secret) {
+        console.error('[Webhook] GITHUB_WEBHOOK_SECRET is not configured');
+        return res.status(500).json({ error: 'Webhook secret not configured' });
+    }
 
-    // req.rawBody is expected to be populated by the main index.js using express.json({ verify: ... })
-    const payload = req.rawBody ? req.rawBody.toString() : JSON.stringify(req.body);
-    
-    // Verify signature
+    // req.rawBody is captured by index.js via express.json({ verify: ... })
+    const rawPayload = req.rawBody ? req.rawBody : Buffer.from(JSON.stringify(req.body || {}), 'utf8');
     const hmac = crypto.createHmac('sha256', secret);
-    const digest = 'sha256=' + hmac.update(payload).digest('hex');
+    const digest = 'sha256=' + hmac.update(rawPayload).digest('hex');
 
-    // In a real production environment, use crypto.timingSafeEqual
-    if (signature !== digest && process.env.NODE_ENV !== 'development') {
-        // We log the mismatch but return 200 to GitHub to prevent retries for invalid secrets if they keep coming
+    const sigBuf = Buffer.from(String(signature), 'utf8');
+    const digestBuf = Buffer.from(digest, 'utf8');
+    const signatureValid =
+        sigBuf.length === digestBuf.length && crypto.timingSafeEqual(sigBuf, digestBuf);
+
+    if (!signatureValid) {
         console.error('[Webhook] Signature mismatch');
         return res.status(401).json({ error: 'Signature mismatch' });
     }

@@ -182,7 +182,7 @@ const Contact = () => {
     };
 
     return (
-        <section className="relative flex min-h-[60vh] w-full items-center justify-center overflow-hidden bg-[#000]">
+        <section className="relative flex min-h-[60vh] w-full items-center justify-center overflow-hidden bg-transparent">
             {/* Background: gradients + blurred glow circles */}
             <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
                 <div

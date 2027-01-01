@@ -29,6 +29,8 @@ const ProjectDetailPanel = ({ teamId, projectId, onBack, myRole, initialIssueId,
     const location = useLocation();
     const dispatch = useDispatch();
     const cachedDetail = useSelector(store => store.projects?.projectDetails?.[projectId]);
+    const currentUser = useSelector(store => store.user?.user?.DATA || store.user?.user);
+    const hasAccountGithub = Boolean(currentUser?.github?.connected && currentUser?.github?.status === 'connected' && currentUser?.github?.installationId);
     const [project, setProject] = useState(cachedDetail?.project || null);
     const [loading, setLoading] = useState(!cachedDetail?.isFetched);
     const [error, setError] = useState(null);
@@ -484,10 +486,10 @@ const ProjectDetailPanel = ({ teamId, projectId, onBack, myRole, initialIssueId,
     };
 
     useEffect(() => {
-        if (project && project.githubInstallationId && !project.githubRepo) {
+        if (project && (project.githubInstallationId || hasAccountGithub) && !project.githubRepo) {
             fetchRepositories();
         }
-    }, [project?.githubInstallationId, project?.githubRepo]);
+    }, [project?.githubInstallationId, hasAccountGithub, project?.githubRepo]);
 
     const fetchRepositories = async () => {
         setFetchingRepos(true);
@@ -952,7 +954,7 @@ const ProjectDetailPanel = ({ teamId, projectId, onBack, myRole, initialIssueId,
                                     </button>
                                 </div>
                             </div>
-                        ) : project.githubInstallationId ? (
+                        ) : (project.githubInstallationId || hasAccountGithub) ? (
                             <div className="bg-theme-bg-secondary border border-theme-border-primary/10 rounded-xl p-4 space-y-4">
                                 <div>
                                     <span className="text-xs font-bold text-theme-text-muted block">GitHub Authorized</span>

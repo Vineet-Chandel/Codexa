@@ -23,7 +23,7 @@ const ContentFirst = () => {
     return (
         <section
             id="scaling"
-            className="w-full bg-black text-white flex flex-col items-center justify-center px-2 sm:px-4 pt-12 pb-8 lg:pt-16 lg:pb-12"
+            className="w-full bg-transparent text-white flex flex-col items-center justify-center px-2 sm:px-4 pt-12 pb-8 lg:pt-16 lg:pb-12"
         >
             <div className="w-[95%] max-w-[1500px] mx-auto flex flex-col items-start mb-5 lg:mb-7">
                 <h2 className="font-display font-bold text-3xl sm:text-4xl lg:text-5xl leading-[1.06] tracking-[-0.035em] text-white text-left">

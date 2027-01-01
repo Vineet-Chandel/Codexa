@@ -58,7 +58,7 @@ const ContentThird = () => {
   };
 
   return (
-    <div className="w-full bg-[#000] min-h-[500px] flex items-center justify-center py-20 px-6 font-['Outfit',sans-serif] relative overflow-hidden">
+    <div className="w-full bg-transparent min-h-[500px] flex items-center justify-center py-20 px-6 font-['Outfit',sans-serif] relative overflow-hidden">
       {/* Toasts */}
       <div className="fixed top-5 right-5 flex flex-col gap-3 z-50">
         <AnimatePresence>

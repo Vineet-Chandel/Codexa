@@ -2,6 +2,7 @@
 const mongoose = require("mongoose");
 const { Schema } = mongoose; //“We are extracting the Schema property from the mongoose object and storing it in a variable called Schema.”
 
+const crypto = require("crypto");
 const validator = require("validator");
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcryptjs");
@@ -34,12 +35,25 @@ const userSchema = new Schema(
             type: Boolean,
             default: false
         },
+        authProvider: {
+            type: String,
+            enum: ["local", "google", "github"],
+            default: "local"
+        },
+        googleId: {
+            type: String,
+            default: null
+        },
+        tokenVersion: {
+            type: Number,
+            default: 0
+        },
 
         //Identity
         firstName: {
             type: String,
             required: true,
-            minLength: 4,
+            minLength: 1,
             maxLength: 50,
             trim: true
         },
@@ -50,7 +64,7 @@ const userSchema = new Schema(
         lastName: {
             type: String,
             required: true,
-            minLength: 4,
+            minLength: 1,
             maxLength: 50,
             trim: true
 
@@ -139,6 +153,87 @@ const userSchema = new Schema(
         lastSeenAt: {
             type: Date,
             default: null
+        },
+        github: {
+            connected: {
+                type: Boolean,
+                default: false
+            },
+            status: {
+                type: String,
+                enum: ["connected", "disconnected", "suspended", "revoked"],
+                default: "disconnected"
+            },
+            githubId: {
+                type: String,
+                default: null
+            },
+            username: {
+                type: String,
+                default: null,
+                trim: true
+            },
+            displayName: {
+                type: String,
+                default: null,
+                trim: true
+            },
+            avatarUrl: {
+                type: String,
+                default: null
+            },
+            profileUrl: {
+                type: String,
+                default: null
+            },
+            installationId: {
+                type: Number,
+                default: null,
+                index: true
+            },
+            accountType: {
+                type: String,
+                enum: ["User", "Organization", null],
+                default: null
+            },
+            repoSelection: {
+                type: String,
+                enum: ["all", "selected", null],
+                default: null
+            },
+            connectedAt: {
+                type: Date,
+                default: null
+            },
+            lastSyncedAt: {
+                type: Date,
+                default: null
+            },
+            accessTokenEncrypted: {
+                type: {
+                    ciphertext: { type: String },
+                    iv: { type: String },
+                    authTag: { type: String },
+                    keyVersion: { type: Number, default: 1 }
+                },
+                default: null,
+                select: false
+            },
+            refreshTokenEncrypted: {
+                type: {
+                    ciphertext: { type: String },
+                    iv: { type: String },
+                    authTag: { type: String },
+                    keyVersion: { type: Number, default: 1 }
+                },
+                default: null,
+                select: false
+            },
+            tokenExpiresAt: {
+                type: Date,
+                default: null,
+                select: false
+            }
         }
     },
     {
@@ -148,14 +243,39 @@ const userSchema = new Schema(
     }
 );
 
+userSchema.index(
+    { "github.githubId": 1 },
+    {
+        unique: true,
+        partialFilterExpression: { "github.githubId": { $type: "string" } }
+    }
+);
+
+userSchema.index(
+    { googleId: 1 },
+    {
+        unique: true,
+        partialFilterExpression: { googleId: { $type: "string" } }
+    }
+);
+
 
 userSchema.methods.getJWT = async function () {
     const user = this;
 
     const token = await jwt.sign(
-        { _id: user._id },
+        {
+            _id: user._id.toString(),
+            jti: crypto.randomUUID(),
+            tv: Number(user.tokenVersion || 0),
+        },
         process.env.JWT_SECRET,
-        { expiresIn: "1d", }
+        {
+            algorithm: "HS256",
+            expiresIn: "8h",
+            issuer: "codexa",
+            audience: "codexa-app",
+        }
     );
 
     return token;

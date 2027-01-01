@@ -1,13 +1,7 @@
 const Note = require("../models/note");
 const Issue = require("../models/issue");
 const Project = require("../models/project");
-const OpenAI = require("openai");
-
-// Initialize OpenAI client pointing to Groq API
-const client = new OpenAI({
-  apiKey: process.env.GROQ_API_KEY,
-  baseURL: "https://api.groq.com/openai/v1"
-});
+const { generateChatCompletion } = require("../services/ai/aiRouter");
 
 // @desc    Get all notes for the logged-in user
 // @route   GET /api/notes
@@ -355,8 +349,8 @@ Here is the note:
         return res.status(400).json({ message: "Invalid action type" });
     }
 
-    const response = await client.chat.completions.create({
-      model: "llama-3.3-70b-versatile",
+    const aiResult = await generateChatCompletion({
+      task: "notes",
       messages: [
         { role: "system", content: systemInstruction },
         { role: "user", content: userPrompt }
@@ -364,7 +358,7 @@ Here is the note:
       temperature: 0.2
     });
 
-    const aiOutput = response.choices[0].message.content;
+    const aiOutput = aiResult.content;
 
     res.status(200).json({
       success: true,

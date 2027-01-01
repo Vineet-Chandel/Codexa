@@ -80,7 +80,7 @@ const FullScreenImage = () => {
     return (
         <div className="w-full">
 
-            <section className="relative overflow-hidden bg-black">
+            <section className="relative overflow-hidden bg-transparent">
 
 
                 <div className="relative mx-auto max-w-[1500px] px-5 py-16 md:px-8 md:py-24">
@@ -91,7 +91,7 @@ const FullScreenImage = () => {
             <img
                 src="https://res.cloudinary.com/dj0ivep44/image/upload/v1786706535/ChatGPT_Image_Aug_14_2026_04_48_33_PM_ak5hnw.png"
                 alt="Full Screen"
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover mix-blend-lighten"
             />
         </div>
     );

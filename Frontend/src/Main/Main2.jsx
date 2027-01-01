@@ -3,6 +3,7 @@ import Nav from './Nav'
 import OpenCodexaButton from './OpenCodexaButton'
 import { useNavigate } from 'react-router-dom';
 import Brands from './Brands'
+import HeroDashboardPreview from './HeroDashboardPreview'
 import {
     ProjectManagementSVG,
     DevConnectSVG,
@@ -109,8 +110,12 @@ const Card = ({ idx }) => {
                     onMouseMove={handleMouseMove}
                     onMouseLeave={handleMouseLeaveCard}
                     style={tiltStyle}
-                    className="relative w-full h-[450px] rounded-3xl overflow-hidden mt-auto bg-[linear-gradient(180deg,rgba(255,255,255,0.045)_0%,rgba(255,255,255,0.015)_45%,rgba(0,0,0,0)_100%)] will-change-transform transition-[background-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-white/[0.02]"
+                    className="relative w-full h-[450px] rounded-3xl overflow-hidden mt-auto border border-white/[0.10] bg-[#070709] bg-[linear-gradient(180deg,rgba(255,255,255,0.038)_0%,rgba(255,255,255,0.01)_36%,rgba(4,4,6,0.98)_100%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_4px_12px_rgba(0,0,0,0.55),0_24px_48px_-20px_rgba(0,0,0,0.9)] will-change-transform transition-[background-color,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none hover:border-white/[0.18] hover:bg-[#0b0c10]"
                 >
+                    <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white/22 to-transparent opacity-70 transition-opacity duration-500 group-hover:opacity-100 motion-reduce:transition-none"
+                    />
                     <div className="w-full h-full flex items-center justify-center p-4">
                         {cardData.svg}
                     </div>
@@ -138,42 +143,56 @@ const Main2 = ({ ctaData, user }) => {
 
     return (
         <div id="home"
-            className="w-full min-h-screen bg-black overflow-x-hidden"
+            className="w-full min-h-screen bg-transparent overflow-x-hidden"
         >
-            <div className="w-full min-h-screen bg-black flex flex-col items-start justify-start py-4 sm:py-6 px-1 sm:px-4 relative overflow-hidden">
+            <div className="w-full min-h-screen bg-transparent flex flex-col items-start justify-start py-4 sm:py-6 px-1 sm:px-4 relative overflow-hidden">
 
-                {/* 🌌 Dashboard Background Preview placed cleanly in the top margin gap */}
-                {/* Ethereal Ambient Backglow */}
-                <div className="absolute top-[65px] sm:top-[85px] left-1/2 -translate-x-1/2 w-[90%] sm:w-[75%] max-w-5xl h-[180px] sm:h-[240px] bg-gradient-to-r from-white/25 via-white/30 to-blue-600/25 blur-[75px] pointer-events-none rounded-full z-0" />
+                {/* Ambient Studio Backlight behind the Hero Showcase */}
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-[48px] sm:top-[64px] left-1/2 -translate-x-1/2 w-[92%] sm:w-[78%] max-w-6xl h-[200px] sm:h-[260px] rounded-full blur-[88px] z-0"
+                    style={{
+                        background:
+                            "radial-gradient(ellipse 68% 58% at 50% 42%, rgba(255,255,255,0.18) 0%, rgba(168,195,255,0.11) 48%, transparent 78%)",
+                    }}
+                />
 
-                {/* Dashboard Screenshot Window */}
-                <div className="absolute top-[65px] sm:top-[85px] left-1/2 -translate-x-1/2 w-[98%] sm:w-[92%] lg:w-[86%] max-w-7xl h-[360px] min-[450px]:h-[440px] sm:h-[580px] lg:h-[680px] overflow-hidden pointer-events-none select-none z-0 rounded-t-xl sm:rounded-t-2xl border-t border-x border-white/10 shadow-[0_-10px_40px_rgba(255,255,255,0.03)]">
-                    <img
-                        src="https://res.cloudinary.com/dj0ivep44/image/upload/v1785955500/Screenshot_2026-08-06_at_12.14.04_AM_p31mh3.png"
-                        alt="Codexa Dashboard Preview"
-                        className="w-full h-full object-cover object-[center_top] sm:object-cover sm:object-[center_top] opacity-85 sm:opacity-95 filter contrast-[1.05] brightness-95 transition-opacity duration-700"
+                {/* Live Static Dashboard Preview Showcase Window (non-interactive dummy data) */}
+                <div
+                    inert
+                    aria-hidden="true"
+                    className="absolute top-[74px] sm:top-[96px] left-1/2 -translate-x-1/2 w-[96%] sm:w-[92%] lg:w-[88%] max-w-[1320px] h-[380px] min-[450px]:h-[460px] sm:h-[600px] lg:h-[690px] overflow-hidden pointer-events-none select-none z-0 rounded-t-2xl sm:rounded-t-[1.5rem] border-t border-x border-white/[0.14] bg-white/[0.03] backdrop-blur-md p-2 pb-0 sm:p-3 sm:pb-0 lg:p-3.5 lg:pb-0 shadow-[0_-1px_0_rgba(255,255,255,0.16),0_-24px_70px_-24px_rgba(255,255,255,0.10),0_32px_90px_-24px_rgba(0,0,0,0.9)]"
+                    style={{
+                        maskImage:
+                            "linear-gradient(to bottom, black 0%, black 38%, rgba(0,0,0,0.78) 46%, rgba(0,0,0,0.32) 56%, rgba(0,0,0,0.09) 66%, rgba(0,0,0,0.02) 75%, transparent 82%)",
+                    }}
+                >
+                    {/* Crisp Top Outer Specular Bezel Highlight */}
+                    <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-8 sm:inset-x-20 top-0 h-px bg-gradient-to-r from-transparent via-white/45 to-transparent z-20"
                     />
-
-                    {/* Multi-layer Precision Dissolve Gradients ("Invisible in Dark Theme" Effect) */}
-                    {/* 1. Primary Vertical Dissolve (Keeps the 250px top gap crystal clear, then dissolves to black before text) */}
-                    <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent via-30% to-black to-80% z-10" />
-
-                    {/* 2. Deep Bottom Darkness to guarantee 100% typography & CTA contrast */}
-                    <div className="absolute inset-x-0 bottom-0 h-[65%] bg-gradient-to-t from-black via-black/90 via-50% to-transparent z-10" />
-
-                    {/* 3. Side Vignettes (Smooth horizontal edge blending into dark theme boundaries) */}
-                    <div className="absolute inset-y-0 left-0 w-[25%] sm:w-[30%] bg-gradient-to-r from-black via-black/65 via-40% to-transparent z-10" />
-                    <div className="absolute inset-y-0 right-0 w-[25%] sm:w-[30%] bg-gradient-to-l from-black via-black/65 via-40% to-transparent z-10" />
-
-                    {/* 4. Top Header Melt (Soft transition beneath the Navbar) */}
-                    <div className="absolute top-0 inset-x-0 h-14 sm:h-20 bg-gradient-to-b from-black via-black/40 to-transparent z-10" />
+                    {/* Concentric Inner Screen Frame */}
+                    <div className="relative w-full h-full overflow-hidden rounded-t-xl sm:rounded-t-[0.95rem] border-t border-x border-white/[0.10] bg-[#060608] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
+                        {/* Subtle Inner Top Specular Rim */}
+                        <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-x-6 sm:inset-x-14 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent z-20"
+                        />
+                        {/* Soft Overhead Glass Reflection */}
+                        <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-white/[0.04] via-white/[0.01] to-transparent z-10"
+                        />
+                        <HeroDashboardPreview />
+                    </div>
                 </div>
 
-                <div className="w-full relative z-20">
+                <div className="w-full">
                     <Nav ctaData={ctaData} user={user} withSpacer />
                 </div>
 
-                <div className='w-full max-[400px]:px-2 px-4 sm:px-6 py-6 relative flex flex-col items-start justify-start mt-[140px] min-[450px]:mt-[180px] sm:mt-[350px]'>
+                <div className='w-full max-[400px]:px-2 px-4 sm:px-6 py-6 relative z-10 flex flex-col items-start justify-start mt-[160px] min-[450px]:mt-[200px] sm:mt-[352px]'>
                     <h1 className='text-[#f9f9f9] font-display font-bold tracking-[-0.04em] leading-[1.03] text-3xl min-[450px]:text-4xl sm:text-5xl lg:text-6xl xl:text-[5.25rem]'>
                         Codexa is an Ecosystem
                         <br />

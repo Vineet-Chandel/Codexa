@@ -1,15 +1,26 @@
 import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowUp, Send, Square, Plus, Code, AlignLeft } from "lucide-react";
+import { ArrowUp, Square, Plus, Code, AlignLeft, Globe, FileText, Sparkles } from "lucide-react";
 import { useSpeechToText } from "../../../hooks/useSpeechToText";
 import VoiceInputButton from "../VoiceInputButton";
 import AudioRecordingBar from "../AudioRecordingBar";
 import PromptBlockList from "./PromptBlockList";
 import CodeEntryPopover from "./CodeEntryPopover";
 
+const RESEARCH_MODES = [
+    { id: "auto", label: "Auto" },
+    { id: "quick", label: "Quick" },
+    { id: "deep", label: "Deep Research" },
+];
+
+const MAX_DOC_BYTES = 200 * 1024;
+
 const SystemAIComposer = ({ onSend, onStop, isStreaming, inChat = false }) => {
     const [value, setValue] = useState("");
     const [promptBlocks, setPromptBlocks] = useState([]);
+    const [researchMode, setResearchMode] = useState("auto");
+    const [webResearch, setWebResearch] = useState(false);
+    const [fileError, setFileError] = useState(null);
     
     // UI states
     const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -22,6 +33,7 @@ const SystemAIComposer = ({ onSend, onStop, isStreaming, inChat = false }) => {
     
     const inputRef = useRef(null);
     const menuRef = useRef(null);
+    const fileInputRef = useRef(null);
 
     const {
         isListening,
@@ -50,15 +62,58 @@ const SystemAIComposer = ({ onSend, onStop, isStreaming, inChat = false }) => {
 
     const handleSend = () => {
         if ((!value.trim() && promptBlocks.length === 0) || isStreaming) return;
-        onSend(value, promptBlocks);
+        onSend(value, promptBlocks, { researchMode, webResearch: webResearch || researchMode === "deep" });
         setValue("");
         setPromptBlocks([]);
+        setFileError(null);
         
         if (inputRef.current) {
             inputRef.current.style.height = 'auto'; // Reset height
         }
         
         if (isListening) stopListening();
+    };
+
+    const handleFileUpload = async (e) => {
+        const file = e.target.files?.[0];
+        e.target.value = "";
+        if (!file) return;
+        setFileError(null);
+
+        const allowedExt = /\.(txt|md|markdown|csv|json|js|jsx|ts|tsx|py|go|rs|java|sql|yaml|yml)$/i;
+        if (!allowedExt.test(file.name)) {
+            setFileError("Supported uploads: .txt, .md, .csv, .json, and source code files (up to 200 KB).");
+            return;
+        }
+        if (file.size > MAX_DOC_BYTES) {
+            setFileError("File exceeds 200 KB limit. Paste a focused excerpt instead.");
+            return;
+        }
+        try {
+            const text = await file.text();
+            const ext = file.name.split(".").pop()?.toLowerCase() || "text";
+            const isCode = /^(js|jsx|ts|tsx|py|go|rs|java|sql|yaml|yml|json)$/.test(ext);
+            setPromptBlocks((prev) => [
+                ...prev,
+                {
+                    id: `doc-${Date.now().toString(36)}`,
+                    type: isCode ? "code" : "text",
+                    title: file.name,
+                    language: ext,
+                    content: text,
+                },
+            ]);
+            inputRef.current?.focus();
+        } catch {
+            setFileError("Could not read file contents.");
+        }
+    };
+
+    const cycleResearchMode = () => {
+        const idx = RESEARCH_MODES.findIndex((m) => m.id === researchMode);
+        const next = RESEARCH_MODES[(idx + 1) % RESEARCH_MODES.length];
+        setResearchMode(next.id);
+        if (next.id === "deep") setWebResearch(true);
     };
 
     // Auto-close recording UI and preserve text if a fatal STT error occurs
@@ -238,7 +293,7 @@ const SystemAIComposer = ({ onSend, onStop, isStreaming, inChat = false }) => {
                 />
             ) : (
                 <div
-                    className={`relative w-full flex flex-col rounded-[24px] border border-white/15 bg-[#18181c]/90 backdrop-blur-2xl transition-all shadow-[0_8px_32px_rgba(0,0,0,0.5)] focus-within:border-white/50 focus-within:shadow-[0_0_40px_rgba(255, 255, 255,0.15)] overflow-visible ${inChat ? "p-3 sm:p-4" : "p-4 sm:p-5"}`}
+                    className={`relative w-full flex flex-col rounded-[24px] border border-white/[0.1] bg-[#14161b] transition-colors shadow-[0_8px_32px_rgba(0,0,0,0.45)] focus-within:border-white/[0.18] overflow-visible ${inChat ? "p-3 sm:p-4" : "p-4 sm:p-5"}`}
                 >
                     {/* 1. Prompt Attachments (Top) */}
                     {promptBlocks.length > 0 && (
@@ -261,60 +316,119 @@ const SystemAIComposer = ({ onSend, onStop, isStreaming, inChat = false }) => {
                             onPaste={handlePaste}
                             disabled={isStreaming}
                             placeholder={inChat ? "Message Shastra AI..." : "Ask Shastra anything..."}
-                            className="w-full bg-transparent text-sm sm:text-base text-zinc-100 placeholder:text-theme-text-disabled focus:outline-none resize-none scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent leading-relaxed"
+                            className="shastra-composer-input w-full bg-transparent text-sm sm:text-base text-zinc-100 placeholder:text-theme-text-disabled focus:outline-none focus-visible:outline-none resize-none scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent leading-relaxed border-0 ring-0 focus:ring-0"
                             rows={1}
                             style={{ minHeight: "28px", maxHeight: "240px" }}
                         />
                     </div>
 
                     {/* 3. Toolbar (Bottom) */}
-                    <div className="flex items-center justify-between mt-3 pt-3 border-t border-white/[0.04]">
-                        {/* Left: Plus Menu */}
-                        <div className="relative" ref={menuRef}>
+                    <div className="flex flex-wrap items-center justify-between gap-2 mt-3 pt-3 border-t border-white/[0.06]">
+                        {/* Left: Attach + Web Research + Depth Mode */}
+                        <div className="flex flex-wrap items-center gap-1.5" ref={menuRef}>
+                            <input
+                                ref={fileInputRef}
+                                type="file"
+                                accept=".txt,.md,.markdown,.csv,.json,.js,.jsx,.ts,.tsx,.py,.go,.rs,.java,.sql,.yaml,.yml"
+                                className="hidden"
+                                onChange={handleFileUpload}
+                            />
+                            <div className="relative">
+                                <button
+                                    type="button"
+                                    onClick={() => setIsMenuOpen(!isMenuOpen)}
+                                    className={`flex items-center justify-center h-8 w-8 rounded-full transition-colors bg-white/[0.03] hover:bg-white/10 text-zinc-400 hover:text-zinc-100 border border-white/[0.07] cursor-pointer ${isMenuOpen ? "bg-white/10 text-zinc-100 border-white/20" : ""}`}
+                                    title="Attach document, code, or text"
+                                    aria-label="Attach context"
+                                >
+                                    <Plus className={`w-4 h-4 transition-transform duration-150 ${isMenuOpen ? "rotate-45" : ""}`} />
+                                </button>
+                                
+                                <AnimatePresence>
+                                    {isMenuOpen && (
+                                        <motion.div
+                                            initial={{ opacity: 0, y: 10, scale: 0.96 }}
+                                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                                            exit={{ opacity: 0, y: 10, scale: 0.96 }}
+                                            transition={{ duration: 0.14 }}
+                                            className="absolute bottom-full left-0 mb-3 w-48 py-1.5 rounded-xl border border-white/[0.09] bg-[#14161b] shadow-2xl z-50 overflow-hidden"
+                                        >
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setIsMenuOpen(false);
+                                                    fileInputRef.current?.click();
+                                                }}
+                                                className="w-full flex items-center gap-3 px-3 py-2 text-xs text-zinc-200 hover:bg-white/[0.06] transition-colors cursor-pointer"
+                                            >
+                                                <div className="w-6 h-6 rounded-md bg-[#0070F3]/12 flex items-center justify-center">
+                                                    <FileText className="w-3.5 h-3.5 text-[#3291FF]" />
+                                                </div>
+                                                <span className="font-medium">Upload Document</span>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setIsMenuOpen(false);
+                                                    setIsCodeEntryOpen(true);
+                                                }}
+                                                className="w-full flex items-center gap-3 px-3 py-2 text-xs text-zinc-200 hover:bg-white/[0.06] transition-colors cursor-pointer"
+                                            >
+                                                <div className="w-6 h-6 rounded-md bg-white/[0.05] flex items-center justify-center">
+                                                    <Code className="w-3.5 h-3.5 text-zinc-300" />
+                                                </div>
+                                                <span className="font-medium">Paste Code</span>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setIsMenuOpen(false);
+                                                    setIsCodeEntryOpen(true);
+                                                }}
+                                                className="w-full flex items-center gap-3 px-3 py-2 text-xs text-zinc-200 hover:bg-white/[0.06] transition-colors cursor-pointer"
+                                            >
+                                                <div className="w-6 h-6 rounded-md bg-white/[0.05] flex items-center justify-center">
+                                                    <AlignLeft className="w-3.5 h-3.5 text-zinc-300" />
+                                                </div>
+                                                <span className="font-medium">Paste Text</span>
+                                            </button>
+                                        </motion.div>
+                                    )}
+                                </AnimatePresence>
+                            </div>
+
+                            {/* Web Research Toggle */}
                             <button
-                                onClick={() => setIsMenuOpen(!isMenuOpen)}
-                                className={`flex items-center justify-center h-8 w-8 rounded-full transition-all duration-200 bg-white/[0.03] hover:bg-white/10 text-theme-text-muted hover:text-theme-text-primary border border-white/[0.05] shadow-sm ${isMenuOpen ? "bg-white/10 text-theme-text-primary border-white/20" : ""}`}
-                                title="Attach context"
+                                type="button"
+                                onClick={() => setWebResearch((prev) => !prev)}
+                                className={`inline-flex items-center gap-1.5 h-8 px-2.5 rounded-full text-[11.5px] font-medium border transition-colors cursor-pointer ${
+                                    webResearch || researchMode === "deep"
+                                        ? "bg-[#0070F3]/14 border-[#0070F3]/40 text-[#3291FF]"
+                                        : "bg-white/[0.03] border-white/[0.07] text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.07]"
+                                }`}
+                                title="Toggle live web research retrieval"
+                                aria-pressed={webResearch || researchMode === "deep"}
                             >
-                                <Plus className={`w-4 h-4 transition-transform duration-200 ${isMenuOpen ? "rotate-45" : ""}`} />
+                                <Globe className="w-3.5 h-3.5" aria-hidden="true" />
+                                <span className="hidden sm:inline">Web</span>
                             </button>
-                            
-                            <AnimatePresence>
-                                {isMenuOpen && (
-                                    <motion.div
-                                        initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                                        exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                                        transition={{ duration: 0.15 }}
-                                        className="absolute bottom-full left-0 mb-3 w-40 py-1.5 rounded-xl border border-white/[0.08] bg-[#1a1a1f] shadow-2xl backdrop-blur-xl z-50 overflow-hidden"
-                                    >
-                                        <button
-                                            onClick={() => {
-                                                setIsMenuOpen(false);
-                                                setIsCodeEntryOpen(true);
-                                            }}
-                                            className="w-full flex items-center gap-3 px-3 py-2.5 text-sm text-theme-text-secondary hover:bg-white/[0.06] hover:text-theme-text-primary transition-colors"
-                                        >
-                                            <div className="w-6 h-6 rounded-md bg-white/[0.05] flex items-center justify-center">
-                                                <Code className="w-3.5 h-3.5 text-zinc-300" />
-                                            </div>
-                                            <span className="font-medium">Code</span>
-                                        </button>
-                                        <button
-                                            onClick={() => {
-                                                setIsMenuOpen(false);
-                                                setIsCodeEntryOpen(true);
-                                            }}
-                                            className="w-full flex items-center gap-3 px-3 py-2.5 text-sm text-theme-text-secondary hover:bg-white/[0.06] hover:text-theme-text-primary transition-colors"
-                                        >
-                                            <div className="w-6 h-6 rounded-md bg-white/[0.05] flex items-center justify-center">
-                                                <AlignLeft className="w-3.5 h-3.5 text-blue-400" />
-                                            </div>
-                                            <span className="font-medium">Text</span>
-                                        </button>
-                                    </motion.div>
-                                )}
-                            </AnimatePresence>
+
+                            {/* Research Mode Selector (Auto / Quick / Deep Research) */}
+                            <button
+                                type="button"
+                                onClick={cycleResearchMode}
+                                className={`inline-flex items-center gap-1.5 h-8 px-2.5 rounded-full text-[11.5px] font-medium border transition-colors cursor-pointer ${
+                                    researchMode === "deep"
+                                        ? "bg-[#0070F3]/14 border-[#0070F3]/40 text-[#3291FF]"
+                                        : researchMode === "quick"
+                                          ? "bg-white/[0.08] border-white/[0.16] text-zinc-200"
+                                          : "bg-white/[0.03] border-white/[0.07] text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.07]"
+                                }`}
+                                title="Switch research depth (Auto → Quick → Deep Research)"
+                            >
+                                <Sparkles className="w-3 h-3" aria-hidden="true" />
+                                <span>{RESEARCH_MODES.find((m) => m.id === researchMode)?.label}</span>
+                            </button>
                         </div>
                         
                         {/* Right: Audio & Send */}
@@ -343,14 +457,14 @@ const SystemAIComposer = ({ onSend, onStop, isStreaming, inChat = false }) => {
             )}
 
             <AnimatePresence>
-                {speechError && (
+                {(speechError || fileError) && (
                     <motion.div
                         initial={{ opacity: 0, height: 0 }}
                         animate={{ opacity: 1, height: 'auto' }}
                         exit={{ opacity: 0, height: 0 }}
                         className="w-full mt-2 text-center text-[12px] text-red-400 font-medium px-4"
                     >
-                        {speechError}
+                        {fileError || speechError}
                     </motion.div>
                 )}
             </AnimatePresence>

@@ -1,22 +1,21 @@
-import React, { memo } from 'react';
+import { memo } from 'react';
 import { Handle, Position } from '@xyflow/react';
 
 /**
- * InfoCard Node — Floating contextual information card.
- * Used for guidance text, project ideas, tips etc.
+ * InfoCard Node — Compact dark obsidian contextual callout node.
  */
 const InfoCard = memo(function InfoCard({ data }) {
     return (
-        <div className="px-4 py-3 rounded-lg bg-white border border-gray-200 shadow-sm max-w-[260px]">
+        <div className="px-4 py-3 rounded-xl bg-[#101217] border border-white/[0.08] max-w-[250px] text-left">
             <Handle type="target" position={Position.Right} className="!bg-transparent !border-transparent" />
-            <Handle type="target" position={Position.Left} className="!bg-transparent !border-transparent" id="left" />
-            
-            <p className="text-[12px] text-gray-600 leading-relaxed font-normal">
+            <Handle type="target" position={Position.Left} id="left" className="!bg-transparent !border-transparent" />
+
+            <p className="text-[12px] text-zinc-300 leading-relaxed font-normal">
                 {data.label}
             </p>
-            
+
             {data.actionLabel && (
-                <div className="mt-2 inline-block px-3 py-1.5 rounded bg-gray-100 text-[11px] font-medium text-gray-700 border border-gray-200">
+                <div className="mt-2 inline-block px-2.5 py-1 rounded-md bg-white/[0.06] text-[10.5px] font-semibold text-zinc-200 border border-white/[0.08]">
                     {data.actionLabel}
                 </div>
             )}

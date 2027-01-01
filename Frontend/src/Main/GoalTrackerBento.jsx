@@ -3,7 +3,7 @@ import { Target, Flame, ChevronRight, CheckCircle2, Layers } from "lucide-react"
 
 const GoalTrackerBento = () => {
   return (
-    <section className="w-full bg-black text-white py-24 px-4 md:px-8 font-display relative overflow-hidden">
+    <section className="w-full bg-transparent text-white py-24 px-4 md:px-8 font-display relative overflow-hidden">
       {/* Background ambient lighting */}
       <div className="pointer-events-none absolute -bottom-40 right-1/4 w-[800px] h-[600px] bg-gradient-to-tl from-[#0070F3]/10 via-[#0070F3]/5 to-transparent blur-[120px]" />
 
@@ -95,19 +95,29 @@ const GoalTrackerBento = () => {
           {/* Right Side: Extreme Right Image (hidden via translate-x on desktop, full screen on mobile) */}
           <div className="relative mt-12 w-full lg:absolute lg:mt-0 lg:top-1/2 lg:-translate-y-1/2 lg:right-0 lg:translate-x-[40%] lg:w-[1100px] xl:w-[1300px] z-10 pointer-events-none opacity-100 transition-transform duration-1000 group">
 
-            {/* Fade Overlays to blend gracefully with the black background */}
-            {/* Left Edge Fade */}
-            <div className="absolute inset-y-0 left-0 w-8 sm:w-16 md:w-64 bg-gradient-to-r from-black via-black/80 to-transparent z-10" />
-            {/* Top Edge Fade */}
-            <div className="absolute inset-x-0 top-0 h-8 sm:h-16 md:h-64 bg-gradient-to-b from-black via-black/80 to-transparent z-10" />
-            {/* Bottom Edge Fade */}
-            <div className="absolute inset-x-0 bottom-0 h-8 sm:h-16 md:h-64 bg-gradient-to-t from-black via-black/80 to-transparent z-10" />
-
-            <img
-              src="https://res.cloudinary.com/dj0ivep44/image/upload/v1785956361/Screenshot_2026-08-06_at_12.28.59_AM_hvodk5.png"
-              alt="Codexa Goal Tracker Interface"
-              className="w-full h-auto object-cover rounded-2xl sm:rounded-tl-[3rem] shadow-[0_0_100px_rgba(0,0,0,1)] border border-white/5 lg:border-r-0 lg:border-b-0"
-            />
+            <div
+              style={{
+                maskImage:
+                  "linear-gradient(to bottom, transparent 0%, black 22%, black 78%, transparent 100%)",
+                WebkitMaskImage:
+                  "linear-gradient(to bottom, transparent 0%, black 22%, black 78%, transparent 100%)",
+              }}
+            >
+              <div
+                style={{
+                  maskImage:
+                    "linear-gradient(to right, transparent 0%, black 20%, black 100%)",
+                  WebkitMaskImage:
+                    "linear-gradient(to right, transparent 0%, black 20%, black 100%)",
+                }}
+              >
+                <img
+                  src="https://res.cloudinary.com/dj0ivep44/image/upload/v1785956361/Screenshot_2026-08-06_at_12.28.59_AM_hvodk5.png"
+                  alt="Codexa Goal Tracker Interface"
+                  className="w-full h-auto object-cover rounded-2xl sm:rounded-tl-[3rem] shadow-[0_0_100px_rgba(0,0,0,1)] border border-white/5 lg:border-r-0 lg:border-b-0"
+                />
+              </div>
+            </div>
           </div>
 
         </div>

@@ -1,16 +1,4 @@
-const Groq = require("groq-sdk");
-
-let groqClient = null;
-function getGroqClient() {
-  if (!groqClient) {
-    groqClient = new Groq({
-      apiKey: process.env.GROQ_DESCRIPTION_API_KEY,
-    });
-  }
-  return groqClient;
-}
-
-const MODEL_NAME = "openai/gpt-oss-20b";
+const { generateChatCompletion } = require("./ai/aiRouter");
 
 const SYSTEM_PROMPT = `
 You are Codexa's senior software-engineering requirements analyst.
@@ -396,10 +384,6 @@ function validateContract(data) {
 }
 
 async function generateDescriptionDraft(title, projectContext = {}) {
-  if (!process.env.GROQ_DESCRIPTION_API_KEY) {
-    throw new Error("GROQ_DESCRIPTION_API_KEY is not configured.");
-  }
-
   if (!title || typeof title !== "string" || !title.trim()) {
     throw new Error("Issue title is required.");
   }
@@ -421,49 +405,26 @@ Project Type: ${projectContext.type || "Unknown"}
 Generate the structured engineering description from only this information.
 `;
 
-  let response;
-  let retries = 3;
-  let delay = 1000;
+  const aiResult = await generateChatCompletion({
+    task: "description",
+    messages: [
+      {
+        role: "system",
+        content: SYSTEM_PROMPT,
+      },
+      {
+        role: "user",
+        content: userPrompt,
+      },
+    ],
+    temperature: 0.1,
+    maxTokens: 990,
+  });
 
-  while (retries > 0) {
-    try {
-      response = await getGroqClient().chat.completions.create({
-        model: MODEL_NAME,
-        messages: [
-          {
-            role: "system",
-            content: SYSTEM_PROMPT,
-          },
-          {
-            role: "user",
-            content: userPrompt,
-          },
-        ],
-        temperature: 0.1,
-        max_tokens: 990,
-      });
-      break;
-    } catch (error) {
-      if ((error.status === 429 || error.status === 503) && retries > 1) {
-        console.warn(`Groq API error (${error.status}), retrying in ${delay}ms...`);
-        await new Promise(resolve => setTimeout(resolve, delay));
-        delay *= 2;
-        retries--;
-      } else {
-        console.error("Error generating engineering description:", {
-          message: error.message,
-          status: error.status,
-          code: error.code,
-        });
-        throw error;
-      }
-    }
-  }
-
-  const rawContent = response.choices?.[0]?.message?.content;
+  const rawContent = aiResult.content;
 
   if (!rawContent) {
-    throw new Error("No content returned from Groq.");
+    throw new Error("No content returned from AI router.");
   }
 
   const parsed = extractJsonObject(rawContent);

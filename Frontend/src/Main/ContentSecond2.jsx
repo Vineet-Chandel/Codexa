@@ -1,87 +1,229 @@
 
-import React, {
-    useRef,
-    useState,
-    useEffect,
-    useLayoutEffect,
-    useCallback,
-    useMemo,
-} from "react";
+import React, { useId, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ChevronDown } from "lucide-react";
 
-const faqs1 = [
+const FAQ_CATEGORIES = [
     {
-        question: "What is Codexa?",
-        answer: "Codexa is a place where you can build your career, improve your skills, prepare for opportunities, and work with others—all with helpful AI tools by your side."
-    },
-
-    {
-        question: "How can Codexa help me?",
-        answer: "Whether you are building your first resume, preparing for an interview, creating a project, or working with a team, Codexa brings the tools you need together in one simple place."
-    },
-
-    {
-        question: "What is Shastra AI?",
-        answer: "Shastra is Codexa's built-in AI assistant. You can talk to it, ask questions, get guidance, improve your work, prepare for interviews, and get suggestions based on what you are trying to achieve."
-    },
-
-    {
-        question: "Can Codexa help me create a resume?",
-        answer: "Yes. You can add your education, experience, skills, projects, and other details, and Codexa helps you turn them into a professional resume that is clear, well-structured, and ready for job applications."
-    },
-
-    {
-        question: "Where can I learn more about Codexa?",
-        answer: "You can explore Codexa at codexa.in or visit our Help Center whenever you need guidance."
-    }
-];
-
-const faqs2 = [
-    {
-        question: "Can Codexa check my resume?",
-        answer: "Yes. Codexa can review your resume, point out areas that could be improved, identify missing details or keywords, and give you practical suggestions to make your resume stronger."
-    },
-
-    {
-        question: "Can I practice interviews on Codexa?",
-        answer: "Yes. You can practice different types of interview questions with AI, improve your answers, receive useful feedback, and become more confident before a real interview."
-    },
-
-    {
-        question: "What is a Career Profile?",
-        answer: "Your Career Profile is your professional space on Codexa. You can showcase your education, skills, projects, certifications, achievements, and experience in one place and share it when needed."
-    },
-
-    {
-        question: "Can I work with my team on Codexa?",
-        answer: "Yes. Codexa helps you stay connected with your team through chat, meetings, shared workspaces, files, tasks, and other tools that make working together easier."
-    }
-];
-
-const faqs3 = [
-    {
-        question: "How can Codexa make my work easier?",
-        answer: "Codexa helps take care of repetitive work like organizing tasks, creating content, summarizing information, planning work, and keeping everything in one place, so you can focus more on what really matters."
-    },
-
-    {
-        question: "Who can use Codexa?",
-        answer: "Codexa is made for anyone who wants to learn, grow, build, or work better. This includes students, job seekers, professionals, freelancers, creators, teams, startups, educators, and organizations."
-    },
-
-    {
-        question: "Is my information safe on Codexa?",
-        answer: "Your privacy matters to us. We work to protect your personal information, resumes, files, and conversations and build Codexa with security and responsible data handling in mind."
-    },
-
-    {
-        question: "Can I use Codexa from my phone or laptop?",
-        answer: "Yes. Codexa is designed to work through modern web browsers, so you can access your work, career tools, AI assistant, and team spaces from the device that works best for you."
+        id: "overview-access",
+        label: "Overview & Access",
+        items: [
+            {
+                question: "What is Codexa?",
+                answer: "Codexa is an all-in-one developer ecosystem that brings TeamOS (teams, projects, issues, and AI verification), DevConnect (real-time developer networking and chat), Dev Diary (goals, block-editor notes, and scheduling), and the Developer Toolkit (docs, flashcards, and blogs) into one workspace.",
+            },
+            {
+                question: "Who is Codexa built for?",
+                answer: "Codexa is built for students, indie builders, open-source contributors, and engineering teams who want to plan projects, collaborate in real time, verify shipped work, and track personal focus without juggling scattered tools.",
+            },
+            {
+                question: "How much does Codexa cost to get started?",
+                answer: "You can create an account and access the platform for free with no credit card required.",
+            },
+            {
+                question: "Do I need to install anything locally?",
+                answer: "No. Codexa runs directly in modern web browsers across desktop and mobile devices, with no local client installation needed to manage projects, chat, or write notes.",
+            },
+            {
+                question: "What is the difference between a personal workspace and a team?",
+                answer: "Personal workspaces hold your private goals, notes, schedules, and solo projects. Teams group multiple developers together with shared repositories, role-based access, team chat, announcements, and analytics.",
+            },
+            {
+                question: "Can I use Codexa on both mobile and desktop?",
+                answer: "Yes. The interface adapts cleanly to mobile, tablet, and desktop screens, so you can check issues, reply in DevConnect, or update daily goals from anywhere.",
+            },
+        ],
     },
     {
-        question: "What if I need help?",
-        answer: "We are here to help. You can visit our Help Center for useful guides and answers, or reach out to our support team at codexa.help@gmail.com."
+        id: "teamos-projects",
+        label: "TeamOS & Projects",
+        items: [
+            {
+                question: "How are teams, projects, and issues organized in TeamOS?",
+                answer: "Work follows a clear hierarchy: Teams own Projects, and each Project holds tracked Issues, milestones, environments, documentation, and verification contracts — all accessible from a single dashboard.",
+            },
+            {
+                question: "What are self-claiming workflows?",
+                answer: "Instead of waiting for a dedicated project manager to assign every ticket, teammates can browse open issues, claim what fits their skills, submit evidence when done, and keep delivery moving autonomously.",
+            },
+            {
+                question: "How does GitHub integration sync with my projects?",
+                answer: "Connect a GitHub repository to pull commits, pull requests, and issue activity straight into your project workspace. Background sync keeps engineering telemetry and architecture snapshots up to date.",
+            },
+            {
+                question: "What is the Architecture & Data Models view?",
+                answer: "Codexa analyzes connected repositories to map apps, APIs, queues, storage, and external services alongside your Mongoose, Prisma, or SQL schema relations — helping you spot unresolved refs, drift, and stale snapshots.",
+            },
+            {
+                question: "Can I track sprint velocity and team contributions?",
+                answer: "Yes. Team and project analytics dashboards show commit activity, PR merge rate, review coverage, completion ratios, assignment splits, and idle gaps so bottlenecks surface early.",
+            },
+            {
+                question: "Can I share a public view of a project?",
+                answer: "Yes. Projects support shareable public project pages (for example, /p/your-project), making it easy to showcase project progress, milestones, and structure outside your private workspace.",
+            },
+        ],
     },
-
+    {
+        id: "ai-verification",
+        label: "AI Verification",
+        items: [
+            {
+                question: "How does 3-agent adversarial verification work?",
+                answer: "Before an issue is verified as complete, a multi-agent pipeline reviews submitted proof against the issue's requirements — challenging weak evidence, cross-checking commits and diffs, and producing a structured verdict with a confidence score.",
+            },
+            {
+                question: "What is a verification contract?",
+                answer: "A verification contract defines clear, AI-generated acceptance criteria tied directly to an issue and its expected evidence, so every contributor knows exactly what counts as done before opening a PR.",
+            },
+            {
+                question: "What types of evidence can I submit for an issue?",
+                answer: "You can submit PR links, commit references, diffs, and supporting artifacts directly on the issue. Codexa collects and evaluates them against the active verification contract.",
+            },
+            {
+                question: "What happens when verification confidence is low?",
+                answer: "Rather than blindly closing or rejecting work, low-confidence checks escalate for human review so a team lead or peer can inspect the evidence and make the final call.",
+            },
+            {
+                question: "Does AI verification replace human code reviews?",
+                answer: "No. It automates repetitive proof-checking and catches missing evidence or spec drift early, letting engineers spend human review time on architecture, edge cases, and code quality.",
+            },
+        ],
+    },
+    {
+        id: "shastra-ai",
+        label: "Shastra AI",
+        items: [
+            {
+                question: "What is Shastra AI?",
+                answer: "Shastra AI is Codexa's built-in AI assistant designed for software engineering workflows — helping you explore codebases, debug problems, structure goals, draft descriptions, and reason through technical decisions.",
+            },
+            {
+                question: "What can I generate or explore inside Shastra AI?",
+                answer: "Shastra AI renders rich structured outputs including syntax-highlighted code blocks, diffs, file trees, terminal commands, Mermaid diagrams, tables, charts, roadmaps, and cited research responses.",
+            },
+            {
+                question: "Can I share a Shastra AI conversation?",
+                answer: "Yes. Conversations can be shared via dedicated public links so teammates can review technical breakdowns, diagrams, or debugging sessions without copying screenshots.",
+            },
+            {
+                question: "Does Shastra AI support streaming responses and custom preferences?",
+                answer: "Yes. Responses stream in real time over WebSocket, and you can tailor behavior, model options, and workspace preferences directly from Shastra Settings.",
+            },
+            {
+                question: "Can I use voice input or read responses aloud?",
+                answer: "Yes. Shastra AI includes built-in speech-to-text input and text-to-speech playback controls so you can dictate prompts or listen to longer explanations hands-free.",
+            },
+        ],
+    },
+    {
+        id: "devconnect-chat",
+        label: "DevConnect & Chat",
+        items: [
+            {
+                question: "How does DevConnect help me meet other developers?",
+                answer: "Use the Explore feed and developer profiles to discover builders by stack and interests, send or accept connection requests, and collaborate directly without leaving Codexa.",
+            },
+            {
+                question: "Is messaging real time?",
+                answer: "Yes. Direct chats and team discussion rooms run over live WebSockets with presence indicators so you can see who is online and collaborate with zero refresh delay.",
+            },
+            {
+                question: "What kinds of attachments can I share in chat?",
+                answer: "You can send code snippets, documents, images (with built-in cropping and text annotation), videos, and generic files directly inside conversations with live upload progress and previews.",
+            },
+            {
+                question: "How do team announcements and polls work?",
+                answer: "Dedicated announcement feeds let teams post important updates, filter messages, and run quick inline polls to gather decisions without getting buried in regular chat threads.",
+            },
+            {
+                question: "Can I save important messages for later?",
+                answer: "Yes. DevConnect includes a Saved Messages space so you can bookmark commands, links, decisions, and references from any conversation and find them quickly later.",
+            },
+        ],
+    },
+    {
+        id: "dev-diary-toolkit",
+        label: "Dev Diary & Toolkit",
+        items: [
+            {
+                question: "What tools are included in Dev Diary?",
+                answer: "Dev Diary combines a block-editor Notes workspace (with folders, code blocks, and tables), a Goal tracker with progress targets, and a daily Scheduler so deep work and learning stay organized.",
+            },
+            {
+                question: "Can I turn a Dev Diary note straight into an issue?",
+                answer: "Yes. You can convert notes directly into tracked issues inside a project, keeping raw ideas and actionable engineering tasks connected in one flow.",
+            },
+            {
+                question: "How do goal tracking and scheduling work?",
+                answer: "Create personal or engineering goals with priorities, target dates, and completion percentages, view them alongside your daily schedule, and monitor streaks and analytics over time.",
+            },
+            {
+                question: "What is inside the Developer Toolkit?",
+                answer: "The Toolkit offers curated technical documentation across modern languages and frameworks, interactive flashcards for revision, and categorized engineering blogs inside the app.",
+            },
+            {
+                question: "How do quick search and quick capture work?",
+                answer: "Press ⌘K (or Ctrl+K) anywhere to open the global search palette across docs and content. Press ⌘J or ⌘⇧K (Ctrl+J / Ctrl+⇧K) to open Quick Capture without leaving your current screen.",
+            },
+            {
+                question: "Can I study with flashcards directly from docs?",
+                answer: "Yes. Every supported technology doc section pairs with an interactive flashcards view so you can review key concepts right after reading.",
+            },
+        ],
+    },
+    {
+        id: "security-vault",
+        label: "Security & Vault",
+        items: [
+            {
+                question: "How are secrets and environment variables protected?",
+                answer: "Codexa's Environments Vault keeps project environment variables separated by environment and protected with server-side encryption and key management so sensitive values stay controlled.",
+            },
+            {
+                question: "How is my account authenticated and secured?",
+                answer: "Passwords are hashed with bcrypt, one-time verification codes are stored temporarily in Redis with short expiration windows, and protected app routes verify authenticated sessions.",
+            },
+            {
+                question: "Can I control who joins my team or views a project?",
+                answer: "Yes. Teams use role-based access controls and invite codes, and you can manage team members, revoke access, and keep projects private unless you explicitly publish a public link.",
+            },
+            {
+                question: "Does Codexa provide blocking and privacy controls?",
+                answer: "Yes. Account settings include dedicated privacy, activity privacy, content and social preferences, data controls, and user blocking tools so you stay in charge of your workspace.",
+            },
+            {
+                question: "How is my data handled?",
+                answer: "We collect only what is needed to run your workspace, collaboration, and analytics features. You can review full details anytime in the Privacy & Policy Hub and Terms and Conditions.",
+            },
+        ],
+    },
+    {
+        id: "account-support",
+        label: "Account & Support",
+        items: [
+            {
+                question: "How do I customize my Codexa profile?",
+                answer: "Open Edit Profile or Settings to update your photo, bio, username, skills, links, and appearance preferences, including switching between dark and light app themes.",
+            },
+            {
+                question: "Can I join an existing team with an invite code?",
+                answer: "Yes. Open the team invite link shared by a teammate and accept it after signing in to join their workspace immediately.",
+            },
+            {
+                question: "What if I run into a bug or need help?",
+                answer: "Visit the Help Center or Submit a Request page, or email our support team directly at codexa.help@gmail.com with details about the issue you encountered.",
+            },
+            {
+                question: "Can I request a feature or share product feedback?",
+                answer: "Yes. You can send suggestions through the Feedback and Review pages from the Support menu — active user input directly guides what ships next.",
+            },
+            {
+                question: "Where can I check new platform updates and docs?",
+                answer: "Follow platform releases on the Update Notes page and explore setup guides, system architecture, and API references in the Codexa documentation.",
+            },
+        ],
+    },
 ];
 const cards = [
     {
@@ -138,67 +280,27 @@ const cards = [
 
 
 const ContentSecond2 = () => {
-    // Unique composite open keys (e.g., 'col1-0')
-    const [openId, setOpenId] = useState(null);
+    const uid = useId().replace(/:/g, "");
+    const prefersReduced = useReducedMotion();
+    const [activeCategoryId, setActiveCategoryId] = useState(FAQ_CATEGORIES[0].id);
+    const [openIndex, setOpenIndex] = useState(null);
 
-    const toggleFaq = (id) => {
-        setOpenId(openId === id ? null : id);
+    const activeCategory =
+        FAQ_CATEGORIES.find((cat) => cat.id === activeCategoryId) || FAQ_CATEGORIES[0];
+
+    const handleSelectCategory = (categoryId) => {
+        setActiveCategoryId(categoryId);
+        setOpenIndex(null);
     };
 
-    const renderFaqColumn = (faqArray, columnId) => {
-        return faqArray.map((faq, index) => {
-            const currentId = `${columnId}-${index}`;
-            const isOpen = openId === currentId;
-
-            return (
-                <div
-                    key={currentId}
-                    onClick={() => toggleFaq(currentId)}
-
-                    className=" group rounded-2xl border border-white/10 bg-white/[0.03] p-5 lg:p-6 hover:bg-white/[0.06] hover:border-white/20 transition-all duration-300 h-fit cursor-pointer select-none"
-                >
-                    <div className="flex justify-between items-start gap-4">
-                        <h3 className="text-lg lg:text-xl text-white font-semibold group-hover:text-blue-400 transition-colors duration-200">
-                            {faq.question}
-                        </h3>
-                        <button
-                            className="text-white/80 border rounded-xl border-white/10 bg-white/5 p-1.5 h-9 w-9 flex items-center justify-center shrink-0 transition-all duration-300 group-hover:border-white/30"
-                            aria-label="Toggle Answer"
-                        >
-                            <svg
-                                className={`w-5 h-5 transform transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`}
-                                xmlns="http://www.w3.org/2000/svg"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                            >
-                                {isOpen ? (
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M18 12H6" />
-                                ) : (
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
-                                )}
-                            </svg>
-                        </button>
-                    </div>
-
-                    {/* CSS Smooth Transition Container */}
-                    <div className={`grid transition-all duration-300 ease-in-out ${isOpen ? 'grid-rows-[1fr] opacity-100 mt-4' : 'grid-rows-[0fr] opacity-0 mt-0'}`}>
-                        <div className="overflow-hidden">
-                            <p className="text-gray-400 leading-relaxed text-sm lg:text-base">
-                                {faq.answer}
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            );
-        });
+    const toggleFaq = (idx) => {
+        setOpenIndex((prev) => (prev === idx ? null : idx));
     };
 
     return (
         <div
 
-            className="w-full bg-black flex flex-col items-center py-20 px-4 md:px-8 font-display h-auto">
+            className="w-full bg-transparent flex flex-col items-center py-20 px-4 md:px-8 font-display h-auto">
             {/* --- GUARDIANS DISPLAY SECTION --- */}
             <div className="w-full max-w-[1500px] border-t border-white/10 pt-20">
                 <div className="text-center md:text-start mb-12">
@@ -258,30 +360,140 @@ const ContentSecond2 = () => {
                 </div>
             </div>
 
-            {/* FAQ Header */}
-            <div className="w-full max-w-[1500px] mb-14 mt-[70px] text-center md:text-start">
+            {/* FAQ Section */}
+            <section
+                id="faqs"
+                aria-labelledby={`${uid}-faq-heading`}
+                className="w-full max-w-[1500px] mt-24 mb-24 scroll-mt-24"
+            >
+                <div className="mb-10 lg:mb-12 text-left">
+                    <h2
+                        id={`${uid}-faq-heading`}
+                        className="font-display font-bold tracking-[-0.035em] leading-[1.06] text-3xl sm:text-4xl lg:text-5xl text-white"
+                    >
+                        Frequently Asked{" "}
+                        <span className="font-editorial italic font-normal tracking-[-0.01em] text-zinc-300">
+                            Questions.
+                        </span>
+                    </h2>
+                    <p className="mt-4 text-zinc-400 text-sm sm:text-base max-w-xl leading-relaxed">
+                        Clear answers about Codexa&apos;s workspace, verification pipeline, AI assistant, and security. Can&apos;t find what you need? Reach out at{" "}
+                        <a
+                            href="mailto:codexa.help@gmail.com"
+                            className="text-zinc-200 underline underline-offset-4 hover:text-white transition-colors"
+                        >
+                            codexa.help@gmail.com
+                        </a>
+                        .
+                    </p>
+                </div>
 
-                <h2 className="font-display font-bold tracking-[-0.035em] leading-[1.06] text-3xl sm:text-4xl lg:text-5xl text-white mb-4">
-                    <img className='mb-10 sm:mr-5 w-15 h-15' src="https://neon.com/_next/static/media/branching.0s3o1zhuulh70.svg?dpl=dpl_2krqjZKb71veXn3xx7f5ScK8b3Aj" alt="" />{" "}
-                    Frequently asked{" "}
-                    <span className="font-editorial italic font-normal tracking-[-0.01em] text-zinc-300">
-                        questions.
-                    </span>
-                </h2>
-                <p className="text-gray-400 text-base md:text-lg max-w-xl leading-relaxed">
-                    We are here to help you with any questions you may have. If you don't find what you need, please contact us at{' '}
-                    <a href="mailto:codexa.help@gmail.com" className="underline underline-offset-4 text-blue-400 hover:text-blue-300 transition-colors">
-                        codexa.help@gmail.com
-                    </a>
-                </p>
-            </div>
+                <div className="flex flex-col lg:flex-row gap-6 lg:gap-10 items-start">
+                    {/* Left Category Navigation Pills */}
+                    <div
+                        role="tablist"
+                        aria-label="FAQ categories"
+                        aria-orientation="vertical"
+                        className="w-full lg:w-[290px] xl:w-[310px] shrink-0 flex flex-row lg:flex-col gap-2.5 overflow-x-auto pb-2 lg:pb-0 scrollbar-none"
+                    >
+                        {FAQ_CATEGORIES.map((category) => {
+                            const isActive = category.id === activeCategory.id;
+                            return (
+                                <button
+                                    key={category.id}
+                                    id={`${uid}-tab-${category.id}`}
+                                    type="button"
+                                    role="tab"
+                                    aria-selected={isActive}
+                                    aria-controls={`${uid}-panel-${category.id}`}
+                                    onClick={() => handleSelectCategory(category.id)}
+                                    className={`shrink-0 lg:w-full rounded-full border px-5 py-3 text-left text-[13.5px] sm:text-sm font-medium tracking-[-0.01em] whitespace-nowrap lg:whitespace-normal transition-colors duration-200 motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 ${
+                                        isActive
+                                            ? "bg-[#25262b] border-white/[0.34] text-white"
+                                            : "bg-[#070709] border-white/[0.11] text-zinc-400 hover:text-zinc-100 hover:border-white/[0.24] hover:bg-white/[0.04]"
+                                    }`}
+                                >
+                                    {category.label}
+                                </button>
+                            );
+                        })}
+                    </div>
 
-            {/* FAQs Column Layout */}
-            <div className="w-full max-w-[1500px] grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-start mb-24">
-                <div className="flex flex-col gap-4 w-full">{renderFaqColumn(faqs1, 'col1')}</div>
-                <div className="flex flex-col gap-4 w-full">{renderFaqColumn(faqs2, 'col2')}</div>
-                <div className="flex flex-col gap-4 w-full">{renderFaqColumn(faqs3, 'col3')}</div>
-            </div>
+                    {/* Right Accordion Panel */}
+                    <div
+                        role="tabpanel"
+                        id={`${uid}-panel-${activeCategory.id}`}
+                        aria-labelledby={`${uid}-tab-${activeCategory.id}`}
+                        className="flex-1 min-w-0 w-full rounded-2xl border border-white/[0.12] bg-[#070709] overflow-hidden lg:min-h-[454px]"
+                    >
+                        <AnimatePresence mode="wait" initial={false}>
+                            <motion.div
+                                key={activeCategory.id}
+                                initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 6 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                                className="divide-y divide-white/[0.08]"
+                            >
+                                {activeCategory.items.map((faq, index) => {
+                                    const isOpen = openIndex === index;
+                                    const triggerId = `${uid}-q-${activeCategory.id}-${index}`;
+                                    const answerId = `${uid}-a-${activeCategory.id}-${index}`;
+                                    return (
+                                        <div
+                                            key={triggerId}
+                                            className={`transition-colors duration-200 motion-reduce:transition-none ${
+                                                isOpen ? "bg-white/[0.055]" : "hover:bg-white/[0.025]"
+                                            }`}
+                                        >
+                                            <h3>
+                                                <button
+                                                    id={triggerId}
+                                                    type="button"
+                                                    aria-expanded={isOpen}
+                                                    aria-controls={answerId}
+                                                    onClick={() => toggleFaq(index)}
+                                                    className="w-full px-5 sm:px-7 py-5 sm:py-[22px] flex items-center justify-between gap-5 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/35"
+                                                >
+                                                    <span
+                                                        className={`text-[15px] sm:text-base font-medium leading-snug tracking-[-0.01em] transition-colors duration-200 ${
+                                                            isOpen ? "text-white" : "text-zinc-100"
+                                                        }`}
+                                                    >
+                                                        {faq.question}
+                                                    </span>
+                                                    <ChevronDown
+                                                        aria-hidden="true"
+                                                        className={`w-4 h-4 shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                                                            isOpen ? "rotate-180 text-white" : "text-zinc-500"
+                                                        }`}
+                                                        strokeWidth={1.9}
+                                                    />
+                                                </button>
+                                            </h3>
+
+                                            <div
+                                                id={answerId}
+                                                role="region"
+                                                aria-labelledby={triggerId}
+                                                className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                                                    isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+                                                }`}
+                                            >
+                                                <div className="overflow-hidden">
+                                                    <p className="px-5 sm:px-7 pb-6 max-w-[72ch] text-sm sm:text-[15px] leading-relaxed text-zinc-400">
+                                                        {faq.answer}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </motion.div>
+                        </AnimatePresence>
+                    </div>
+                </div>
+            </section>
 
 
         </div>

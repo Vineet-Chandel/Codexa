@@ -1,17 +1,40 @@
+const mongoose = require("mongoose");
 const Project = require("../models/project");
 const Repository = require("../models/repository");
 const Commit = require("../models/commit");
-const { getInstallationAccessToken, getPrivateKey } = require("../services/githubService");
-const axios = require("axios");
+const TeamMember = require("../models/teamMember");
+const { parseGithubRepoUrl, validateOwnerRepo, validateCommitSha } = require("../utils/githubConnection");
+
+async function isAuthorizedForProject(project, userId) {
+    if (!project || !userId) return false;
+    if (project.teamId) {
+        const membership = await TeamMember.findOne({
+            teamId: project.teamId,
+            userId,
+            status: "active"
+        }).select("_id");
+        return Boolean(membership);
+    }
+    return project.createdBy && project.createdBy.toString() === userId.toString();
+}
 
 exports.getProjectCommits = async (req, res) => {
     try {
         const { projectId } = req.params;
         const { page = 1, limit = 30, branch, author, search } = req.query;
 
+        if (!mongoose.Types.ObjectId.isValid(projectId)) {
+            return res.status(400).json({ error: "Invalid projectId format" });
+        }
+
         const project = await Project.findById(projectId);
         if (!project) {
             return res.status(404).json({ error: "Project not found" });
+        }
+
+        const authorized = await isAuthorizedForProject(project, req.user?._id);
+        if (!authorized) {
+            return res.status(403).json({ error: "Not authorized to access this project" });
         }
 
         // Find connected repository
@@ -20,43 +43,32 @@ exports.getProjectCommits = async (req, res) => {
         let name = repository?.name;
 
         if (project.githubRepo) {
-            const cleanUrl = project.githubRepo.replace(/\/$/, "");
-            const parts = cleanUrl.replace("https://github.com/", "").split("/");
-            if (parts.length >= 2) {
-                owner = parts[0];
-                name = parts[1];
+            const parsed = parseGithubRepoUrl(project.githubRepo);
+            if (parsed) {
+                owner = parsed.owner;
+                name = parsed.name;
                 if (!repository) {
-                    repository = await Repository.findOne({ owner, name });
-                    if (!repository) {
-                        repository = await Repository.create({
-                            teamId: project.teamId,
-                            projectId: project._id,
-                            githubRepositoryId: Math.floor(Math.random() * 10000000) + 10000000,
-                            owner,
-                            name,
-                            defaultBranch: 'main',
-                            installationId: project.githubInstallationId || 99999
-                        });
-                    } else if (!repository.projectId) {
-                        repository.projectId = project._id;
-                        await repository.save();
-                    }
+                    repository = await Repository.findOne({ owner, name, projectId: project._id });
                 }
             }
         }
 
-        if (!owner || !name) {
+        if (!owner || !name || !validateOwnerRepo(owner, name)) {
             return res.status(404).json({ error: "No connected GitHub repository found for this project" });
         }
 
-        const pageSize = parseInt(limit) || 30;
-        const pageNum = parseInt(page) || 1;
+        const pageSize = Math.min(100, Math.max(1, parseInt(limit, 10) || 30));
+        const pageNum = Math.max(1, parseInt(page, 10) || 1);
         const targetBranch = (branch && branch !== 'All') ? branch : undefined;
+        const installationId =
+            project.githubInstallationId ||
+            repository?.installationId ||
+            (req.user?.github?.connected && req.user?.github?.status === "connected" ? req.user.github.installationId : null);
 
         // Fetch live commits from GitHub REST API
         const { getInstallationCommits } = require("../services/githubService");
         const result = await getInstallationCommits(
-            project.githubInstallationId || repository?.installationId || 99999,
+            installationId,
             owner,
             name,
             targetBranch,
@@ -180,7 +192,7 @@ exports.getProjectCommits = async (req, res) => {
             // Multiple pages — fetch page=lastPage with per_page=1 to get the actual first commit
             try {
                 const firstCommitResult = await getInstallationCommits(
-                    project.githubInstallationId || repository?.installationId || 99999,
+                    installationId,
                     owner,
                     name,
                     targetBranch,
@@ -229,9 +241,21 @@ exports.getProjectCommits = async (req, res) => {
 exports.getProjectCommitDetails = async (req, res) => {
     const { projectId, sha } = req.params;
     try {
+        if (!mongoose.Types.ObjectId.isValid(projectId)) {
+            return res.status(400).json({ success: false, error: "Invalid projectId format" });
+        }
+        if (!validateCommitSha(sha)) {
+            return res.status(400).json({ success: false, error: "Invalid commit SHA format" });
+        }
+
         const project = await Project.findById(projectId);
         if (!project) {
             return res.status(404).json({ error: "Project not found" });
+        }
+
+        const authorized = await isAuthorizedForProject(project, req.user?._id);
+        if (!authorized) {
+            return res.status(403).json({ success: false, error: "Not authorized to access this project" });
         }
 
         let repo = await Repository.findOne({ projectId: project._id });
@@ -239,22 +263,24 @@ exports.getProjectCommitDetails = async (req, res) => {
         let name = repo?.name;
 
         if (project.githubRepo) {
-            const cleanUrl = project.githubRepo.replace(/\/$/, "");
-            const parts = cleanUrl.replace("https://github.com/", "").split("/");
-            if (parts.length >= 2) {
-                owner = parts[0];
-                name = parts[1];
+            const parsed = parseGithubRepoUrl(project.githubRepo);
+            if (parsed) {
+                owner = parsed.owner;
+                name = parsed.name;
                 if (!repo) {
-                    repo = await Repository.findOne({ owner, name });
+                    repo = await Repository.findOne({ owner, name, projectId: project._id });
                 }
             }
         }
 
-        const installationId = project.githubInstallationId || repo?.installationId;
+        const installationId =
+            project.githubInstallationId ||
+            repo?.installationId ||
+            (req.user?.github?.connected && req.user?.github?.status === "connected" ? req.user.github.installationId : null);
         const { getCommitDetails } = require("../services/githubService");
 
         let commitData = null;
-        if (owner && name) {
+        if (owner && name && validateOwnerRepo(owner, name)) {
             commitData = await getCommitDetails(installationId, owner, name, sha);
         }
 
@@ -274,8 +300,8 @@ exports.getProjectCommitDetails = async (req, res) => {
             });
         }
 
-        // Fallback to locally cached commit metadata if Git provider API cannot be reached
-        const cachedCommit = await Commit.findOne({ sha });
+        // Fallback to locally cached commit metadata scoped to this repository
+        const cachedCommit = repo ? await Commit.findOne({ repositoryId: repo._id, sha }) : null;
         if (cachedCommit) {
             return res.json({
                 success: true,

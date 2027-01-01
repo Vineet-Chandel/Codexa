@@ -19,14 +19,15 @@ import {
     Share2,
     Target,
     FileSearch,
-    Mic2,
-    Code2,
+    GitCompare,
+    Bookmark,
 } from "lucide-react";
 
 import { useBotStream } from "../../hooks/useBotStream";
 import MessageList from "../../components/Bot/MessageList";
 import ChatSidebar from "../../components/Bot/ChatSidebar";
 import ShareConversationModal from "../../components/Bot/ShareConversationModal";
+import ResearchLibraryModal from "../../components/Bot/ResearchLibraryModal";
 import { useSpeechToText } from "../../hooks/useSpeechToText";
 import VoiceInputButton from "../../components/Bot/VoiceInputButton";
 import AudioRecordingBar from "../../components/Bot/AudioRecordingBar";
@@ -38,30 +39,35 @@ import SystemAIComposer from "../../components/Bot/composer/SystemAIComposer";
 const SUGGESTIONS = [
     {
         id: 1,
-        label: "Help me build a roadmap for becoming a software developer",
-        icon: Target,
-        sub: "Get the right skills, projects & milestones"
+        label: "Investigate a topic",
+        prompt: "Research the current adoption of AI agents in enterprise software, covering key findings, limitations, and reliable sources.",
+        icon: FileSearch,
+        sub: "Deep research report with verified citations",
+        options: { researchMode: "deep", webResearch: true },
     },
-
     {
         id: 2,
-        label: "Help me plan the architecture for my project",
-        icon: FileSearch,
-        sub: "System design, diagrams, and component breakdown"
+        label: "Compare two technologies",
+        prompt: "Research the differences between PostgreSQL and MongoDB. Compare architecture, performance considerations, scalability, and ideal use cases using reliable sources.",
+        icon: GitCompare,
+        sub: "Aligned attributes, trade-offs & recommendations",
+        options: { researchMode: "quick", webResearch: true },
     },
-
     {
         id: 3,
-        label: "Explain the closure concept in JavaScript",
-        icon: Mic2,
-        sub: "Clear explanations with practical code examples"
+        label: "Find reliable research sources",
+        prompt: "Find authoritative official documentation and peer-reviewed sources for designing production RAG systems.",
+        icon: BookOpen,
+        sub: "Primary docs, standards & engineering papers",
+        options: { researchMode: "quick", webResearch: true },
     },
-
     {
         id: 4,
-        label: "Review my project and help me make it production-ready",
-        icon: Code2,
-        sub: "Code quality, architecture & improvement ideas"
+        label: "Build a structured roadmap",
+        prompt: "Help me build a roadmap for becoming a full-stack software developer.",
+        icon: Target,
+        sub: "One sequential plan with aligned timeline & milestones",
+        options: { researchMode: "auto", webResearch: false },
     },
 ];
 /* ---------------------------------------------------------
@@ -255,22 +261,22 @@ const Hero = () => {
    Suggestion cards (Gemini & ChatGPT starter prompts)
 --------------------------------------------------------- */
 
-const SuggestionCard = ({ label, sub, icon: Icon, onSend }) => (
+const SuggestionCard = ({ label, sub, prompt, options, icon: Icon, onSend }) => (
     <motion.button
-        onClick={() => onSend(label)}
-        whileHover={{ scale: 1.02, y: -2 }}
-        whileTap={{ scale: 0.98 }}
-        className="flex flex-col items-start text-left justify-between h-full w-full rounded-2xl border border-white/[0.08] bg-white/[0.02] p-4 transition-all duration-300 hover:bg-white/[0.06] hover:border-white/20 hover:shadow-lg group"
+        onClick={() => onSend(prompt || label, [], options || {})}
+        whileHover={{ y: -1 }}
+        whileTap={{ scale: 0.99 }}
+        className="flex flex-col items-start text-left justify-between h-full w-full rounded-2xl border border-white/[0.08] bg-[#0e1014] p-4 transition-colors hover:bg-[#13161d] hover:border-white/[0.16] group cursor-pointer"
     >
-        <div className="flex items-center justify-between w-full mb-2">
-            <span className="text-sm font-semibold text-zinc-200 group-hover:text-zinc-300 transition-colors">
+        <div className="flex items-center justify-between w-full mb-1.5 gap-3">
+            <span className="text-[13.5px] font-semibold text-zinc-100 group-hover:text-white transition-colors">
                 {label}
             </span>
-            <div className="p-2 rounded-xl bg-white/[0.04] text-theme-text-muted group-hover:text-zinc-300 group-hover:bg-white/10 transition-all">
-                <Icon className="h-4 w-4" />
+            <div className="p-2 rounded-lg bg-[#0070F3]/10 text-[#3291FF] shrink-0">
+                <Icon className="h-4 w-4" aria-hidden="true" />
             </div>
         </div>
-        <span className="text-xs text-theme-text-disabled line-clamp-1">{sub}</span>
+        <span className="text-xs text-zinc-400 leading-relaxed">{sub}</span>
     </motion.button>
 );
 
@@ -293,7 +299,14 @@ const SuggestionRow = ({ onSend }) => (
                 }}
                 transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
             >
-                <SuggestionCard label={s.label} sub={s.sub} icon={s.icon} onSend={onSend} />
+                <SuggestionCard
+                    label={s.label}
+                    sub={s.sub}
+                    prompt={s.prompt}
+                    options={s.options}
+                    icon={s.icon}
+                    onSend={onSend}
+                />
             </motion.div>
         ))}
     </motion.div>
@@ -344,6 +357,7 @@ export default function AetherAI() {
         sendMessage,
         stopStreaming,
         toggleReaction,
+        toggleSaveMessage,
         regenerateResponse,
         editUserMessage,
         renameConversation,
@@ -358,6 +372,7 @@ export default function AetherAI() {
     const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
     const [isMobile, setIsMobile] = useState(false);
     const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+    const [isLibraryOpen, setIsLibraryOpen] = useState(false);
 
     useEffect(() => {
         const checkMobile = () => {
@@ -382,7 +397,7 @@ export default function AetherAI() {
     }, [isMobile]);
 
     return (
-        <div className="relative flex h-[calc(100vh-53px)] sm:h-[94vh] overflow-hidden bg-[#090909] text-zinc-100 font-sans">
+        <div className="relative flex h-[calc(100dvh-53px)] md:h-full overflow-hidden bg-[#090909] text-zinc-100 font-sans">
             <Background />
 
             {/* ChatGPT-style Collapsible Sidebar */}
@@ -454,26 +469,26 @@ export default function AetherAI() {
                             <motion.button
                                 initial={{ opacity: 0, scale: 0.9, y: -10 }}
                                 animate={{ opacity: 1, scale: 1, y: 0 }}
-                                onClick={() => setIsShareModalOpen(true)}
-                                whileHover={{ scale: 1.04 }}
-                                whileTap={{ scale: 0.96 }}
-                                className="flex items-center gap-2 rounded-full border border-white/15 bg-[#18181c]/80 px-4 py-2 text-xs sm:text-sm text-zinc-200 backdrop-blur-xl shadow-lg transition-all hover:bg-white/10 hover:border-white/25 hover:text-theme-text-primary"
-                                title="Share chat"
+                                onClick={() => setIsLibraryOpen(true)}
+                                whileHover={{ scale: 1.03 }}
+                                whileTap={{ scale: 0.97 }}
+                                className="flex items-center gap-1.5 rounded-full border border-white/[0.1] bg-[#12141a] px-3.5 py-2 text-xs text-zinc-200 transition-colors hover:bg-white/[0.08] hover:border-white/20 cursor-pointer"
+                                title="Open saved research library"
                             >
-                                <Share2 className="h-4 w-4 text-[#3291FF]" />
-                                <span className="font-semibold tracking-wide hidden sm:inline">Share</span>
+                                <Bookmark className="h-3.5 w-3.5 text-[#3291FF]" />
+                                <span className="font-semibold hidden sm:inline">Library</span>
                             </motion.button>
                             <motion.button
                                 initial={{ opacity: 0, scale: 0.9, y: -10 }}
                                 animate={{ opacity: 1, scale: 1, y: 0 }}
-                                onClick={clearMessages}
-                                whileHover={{ scale: 1.04 }}
-                                whileTap={{ scale: 0.96 }}
-                                className="flex items-center gap-2 rounded-full border border-white/15 bg-[#18181c]/80 px-4 py-2 text-xs sm:text-sm text-zinc-200 backdrop-blur-xl shadow-lg transition-all hover:bg-white/10 hover:border-white/25 hover:text-theme-text-primary"
-                                title="Start a new chat"
+                                onClick={() => setIsShareModalOpen(true)}
+                                whileHover={{ scale: 1.03 }}
+                                whileTap={{ scale: 0.97 }}
+                                className="flex items-center gap-1.5 rounded-full border border-white/[0.1] bg-[#12141a] px-3.5 py-2 text-xs text-zinc-200 transition-colors hover:bg-white/[0.08] hover:border-white/20 cursor-pointer"
+                                title="Share chat"
                             >
-                                <Plus className="h-4 w-4 text-zinc-300" />
-                                <span className="font-semibold tracking-wide hidden sm:inline">New Chat</span>
+                                <Share2 className="h-3.5 w-3.5 text-[#3291FF]" />
+                                <span className="font-semibold hidden sm:inline">Share</span>
                             </motion.button>
                         </div>
 
@@ -482,13 +497,20 @@ export default function AetherAI() {
                             onClose={() => setIsShareModalOpen(false)}
                             conversationId={conversationId}
                         />
+                        <ResearchLibraryModal
+                            isOpen={isLibraryOpen}
+                            onClose={() => setIsLibraryOpen(false)}
+                            onSelectConversation={selectConversation}
+                        />
 
-                        <div className="flex-1 overflow-y-auto scrollbar-none w-full pb-40 pt-16 sm:pt-14">
-                            <div className="w-[95%] sm:w-[90%] max-w-[1400px] mx-auto">
+                        <div className="flex-1 overflow-y-auto scrollbar-none w-full pb-44 pt-16 sm:pt-14">
+                            <div className="w-[94%] sm:w-[88%] lg:w-[84%] mx-auto">
                                 <MessageList
                                     messages={messages}
                                     isStreaming={isStreaming}
                                     onToggleReaction={toggleReaction}
+                                    onToggleSave={toggleSaveMessage}
+                                    onFollowUpClick={(q) => sendMessage(q, [], { researchMode: "auto" })}
                                     onRegenerate={regenerateResponse}
                                     onEditUserMessage={editUserMessage}
                                 />
@@ -496,7 +518,7 @@ export default function AetherAI() {
                         </div>
 
                         <div className="absolute bottom-0 inset-x-0 z-20 pb-5 pt-8 bg-gradient-to-t from-[#090909] via-[#090909]/95 to-transparent pointer-events-none">
-                            <div className="w-[95%] sm:w-[90%] max-w-[1400px] mx-auto pointer-events-auto">
+                            <div className="w-[94%] sm:w-[88%] lg:w-[84%] mx-auto pointer-events-auto">
                                 <SystemAIComposer
                                     onSend={sendMessage}
                                     onStop={stopStreaming}

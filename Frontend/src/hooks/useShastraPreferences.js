@@ -3,7 +3,7 @@ import { useState, useEffect, useCallback } from 'react';
 const PREFS_KEY = 'shastraPreferences';
 
 const defaultPreferences = {
-    language: 'hinglish',
+    language: 'english',
     voiceSpeed: 1.0,
     autoPlay: false,
 };

@@ -340,6 +340,14 @@ input:-webkit-autofill:active {
     box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.32);
 }
 
+/* Shastra AI composer textarea already sits inside a bordered focus-within shell */
+[data-app-shell="true"] textarea.shastra-composer-input:focus,
+[data-app-shell="true"] textarea.shastra-composer-input:focus-visible {
+    outline: none;
+    box-shadow: none;
+    border: none;
+}
+
 /* Light theme directional dividers & focus rings */
 [data-theme="light"] [data-app-shell="true"] .border-b {
     border-bottom-color: rgba(0, 0, 0, 0.08);

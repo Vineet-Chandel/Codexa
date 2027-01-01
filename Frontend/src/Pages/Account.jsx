@@ -20,7 +20,8 @@ import {
     Briefcase,
     FileText,
     Code2,
-    ChevronRight
+    ChevronRight,
+    Github
 } from "lucide-react";
 
 const Account = () => {
@@ -78,7 +79,15 @@ const Account = () => {
         {
             title: "Profile",
             items: [
-                { name: "Edit Profile", icon: <User size={16} />, path: "/app/editprofile", desc: "Update your identity and tech stack" }
+                { name: "Edit Profile", icon: <User size={16} />, path: "/app/editprofile", desc: "Update your identity and tech stack" },
+                {
+                    name: "GitHub Connection",
+                    icon: <Github size={16} />,
+                    path: "/app/editprofile",
+                    desc: user?.github?.connected && user?.github?.username
+                        ? `Connected as @${user.github.username}`
+                        : "Connect GitHub to analyze repos and verify PRs"
+                }
             ]
         },
         {

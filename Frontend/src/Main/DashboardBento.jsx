@@ -9,7 +9,7 @@ import {
 
 const DashboardBento = () => {
   return (
-    <section className="w-full bg-black text-white py-24 px-4 md:px-8 font-display relative overflow-hidden">
+    <section className="w-full bg-transparent text-white py-24 px-4 md:px-8 font-display relative overflow-hidden">
       {/* Background ambient lighting */}
       <div className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-gradient-to-b from-blue-500/10 via-white/5 to-transparent blur-[120px]" />
 

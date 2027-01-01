@@ -175,13 +175,15 @@ const DivPart = ({ props, i = 0 }) => {
 export default function Lines() {
     return (
         <div className="z-10 w-[98%] relative mx-auto flex justify-center">
-
-            {/* Left */}
-            <div className="pointer-events-none absolute left-0 top-0 h-full w-[200px] sm:w-[300px] bg-gradient-to-r from-black to-transparent z-30" />
-
-            {/* Right */}
-            <div className="pointer-events-none absolute right-0 top-0 h-full w-[200px] sm:w-[300px] bg-gradient-to-l from-black to-transparent z-30" />
-            <section className="bg-transparent text-white flex flex-col  overflow-hidden  font-poppins">
+            <section
+                className="bg-transparent text-white flex flex-col overflow-hidden font-poppins"
+                style={{
+                    maskImage:
+                        "linear-gradient(to right, transparent 0%, black 18%, black 82%, transparent 100%)",
+                    WebkitMaskImage:
+                        "linear-gradient(to right, transparent 0%, black 18%, black 82%, transparent 100%)",
+                }}
+            >
 
 
                 <ParallaxText baseVelocity={-0.3} >

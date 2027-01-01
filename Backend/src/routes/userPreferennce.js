@@ -460,9 +460,16 @@ userPreference.patch("/profile/me/edit", userAuth, async (req, res) => {
 
         await loggedInUser.save();
 
+        const { invalidateAuthUser } = require("../services/authCacheService");
+        await invalidateAuthUser(loggedInUser._id);
+
+        const { sanitizeGithubForSelf } = require("../utils/githubConnection");
+        const safeUser = loggedInUser.toObject();
+        safeUser.github = sanitizeGithubForSelf(loggedInUser);
+
         res.status(200).json({
             message: `${loggedInUser.firstName}, your profile updated successfully!`,
-            data: loggedInUser
+            data: safeUser
         });
     } catch (err) {
         res.status(400).send(err.message || "Something went wrong");

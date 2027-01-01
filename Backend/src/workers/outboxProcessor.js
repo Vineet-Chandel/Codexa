@@ -80,6 +80,77 @@ async function processOutbox() {
                     }
                     await event.save();
                     continue;
+                } else if (event.type === 'GITHUB_WEBHOOK_EVENT') {
+                    const { eventId, eventType } = event.payload || {};
+                    const GithubEvent = require('../models/githubEvent');
+                    const Project = require('../models/project');
+                    const { invalidateInstallationTokenCache } = require('../services/githubService');
+
+                    const githubEvent = eventId ? await GithubEvent.findById(eventId) : null;
+                    const payload = githubEvent?.payload || {};
+
+                    if (eventType === 'installation' && payload?.installation?.id) {
+                        const installationId = Number(payload.installation.id);
+                        const action = payload.action;
+
+                        if (action === 'deleted') {
+                            await User.updateMany(
+                                { 'github.installationId': installationId },
+                                {
+                                    $set: {
+                                        'github.connected': false,
+                                        'github.status': 'revoked',
+                                        'github.installationId': null,
+                                        'github.repoSelection': null,
+                                        'github.lastSyncedAt': new Date()
+                                    },
+                                    $unset: {
+                                        'github.accessTokenEncrypted': 1,
+                                        'github.refreshTokenEncrypted': 1,
+                                        'github.tokenExpiresAt': 1
+                                    }
+                                }
+                            );
+                            await Project.updateMany(
+                                { githubInstallationId: installationId },
+                                { $set: { githubInstallationId: null } }
+                            );
+                            await invalidateInstallationTokenCache(installationId);
+                        } else if (action === 'suspend') {
+                            await User.updateMany(
+                                { 'github.installationId': installationId },
+                                {
+                                    $set: {
+                                        'github.connected': false,
+                                        'github.status': 'suspended',
+                                        'github.lastSyncedAt': new Date()
+                                    }
+                                }
+                            );
+                            await invalidateInstallationTokenCache(installationId);
+                        } else if (action === 'unsuspend') {
+                            await User.updateMany(
+                                { 'github.installationId': installationId },
+                                {
+                                    $set: {
+                                        'github.connected': true,
+                                        'github.status': 'connected',
+                                        'github.lastSyncedAt': new Date()
+                                    }
+                                }
+                            );
+                        }
+                    }
+
+                    if (githubEvent) {
+                        githubEvent.processed = true;
+                        githubEvent.processedAt = new Date();
+                        await githubEvent.save();
+                    }
+                    event.status = 'processed';
+                    event.processedAt = new Date();
+                    await event.save();
+                    continue;
                 } else {
                     event.status = 'processed'; // Unknown type, just skip
                     await event.save();

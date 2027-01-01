@@ -64,11 +64,33 @@ async function generateDescription(req, res) {
     });
 
   } catch (err) {
-    // Check if the error is specifically related to the missing API key
-    if (err.message && err.message.includes("GROQ_DESCRIPTION_API_KEY")) {
+    // Overload / admission rejection
+    if (err.code === "AI_OVERLOADED") {
+      if (err.retryAfterMs) {
+        res.setHeader("Retry-After", String(Math.ceil(err.retryAfterMs / 1000)));
+      }
+      return res.status(429).json({
+        success: false,
+        error: "Description generation is temporarily busy. Please retry shortly."
+      });
+    }
+
+    if (err.code === "AI_DEADLINE_EXCEEDED") {
+      return res.status(504).json({
+        success: false,
+        error: "Description generation timed out. Please try again."
+      });
+    }
+
+    // Check if no healthy AI keys are configured / available
+    if (
+      err.code === "NO_HEALTHY_AI_KEYS" ||
+      err.code === "AI_DRAINING" ||
+      (err.message && err.message.includes("No healthy AI API keys"))
+    ) {
       return res.status(503).json({
         success: false,
-        error: "Description generation is currently unavailable due to missing server configuration."
+        error: "Description generation is temporarily unavailable because no AI providers are available."
       });
     }
 

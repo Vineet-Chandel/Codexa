@@ -13,6 +13,8 @@ const {
     updateMessageReaction,
     regenerateMessage,
     editMessage,
+    toggleSaveMessage,
+    listSavedResearch,
     shareConversation,
     getSharedConversation,
 } = require("../controllers/bot.controller");
@@ -53,5 +55,7 @@ botRouter.post("/conversations/:id/messages", userAuth, botRateLimiter, postMess
 botRouter.patch("/messages/:id/reaction", userAuth, updateMessageReaction);
 botRouter.post("/messages/:id/regenerate", userAuth, botRateLimiter, regenerateMessage);
 botRouter.patch("/messages/:id", userAuth, botRateLimiter, editMessage);
+botRouter.patch("/messages/:id/save", userAuth, toggleSaveMessage);
+botRouter.get("/research-library", userAuth, listSavedResearch);
 
 module.exports = botRouter;

@@ -148,8 +148,8 @@
 }
 
 .writing-bench-copy.wb-inline-compact {
-    font-size: 0.84rem;
-    line-height: 1.5;
+    font-size: 0.94rem;
+    line-height: 1.6;
 }
 
 .writing-bench-copy.wb-inline-compact :is(h1, h2, h3) {
@@ -164,8 +164,8 @@
 /* Compact formatted preview inside Team & Project cards */
 .writing-bench-copy.wb-card-preview {
     color: #a1a1aa;
-    font-size: 0.8125rem;
-    line-height: 1.48;
+    font-size: 0.875rem;
+    line-height: 1.55;
 }
 
 .writing-bench-copy.wb-card-preview :is(h1, h2, h3) {
@@ -340,9 +340,9 @@
     margin-block-end: 0;
 }
 
-.writing-bench-copy h1 { font-size: 1.5em; }
-.writing-bench-copy h2 { font-size: 1.26em; }
-.writing-bench-copy h3 { font-size: 1.08em; }
+.writing-bench-copy h1 { font-size: 1.65em; }
+.writing-bench-copy h2 { font-size: 1.35em; }
+.writing-bench-copy h3 { font-size: 1.15em; }
 .writing-bench-copy :is(p, ul, ol) { margin-block: 0.32em; }
 .writing-bench-copy :is(ul, ol) { padding-inline-start: 1.45em; }
 .writing-bench-copy ul { list-style-type: disc; }

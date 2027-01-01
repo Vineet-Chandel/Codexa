@@ -41,7 +41,7 @@ const BulletItem = ({ text, dark = false }) => (
 
 const SecondLanding = () => {
     return (
-        <div id="features" className="w-full bg-black text-white flex flex-col items-center justify-center px-2 sm:px-4 pt-8 pb-14 lg:pt-12 lg:pb-20">
+        <div id="features" className="w-full bg-transparent text-white flex flex-col items-center justify-center px-2 sm:px-4 pt-8 pb-14 lg:pt-12 lg:pb-20">
             <div className="w-[95%] max-w-[1500px] mx-auto flex flex-col items-center justify-between">
                 <div className="w-full flex flex-col items-start mb-6 lg:mb-8">
                     <h2 className="font-display font-bold text-3xl sm:text-4xl lg:text-5xl leading-[1.06] tracking-[-0.035em] text-white text-left">
@@ -80,14 +80,14 @@ const SecondLanding = () => {
                         </div>
 
 
-                        <div className="lg:w-[50%] w-full min-h-[400px] sm:min-h-[460px] lg:min-h-[500px] bg-zinc-950 border border-white/10 rounded-3xl relative p-2 overflow-hidden shadow-[0_10px_32px_-16px_rgba(0,0,0,0.5)]">
+                        <div className="lg:w-[50%] w-full min-h-[400px] sm:min-h-[460px] lg:min-h-[500px] bg-zinc-950 border border-white/[0.09] rounded-3xl relative p-2 overflow-hidden">
                             <ArchitectureGraphPreview />
                         </div>
                     </div>
 
                     <div className="w-full flex flex-col lg:flex-row gap-4">
                         {/* Left Card — Data Models Graph Preview */}
-                        <div className="lg:w-1/2 w-full min-h-[400px] sm:min-h-[460px] lg:min-h-[500px] bg-zinc-950 border border-white/10 rounded-3xl relative p-2 overflow-hidden shadow-[0_10px_32px_-16px_rgba(0,0,0,0.5)]">
+                        <div className="lg:w-1/2 w-full min-h-[400px] sm:min-h-[460px] lg:min-h-[500px] bg-zinc-950 border border-white/[0.09] rounded-3xl relative p-2 overflow-hidden">
                             <DataModelsGraphPreview />
                         </div>
 

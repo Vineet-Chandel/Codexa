@@ -122,7 +122,7 @@ export default function SharedConversation() {
                             </div>
                         </div>
                     ) : (
-                        <div className="w-full max-w-[800px] mx-auto px-4 sm:px-6 h-full min-h-[calc(100vh-120px)]">
+                        <div className="w-[94%] sm:w-[88%] lg:w-[84%] mx-auto px-4 sm:px-6 h-full min-h-[calc(100vh-120px)]">
                             <MessageList
                                 messages={messages}
                                 isStreaming={false}

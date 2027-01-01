@@ -1,63 +1,142 @@
-import React from 'react';
-import { Target, Sparkles, ChevronLeft } from 'lucide-react';
+import {
+    Target,
+    Sparkles,
+    ChevronLeft,
+    Maximize2,
+    Minimize2,
+    GitBranch,
+    ListChecks,
+} from 'lucide-react';
+import CopyActionButton from '../Bot/blocks/CopyActionButton';
 
-export default function RoadmapHeader({ title, description, overallScore, onBack, onCustomize }) {
+export default function RoadmapHeader({
+    title,
+    subtitle,
+    overallScore,
+    progress = { completed: 0, total: 0, percent: 0 },
+    viewMode = 'flow',
+    onViewModeChange,
+    markdownText = '',
+    isFullscreen = false,
+    onToggleFullscreen,
+    onBack,
+    onCustomize,
+}) {
     return (
         <div className="shastra-roadmap-header">
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3 min-w-0">
                 {onBack && (
-                    <button 
+                    <button
+                        type="button"
                         onClick={onBack}
-                        className="p-2 hover:bg-gray-100 rounded-lg text-gray-500 transition-colors"
+                        className="p-1.5 hover:bg-white/[0.08] rounded-lg text-zinc-400 hover:text-white transition-colors cursor-pointer"
                         aria-label="Go back"
                     >
-                        <ChevronLeft className="w-5 h-5" />
+                        <ChevronLeft className="w-4 h-4" />
                     </button>
                 )}
-                
-                <div>
-                    <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-blue-600 mb-1">
-                        <Target className="w-3.5 h-3.5" />
-                        Personalized Roadmap
+
+                <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-[0.14em] text-[#3291FF] mb-0.5">
+                        <Target className="w-3 h-3 shrink-0" aria-hidden="true" />
+                        <span>Roadmap</span>
+                        {progress.total > 0 && (
+                            <span className="text-zinc-500 font-semibold">
+                                · {progress.completed}/{progress.total} ({progress.percent}%)
+                            </span>
+                        )}
                     </div>
-                    <h2 className="text-xl sm:text-2xl font-bold text-gray-900">{title || 'Your Learning Path'}</h2>
-                    {description && (
-                        <p className="text-sm text-gray-500 mt-1 max-w-2xl">
-                            {description}
+                    <h3 className="text-[15px] sm:text-[17px] font-bold text-white tracking-tight truncate">
+                        {title || 'Learning Roadmap'}
+                    </h3>
+                    {subtitle && (
+                        <p className="text-[11.5px] text-zinc-400 truncate max-w-xl">
+                            {subtitle}
                         </p>
                     )}
                 </div>
             </div>
 
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2 shrink-0">
                 {overallScore && (
-                    <div className="hidden sm:flex items-center gap-3 bg-gray-50 px-4 py-2 rounded-lg border border-gray-200">
-                        <div className="flex flex-col">
-                            <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Readiness Score</span>
-                            <span className="text-lg font-bold text-gray-900 leading-none">{overallScore.score}<span className="text-gray-400 text-sm">/100</span></span>
-                        </div>
-                        <div className="w-10 h-10 rounded-full border-4 border-[#3291FF] flex items-center justify-center relative">
-                            <svg className="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 36 36">
-                                <path
-                                    className="text-[#0070F3]"
-                                    strokeDasharray={`${overallScore.score}, 100`}
-                                    d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    strokeWidth="4"
-                                />
-                            </svg>
-                        </div>
+                    <div className="hidden sm:flex items-center gap-2 bg-white/[0.04] px-3 py-1 rounded-lg border border-white/[0.08]">
+                        <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-500">Score</span>
+                        <span className="text-xs font-bold text-white">{overallScore.score}/100</span>
                     </div>
                 )}
-                
-                {onCustomize && (
-                    <button 
-                        onClick={onCustomize}
-                        className="flex items-center gap-2 bg-blue-50 hover:bg-blue-100 text-blue-600 px-4 py-2 rounded-lg text-sm font-semibold transition-colors border border-blue-200"
+
+                {/* Flow / List Switcher */}
+                {onViewModeChange && (
+                    <div
+                        role="tablist"
+                        aria-label="Roadmap view mode"
+                        className="inline-flex items-center p-0.5 rounded-lg bg-white/[0.04] border border-white/[0.08]"
                     >
-                        <Sparkles className="w-4 h-4" />
+                        <button
+                            type="button"
+                            role="tab"
+                            aria-selected={viewMode === 'flow'}
+                            onClick={() => onViewModeChange('flow')}
+                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
+                                viewMode === 'flow'
+                                    ? 'bg-white text-black'
+                                    : 'text-zinc-400 hover:text-white'
+                            }`}
+                        >
+                            <GitBranch className="w-3 h-3" aria-hidden="true" />
+                            <span className="hidden sm:inline">Flow</span>
+                        </button>
+                        <button
+                            type="button"
+                            role="tab"
+                            aria-selected={viewMode === 'list'}
+                            onClick={() => onViewModeChange('list')}
+                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
+                                viewMode === 'list'
+                                    ? 'bg-white text-black'
+                                    : 'text-zinc-400 hover:text-white'
+                            }`}
+                        >
+                            <ListChecks className="w-3 h-3" aria-hidden="true" />
+                            <span className="hidden sm:inline">List</span>
+                        </button>
+                    </div>
+                )}
+
+                {markdownText && (
+                    <CopyActionButton
+                        text={markdownText}
+                        label="Copy"
+                        copiedLabel="Copied"
+                        ariaLabel="Copy roadmap outline as Markdown"
+                        compact
+                    />
+                )}
+
+                {onCustomize && (
+                    <button
+                        type="button"
+                        onClick={onCustomize}
+                        className="hidden sm:inline-flex items-center gap-1.5 bg-[#0070F3]/15 hover:bg-[#0070F3]/25 text-[#3291FF] px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer"
+                    >
+                        <Sparkles className="w-3 h-3" aria-hidden="true" />
                         Customize
+                    </button>
+                )}
+
+                {onToggleFullscreen && (
+                    <button
+                        type="button"
+                        onClick={onToggleFullscreen}
+                        aria-label={isFullscreen ? 'Exit fullscreen roadmap' : 'Expand roadmap fullscreen'}
+                        title={isFullscreen ? 'Close fullscreen (Esc)' : 'Expand fullscreen'}
+                        className="inline-flex items-center justify-center min-w-[28px] min-h-[28px] p-1.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] text-zinc-400 hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0070F3]/70"
+                    >
+                        {isFullscreen ? (
+                            <Minimize2 className="w-3.5 h-3.5" aria-hidden="true" />
+                        ) : (
+                            <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
+                        )}
                     </button>
                 )}
             </div>

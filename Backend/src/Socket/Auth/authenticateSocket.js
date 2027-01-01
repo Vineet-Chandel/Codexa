@@ -1,30 +1,13 @@
-const jwt = require("jsonwebtoken");
-const User = require("../../models/user");
+const { verifySessionToken } = require("../../middlewares/userAuth");
 
 const authenticateSocket = async (token) => {
     try {
         if (!token) {
-            console.log("Please Login!");
             return null;
         }
-
-
-
-        const decodedObj = jwt.verify(token, process.env.JWT_SECRET);
-
-        const { _id } = decodedObj;
-
-        const user = await User.findById(_id);
-        if (!user) {
-            throw new Error("User not found");
-        }
-
-
-
-
+        const { user } = await verifySessionToken(token);
         return user;
-    } catch (err) {
-        console.log("Error in token verification", err);
+    } catch {
         return null;
     }
 };

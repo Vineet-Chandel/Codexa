@@ -1,32 +1,15 @@
-const OpenAI = require("openai");
 const { jsonrepair } = require("jsonrepair");
 const crypto = require("crypto");
 const verificationPolicy = require("../configs/verificationPolicy");
 const { createWorkspace } = require("./workspaceService");
 const { runDiagnosticianLoop } = require("./diagnosticianAgent");
+const { generateChatCompletion } = require("./ai/aiRouter");
 
-// ─── Gemini Configuration ───────────────────────────────────────────────────
-const API_KEYS = [
-    process.env.GEMINI_VERIFICATION_ENGINE_API_KEY,
-    process.env.GEMINI_VERIFICATION_CONTRACT_API_KEY,
-    process.env.GEMINI_RESUME_API_KEY2,
-    process.env.GEMINI_CHAT_API_KEY
-].filter(Boolean);
-
-if (API_KEYS.length === 0) {
-    API_KEYS.push('dummy_key_for_testing');
-}
-
-const aiClients = API_KEYS.map(key => new OpenAI({
-    apiKey: key,
-    baseURL: "https://generativelanguage.googleapis.com/v1beta/openai/"
-}));
-
-// All four agents use Gemini 3.6 Flash
-const CLAIMANT_MODEL      = process.env.CLAIMANT_MODEL      || "gemini-3.6-flash";
-const SKEPTIC_MODEL       = process.env.SKEPTIC_MODEL       || "gemini-3.6-flash";
-const JUDGE_MODEL         = process.env.JUDGE_MODEL         || "gemini-3.6-flash";
-const DIAGNOSTICIAN_MODEL = process.env.DIAGNOSTICIAN_MODEL || "gemini-3.6-flash";
+// Agent model overrides (routed & failed over centrally via aiRouter)
+const CLAIMANT_MODEL      = process.env.CLAIMANT_MODEL      || "gemini-2.5-flash";
+const SKEPTIC_MODEL       = process.env.SKEPTIC_MODEL       || "gemini-2.5-flash";
+const JUDGE_MODEL         = process.env.JUDGE_MODEL         || "gemini-2.5-flash";
+const DIAGNOSTICIAN_MODEL = process.env.DIAGNOSTICIAN_MODEL || "gemini-2.5-flash";
 
 // Prompt version identifiers — increment manually when prompts materially change
 const CLAIMANT_PROMPT_VERSION      = "claimant_prompt_v1";
@@ -560,104 +543,80 @@ CRITICAL: Return ONLY valid JSON. No markdown, no code fences, no commentary out
 
 async function runAgentCall(model, systemPrompt, userPrompt, agentName) {
     const startTime = Date.now();
-    let success = false;
-    let schemaValid = false;
-    
-    // We try each key twice max (in case of transient 503s), but rotate aggressively on 429
-    let maxTotalAttempts = aiClients.length * 2;
-    let currentKeyIndex = 0;
-    let attempt = 0;
+    try {
+        const aiResult = await generateChatCompletion({
+            task: agentName,
+            routeOverrides: { model },
+            messages: [
+                { role: "system", content: systemPrompt },
+                { role: "user", content: userPrompt }
+            ],
+            temperature: 0.0,
+            maxTokens: 8000,
+            responseFormat: { type: "json_object" },
+            maxAttempts: process.env.JEST_WORKER_ID ? 2 : undefined,
+        });
 
-    while (attempt < maxTotalAttempts) {
-        attempt++;
-        const aiClient = aiClients[currentKeyIndex];
-        const keyLabel = `key${currentKeyIndex + 1}/${aiClients.length}`;
+        let rawContent = aiResult.content || "{}";
 
-        try {
-            const response = await aiClient.chat.completions.create({
-                model,
-                messages: [
-                    { role: "system", content: systemPrompt },
-                    { role: "user", content: userPrompt }
-                ],
-                temperature: 0.0,
-                max_tokens: 8000,
-                response_format: { type: "json_object" }
-            });
+        // Clean thinking tags if present
+        rawContent = rawContent.replace(/<think>[\s\S]*?<\/think>/gi, "");
 
-            let rawContent = response.choices[0]?.message?.content || "{}";
-
-            // Clean thinking tags if present
-            rawContent = rawContent.replace(/<think>[\s\S]*?<\/think>/gi, "");
-
-            // Extract JSON from markdown code fences if present
-            if (rawContent.includes('```json')) {
-                rawContent = rawContent.split('```json')[1].split('```')[0];
-            } else if (rawContent.includes('```')) {
-                rawContent = rawContent.split('```')[1].split('```')[0];
-            }
-
-            // Find the JSON object boundaries
-            const startBrace = rawContent.indexOf('{');
-            const endBrace = rawContent.lastIndexOf('}');
-            if (startBrace !== -1 && endBrace !== -1 && endBrace > startBrace) {
-                rawContent = rawContent.substring(startBrace, endBrace + 1);
-            }
-
-            let parsed;
-            try {
-                parsed = JSON.parse(rawContent.trim());
-            } catch (e) {
-                const repaired = jsonrepair(rawContent);
-                parsed = JSON.parse(repaired);
-            }
-
-            const endTime = Date.now();
-            return {
-                result: parsed,
-                observability: {
-                    agent: agentName,
-                    model,
-                    startTime: new Date(startTime).toISOString(),
-                    endTime: new Date(endTime).toISOString(),
-                    durationMs: endTime - startTime,
-                    success: true,
-                    schemaValid: null, // Set by caller after validation
-                    retryCount: attempt - 1
-                }
-            };
-        } catch (error) {
-            const isRateLimit = error.status === 429;
-            const isServiceUnavailable = error.status === 503;
-
-            if ((isRateLimit || isServiceUnavailable) && attempt < maxTotalAttempts) {
-                // If it's a 429 or 503, switch to the next key
-                if (aiClients.length > 1) {
-                    currentKeyIndex = (currentKeyIndex + 1) % aiClients.length;
-                }
-                
-                const waitTime = isRateLimit ? 3000 : 5000;
-                console.warn(`[VerificationEngine] ${agentName} (${keyLabel}) unavailable (${error.status}). Next attempt on key${currentKeyIndex + 1}, retrying in ${waitTime/1000}s...`);
-                await new Promise(resolve => setTimeout(resolve, waitTime));
-            } else {
-                const endTime = Date.now();
-                console.error(`[VerificationEngine] ${agentName} failed after all retries:`, error.message);
-                return {
-                    result: null,
-                    error: error.message,
-                    observability: {
-                        agent: agentName,
-                        model,
-                        startTime: new Date(startTime).toISOString(),
-                        endTime: new Date(endTime).toISOString(),
-                        durationMs: endTime - startTime,
-                        success: false,
-                        error: error.message,
-                        retryCount: attempt
-                    }
-                };
-            }
+        // Extract JSON from markdown code fences if present
+        if (rawContent.includes('```json')) {
+            rawContent = rawContent.split('```json')[1].split('```')[0];
+        } else if (rawContent.includes('```')) {
+            rawContent = rawContent.split('```')[1].split('```')[0];
         }
+
+        // Find the JSON object boundaries
+        const startBrace = rawContent.indexOf('{');
+        const endBrace = rawContent.lastIndexOf('}');
+        if (startBrace !== -1 && endBrace !== -1 && endBrace > startBrace) {
+            rawContent = rawContent.substring(startBrace, endBrace + 1);
+        }
+
+        let parsed;
+        try {
+            parsed = JSON.parse(rawContent.trim());
+        } catch (e) {
+            const repaired = jsonrepair(rawContent);
+            parsed = JSON.parse(repaired);
+        }
+
+        const endTime = Date.now();
+        return {
+            result: parsed,
+            observability: {
+                agent: agentName,
+                model: aiResult.model,
+                provider: aiResult.provider,
+                keySlot: aiResult.keySlot,
+                startTime: new Date(startTime).toISOString(),
+                endTime: new Date(endTime).toISOString(),
+                durationMs: endTime - startTime,
+                success: true,
+                schemaValid: null, // Set by caller after validation
+                retryCount: Math.max(0, aiResult.attempts - 1)
+            }
+        };
+    } catch (error) {
+        const endTime = Date.now();
+        console.error(`[VerificationEngine] ${agentName} failed after failover:`, error.message);
+        return {
+            result: null,
+            error: error.message,
+            observability: {
+                agent: agentName,
+                model,
+                startTime: new Date(startTime).toISOString(),
+                endTime: new Date(endTime).toISOString(),
+                durationMs: endTime - startTime,
+                success: false,
+                error: error.message,
+                retryCount: 1
+            }
+        };
     }
 }
 

@@ -17,6 +17,8 @@ import {
     Sparkles,
     Code2,
     AlignLeft,
+    Bookmark,
+    Download,
 } from "lucide-react";
 
 import TTSButton from "./TTSButton";
@@ -25,10 +27,17 @@ import { ShastraThinking } from "./loaders/Loaders";
 // Rich Technical Blocks
 import CodeBlock from "./blocks/CodeBlock";
 import DiagramBlock from "./blocks/DiagramBlock";
+import ChartBlock from "./blocks/ChartBlock";
+import ResearchTimelineBlock, { FormulaBlock } from "./blocks/ResearchTimelineBlock";
+import CaseStudyCard from "./blocks/CaseStudyCard";
+import CitationPill from "./blocks/CitationPill";
 import TerminalBlock from "./blocks/TerminalBlock";
 import DiffBlock from "./blocks/DiffBlock";
 import FileTreeBlock from "./blocks/FileTreeBlock";
-import { RoadmapShell } from "../../components/Roadmap";
+import StaticRoadmapBlock from "./blocks/StaticRoadmapBlock";
+import ResearchResponseRenderer from "./blocks/ResearchResponseRenderer";
+import SourcesFooter from "./blocks/SourcesFooter";
+import { extractMessageSegments } from "../../components/Roadmap/utils/markdownToRoadmap";
 import AlertBlock from "./blocks/AlertBlock";
 import PromptBlock from "./blocks/PromptBlock";
 import TechnicalTable from "./blocks/TechnicalTable";
@@ -37,6 +46,54 @@ import BlockInspectorModal from "./composer/BlockInspectorModal";
 
 // Import Markdown Styles
 import "./ShastraMarkdown.css";
+
+// Extract plain text from React nodes for CSV/Markdown copy and mobile column labels
+function getPlainTextFromNode(node) {
+    if (node == null || typeof node === "boolean") return "";
+    if (typeof node === "string" || typeof node === "number") return String(node);
+    if (Array.isArray(node)) return node.map(getPlainTextFromNode).join("");
+    if (React.isValidElement(node)) return getPlainTextFromNode(node.props?.children);
+    return "";
+}
+
+function extractTablePayload(tableChildren) {
+    const headers = [];
+    const renderedHeaders = [];
+    const rows = [];
+    const renderedRows = [];
+
+    React.Children.forEach(tableChildren, (section) => {
+        if (!React.isValidElement(section)) return;
+        const sectionTag = section.type;
+        if (sectionTag === "thead") {
+            React.Children.forEach(section.props?.children, (tr) => {
+                if (!React.isValidElement(tr)) return;
+                React.Children.forEach(tr.props?.children, (cell) => {
+                    if (!React.isValidElement(cell)) return;
+                    renderedHeaders.push(cell.props?.children);
+                    headers.push(getPlainTextFromNode(cell.props?.children).trim());
+                });
+            });
+        } else if (sectionTag === "tbody") {
+            React.Children.forEach(section.props?.children, (tr) => {
+                if (!React.isValidElement(tr)) return;
+                const rowText = [];
+                const rowJsx = [];
+                React.Children.forEach(tr.props?.children, (cell) => {
+                    if (!React.isValidElement(cell)) return;
+                    rowJsx.push(cell.props?.children);
+                    rowText.push(getPlainTextFromNode(cell.props?.children).trim());
+                });
+                if (rowJsx.length > 0) {
+                    rows.push(rowText);
+                    renderedRows.push(rowJsx);
+                }
+            });
+        }
+    });
+
+    return { headers, renderedHeaders, rows, renderedRows };
+}
 
 /**
  * MessageBubble Component
@@ -47,6 +104,8 @@ const MessageBubble = React.memo(function MessageBubble({
     message,
     isStreaming,
     onToggleReaction,
+    onToggleSave,
+    onFollowUpClick,
     onRegenerate,
     onEditUserMessage,
     isReadOnly = false,
@@ -62,10 +121,29 @@ const MessageBubble = React.memo(function MessageBubble({
     const [inspectedBlock, setInspectedBlock] = useState(null);
 
     const handleCopy = () => {
-        if (!message.text) return;
-        navigator.clipboard.writeText(message.text);
+        if (!message.text && !message.structuredData) return;
+        const payload = message.text || JSON.stringify(message.structuredData, null, 2);
+        navigator.clipboard.writeText(payload);
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
+    };
+
+    const handleExportMarkdown = () => {
+        const md = message.text || "";
+        if (!md) return;
+        const slug = String(message.structuredData?.title || "shastra-research")
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .slice(0, 48);
+        const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${slug || "shastra-research"}.md`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
     };
 
     const handleEditSubmit = () => {
@@ -234,17 +312,80 @@ const MessageBubble = React.memo(function MessageBubble({
     }
 
     // --- Assistant Bot Message Rendering ---
-    const isThinking = isStreaming && !message.text;
+    const hasStructured = Boolean(
+        message.structuredData &&
+            typeof message.structuredData === "object" &&
+            message.structuredData.schemaVersion === "1.0",
+    );
+    const isThinking = isStreaming && !message.text && !hasStructured;
 
-    // Detect if this is a Roadmap
-    const isRoadmap = useMemo(() => {
-        if (!message.text) return false;
-        const lower = message.text.toLowerCase();
-        return lower.includes("roadmap") && (lower.includes("milestone") || lower.includes("phase") || lower.includes("step"));
-    }, [message.text]);
+    // Safely close unclosed fenced code blocks during progressive streaming so layout never breaks
+    const safeStreamingText = useMemo(() => {
+        const raw = message.text || "";
+        if (!isStreaming || !raw) return raw;
+        const fenceCount = (raw.match(/```/g) || []).length;
+        return fenceCount % 2 === 1 ? `${raw}\n\`\`\`` : raw;
+    }, [message.text, isStreaming]);
 
-    // Markdown AST Components mapping
+    // Split assistant output into interleaved prose/table/code segments and compact interactive roadmap blocks
+    const segments = useMemo(
+        () => extractMessageSegments(safeStreamingText, isStreaming),
+        [safeStreamingText, isStreaming],
+    );
+
+function parseTimelineJson(raw) {
+    try {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return { title: null, events: parsed };
+        return parsed;
+    } catch {
+        return null;
+    }
+}
+
+/**
+ * Turns inline citation tokens like `[source-001]`, `[source-001, source-002]`
+ * into ChatGPT-style clickable CitationPill tags backed by message.sources.
+ */
+function transformInlineCitations(children, sources) {
+    if (!Array.isArray(sources) || sources.length === 0) return children;
+    const byId = new Map();
+    for (const s of sources) {
+        const key = String(s.id || "").toLowerCase();
+        byId.set(key, s);
+        const m = key.match(/source-0*(\d+)/);
+        if (m) byId.set(`source-${m[1]}`, s);
+    }
+    const CITE_RE = /\[(source-\d{1,3}(?:\s*,\s*source-\d{1,3})*)\]/gi;
+
+    return React.Children.map(children, (child) => {
+        if (typeof child !== "string" || !CITE_RE.test(child)) return child;
+        CITE_RE.lastIndex = 0;
+        const parts = [];
+        let lastIdx = 0;
+        let match;
+        let keyCounter = 0;
+        while ((match = CITE_RE.exec(child)) !== null) {
+            if (match.index > lastIdx) parts.push(child.slice(lastIdx, match.index));
+            const ids = match[1].split(",").map((s) => s.trim().toLowerCase());
+            const matchedSources = ids.map((id) => byId.get(id)).filter(Boolean);
+            if (matchedSources.length > 0) {
+                parts.push(<CitationPill key={`cp-${keyCounter++}`} sources={matchedSources} />);
+            } else {
+                parts.push(match[0]);
+            }
+            lastIdx = match.index + match[0].length;
+        }
+        if (lastIdx < child.length) parts.push(child.slice(lastIdx));
+        return parts;
+    });
+}
+
+// Markdown AST Components mapping
     const markdownComponents = useMemo(() => {
+        const activeSources = Array.isArray(message.sources) ? message.sources : [];
+        const withCites = (kids) => transformInlineCitations(kids, activeSources);
+
         return {
             p: ({ node, children }) => {
                 let textContent = "";
@@ -257,23 +398,25 @@ const MessageBubble = React.memo(function MessageBubble({
 
                 // Callout Alert Check
                 if (textContent.startsWith("⚠️")) {
-                    return <AlertBlock type="warning" title="Security & Critical Consideration">{children}</AlertBlock>;
+                    return <AlertBlock type="warning" title="Security & Critical Consideration">{withCites(children)}</AlertBlock>;
                 }
                 if (textContent.startsWith("💡")) {
-                    return <AlertBlock type="tip" title="Performance & Architecture Tip">{children}</AlertBlock>;
+                    return <AlertBlock type="tip" title="Performance & Architecture Tip">{withCites(children)}</AlertBlock>;
                 }
                 if (textContent.startsWith("✅")) {
-                    return <AlertBlock type="success" title="Recommended Best Practice">{children}</AlertBlock>;
+                    return <AlertBlock type="success" title="Recommended Best Practice">{withCites(children)}</AlertBlock>;
                 }
                 if (textContent.startsWith("❌")) {
-                    return <AlertBlock type="error" title="Common Pitfall / Anti-Pattern">{children}</AlertBlock>;
+                    return <AlertBlock type="error" title="Common Pitfall / Anti-Pattern">{withCites(children)}</AlertBlock>;
                 }
                 if (textContent.startsWith("ℹ️")) {
-                    return <AlertBlock type="info" title="Engineering Note">{children}</AlertBlock>;
+                    return <AlertBlock type="info" title="Engineering Note">{withCites(children)}</AlertBlock>;
                 }
 
-                return <p>{children}</p>;
+                return <p>{withCites(children)}</p>;
             },
+            li: ({ children }) => <li>{withCites(children)}</li>,
+            td: ({ children }) => <td>{withCites(children)}</td>,
             blockquote: ({ node, children }) => {
                 let textContent = "";
                 if (node.children && node.children.length > 0 && node.children[0].type === "element" && node.children[0].tagName === "p") {
@@ -342,8 +485,34 @@ const MessageBubble = React.memo(function MessageBubble({
                     const lang = match ? match[1].toLowerCase() : "code";
                     const codeContent = textContent.replace(/\n$/, "");
 
+                    if (lang === "roadmap") {
+                        if (isStreaming) {
+                            return (
+                                <div className="my-4 rounded-2xl bg-[#0b0c0f] border border-white/[0.08] px-4 py-5 flex items-center gap-3 text-xs text-zinc-400">
+                                    <span className="w-2 h-2 rounded-full bg-[#0070F3] animate-pulse shrink-0" />
+                                    <span>Building roadmap…</span>
+                                </div>
+                            );
+                        }
+                        return <StaticRoadmapBlock markdownData={codeContent} />;
+                    }
                     if (lang === "mermaid") {
                         return <DiagramBlock rawCode={codeContent} isStreaming={isStreaming} />;
+                    }
+                    if (lang === "chart" || lang === "rechart") {
+                        return <ChartBlock rawJson={codeContent} />;
+                    }
+                    if (lang === "formula" || lang === "math") {
+                        return <FormulaBlock rawText={codeContent} />;
+                    }
+                    if (lang === "scorecard" || lang === "casestudy" || lang === "case-study") {
+                        return <CaseStudyCard rawJson={codeContent} />;
+                    }
+                    if (lang === "timeline") {
+                        const tl = parseTimelineJson(codeContent);
+                        if (tl?.events?.length) {
+                            return <ResearchTimelineBlock title={tl.title} events={tl.events} sources={activeSources} />;
+                        }
                     }
                     if (["bash", "sh", "zsh", "shell", "cmd", "terminal"].includes(lang)) {
                         return <TerminalBlock rawCode={codeContent} />;
@@ -367,26 +536,35 @@ const MessageBubble = React.memo(function MessageBubble({
             code: ({ className, children, ...props }) => {
                 // Since block code is intercepted by `pre`, anything reaching `code` is strictly inline code.
                 return (
-                    <code className="px-1.5 py-0.5 rounded-md bg-[#121216] text-[#3291FF] font-mono text-[13px] shadow-sm mx-0.5 align-baseline" {...props}>
+                    <code className="px-1.5 py-0.5 rounded-md bg-[#0e1015] border border-[#0070F3]/25 text-[#3291FF] font-mono text-[13px] mx-0.5 align-baseline" {...props}>
                         {children}
                     </code>
                 );
             },
-            table: ({ children }) => (
-                <div className="w-full overflow-x-auto my-4 scrollbar-thin scrollbar-thumb-zinc-700 scrollbar-track-transparent">
-                    <table className="w-full text-sm text-left border-collapse">
-                        {children}
-                    </table>
-                </div>
-            ),
-            thead: ({ children }) => <thead className="bg-[#1e1e24] text-theme-text-secondary border-b border-theme-border-primary/10 uppercase text-xs">{children}</thead>,
-            tbody: ({ children }) => <tbody className="divide-y divide-white/5">{children}</tbody>,
-            tr: ({ children }) => <tr className="hover:bg-white/[0.02] transition-colors">{children}</tr>,
-            th: ({ children }) => <th className="px-4 py-3 font-semibold">{children}</th>,
-            td: ({ children }) => <td className="px-4 py-3 text-theme-text-muted">{children}</td>,
+            table: ({ children }) => {
+                const { headers, renderedHeaders, rows, renderedRows } = extractTablePayload(children);
+                if (headers.length > 0 || rows.length > 0) {
+                    return (
+                        <TechnicalTable
+                            headers={headers}
+                            renderedHeaders={renderedHeaders}
+                            rows={rows}
+                            renderedRows={renderedRows}
+                            caption="Reference Table"
+                        />
+                    );
+                }
+                return (
+                    <div className="w-full overflow-x-auto my-4 scrollbar-thin scrollbar-thumb-zinc-700 scrollbar-track-transparent rounded-xl border border-white/[0.08] bg-[#0b0c0f]">
+                        <table className="w-full text-[21px] text-left border-collapse [&_thead]:bg-[#101217] [&_thead]:text-zinc-200 [&_thead]:uppercase [&_thead]:text-[18px] [&_tbody]:divide-y [&_tbody]:divide-white/[0.05] [&_th]:px-5 [&_th]:py-3.5 [&_th]:font-semibold [&_td]:px-5 [&_td]:py-3.5 [&_td]:text-zinc-300">
+                            {children}
+                        </table>
+                    </div>
+                );
+            },
             hr: () => <hr className="border-t border-theme-border-primary/10 my-6" />
         };
-    }, [navigate, isStreaming]);
+    }, [navigate, isStreaming, message.sources]);
 
     return (
         <motion.div
@@ -396,41 +574,108 @@ const MessageBubble = React.memo(function MessageBubble({
             transition={{ duration: 0.3, ease: "easeOut" }}
         >
             {/* Header / Avatar Row */}
-            <div className="flex items-center gap-2.5 mb-3">
-                <div className="flex items-center justify-center w-8 h-8 rounded-[10px] overflow-hidden shadow-[0_4px_15px_rgba(255, 255, 255,0.25)] bg-theme-bg-primary/60 flex-shrink-0 text-theme-text-primary p-1.5">
+            <div className="flex items-center gap-3 mb-4">
+                <div className="flex items-center justify-center w-11 h-11 rounded-[12px] overflow-hidden shadow-[0_4px_15px_rgba(255, 255, 255,0.25)] bg-theme-bg-primary/60 flex-shrink-0 text-theme-text-primary p-2">
                     <svg className="-rotate-45" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 512 512">
                         <path fill="currentColor" d="m77.85 11.848l9.535 70.648l-69.418-11.174l41.508 56.07l-11.127 322.715c-11.712 13.235-20.716 28.85-25.823 47.914c74.198-55.834 152.88-71.602 223.606-101.383l-35.913-35.914c-53.122 25.232-105.774 42.49-142.547 71.347l9.674-280.54l8.06 10.888l2.2 4.47h71.304L358.723 394.03c15.618-13.627 29.605-28.41 42.66-44.645l-229.877-193.78V84.226l-11.86-9.165l273.594-10.66c-29.99 36.36-46.84 89.07-71.39 142.416l36.558 36.56c29.22-70.24 45.014-148.09 100.262-221.507c-18.54 4.97-33.69 13.015-46.604 23.603l-.02-.506l-315.437 12.29zm24.613 42.638l50.355 38.916v54.795H99.236l-.607-.146l-38.357-50.988l49 7.89l-6.81-50.466zm248.103 167.48a369 369 0 0 1-26.586 37.727l30.727 25.903c11.16-8.75 22.568-17.176 34.06-25.432l-38.2-38.2zm100.006 89.74C414.826 368.52 375.184 412.43 315.88 447.67c59.143 20.683 118.488 37.302 178.8 43.98c-8.706-60.66-23.977-120.562-44.108-179.94zm-184.08 5.774c-13.42 10.98-27.58 21.186-42.414 30.674l37.47 37.47c8.748-14.57 18.62-27.954 29.327-40.43z"></path>
                     </svg>
                 </div>
-                <span className="font-semibold text-[15px] text-zinc-100 tracking-wide">Shastra AI</span>
-                <span className="px-2 py-0.5 text-[10px] font-bold tracking-wider uppercase rounded-full bg-gradient-to-r from-white/20 to-white/20 text-zinc-300 shadow-sm flex items-center gap-1">
-                    <Sparkles className="w-2.5 h-2.5" />
-                    Copilot
-                </span>
+                <span className="font-semibold text-[22.5px] text-zinc-100 tracking-wide">Shastra AI</span>
             </div>
 
             {/* Message Canvas */}
-            <div className={`w-full pl-1 sm:pl-11 font-normal ${isRoadmap ? '' : 'text-[14.5px] sm:text-[15.5px] leading-7 text-zinc-200 selection:bg-white/30'}`}>
+            <div className="w-full pl-1 sm:pl-14 font-normal text-[20px] sm:text-[25px] leading-[1.7] text-zinc-200 selection:bg-[#0070F3]/30">
                 {isThinking ? (
-                    <ShastraThinking />
-                ) : isRoadmap ? (
-                    <div className="w-full h-[600px] mt-2 mb-4 rounded-xl overflow-hidden border border-theme-border-primary/10 relative shadow-lg">
-                        <div className="absolute inset-0 text-gray-900">
-                            <RoadmapShell markdownData={message.text || ""} />
-                        </div>
+                    <div className="flex flex-col gap-2">
+                        <ShastraThinking />
+                        {message.statusLabel && (
+                            <span className="text-[18px] text-zinc-400 tracking-wide">
+                                {message.statusLabel}
+                            </span>
+                        )}
+                    </div>
+                ) : hasStructured ? (
+                    <div className="space-y-5">
+                        {message.text && !message.text.startsWith("# ") && (
+                            <div className="Codexa-markdown-prose text-[20px] sm:text-[22.5px] text-zinc-300 leading-[1.7] max-w-none">
+                                <ReactMarkdown remarkPlugins={[remarkGfm, remarkBreaks]} components={markdownComponents}>
+                                    {message.text}
+                                </ReactMarkdown>
+                            </div>
+                        )}
+                        <ResearchResponseRenderer
+                            data={message.structuredData}
+                            onFollowUpClick={isReadOnly ? null : onFollowUpClick}
+                        />
                     </div>
                 ) : (
-                    <div className="space-y-3">
-                        <div className="Codexa-markdown-prose">
-                            <ReactMarkdown
-                                remarkPlugins={[remarkGfm, remarkBreaks]}
-                                components={markdownComponents}
-                            >
-                                {message.text || ""}
-                            </ReactMarkdown>
-                        </div>
-                        {isStreaming && (
-                            <span className="inline-block w-2.5 h-5 ml-1 bg-zinc-300 align-middle animate-pulse rounded-full shadow-[0_0_8px_rgba(255, 255, 255,0.8)]" />
+                    <div className="space-y-4">
+                        {segments.map((seg, idx) => {
+                            const isLast = idx === segments.length - 1;
+                            if (seg.type === "roadmap") {
+                                return (
+                                    <div key={`roadmap-${idx}`}>
+                                        {seg.isOverviewOnly && (
+                                            <div className="text-[16.5px] font-semibold uppercase tracking-[0.12em] text-[#3291FF] mb-1.5">
+                                                Workflow Overview
+                                            </div>
+                                        )}
+                                        <StaticRoadmapBlock markdownData={seg.content} />
+                                    </div>
+                                );
+                            }
+                            return (
+                                <div key={`md-${idx}`} className="Codexa-markdown-prose">
+                                    <ReactMarkdown
+                                        remarkPlugins={[remarkGfm, remarkBreaks]}
+                                        components={markdownComponents}
+                                    >
+                                        {seg.content || ""}
+                                    </ReactMarkdown>
+                                    {isStreaming && isLast && (
+                                        <span className="inline-block w-2.5 h-5 ml-1 bg-zinc-300 align-middle animate-pulse rounded-full shadow-[0_0_8px_rgba(255,255,255,0.8)]" />
+                                    )}
+                                </div>
+                            );
+                        })}
+                        {isStreaming && message.statusLabel && message.text && (
+                            <div className="flex items-center gap-2 text-[18px] text-zinc-400 pt-1">
+                                <span className="w-2 h-2 rounded-full bg-[#3291FF] animate-pulse shrink-0" />
+                                <span>{message.statusLabel}</span>
+                            </div>
+                        )}
+                        {!isStreaming && message.streamState === "interrupted" && (
+                            <p className="text-[18px] text-zinc-400 border-l-2 border-[#0070F3]/50 pl-3.5 py-1">
+                                Response interrupted after partial output. Regenerate to continue.
+                            </p>
+                        )}
+                        {!isStreaming && message.streamState === "cancelled" && (
+                            <p className="text-[18px] text-zinc-500">
+                                Generation stopped.
+                            </p>
+                        )}
+                        {!isStreaming && message.researchMeta?.pipelineStatus && (
+                            <div className="mt-3 pt-3 border-t border-white/[0.06] flex flex-wrap gap-2 text-[16.5px] font-mono">
+                                {["retrieval", "evidence", "synthesis", "rendering"].map((k) => {
+                                    const val = String(message.researchMeta.pipelineStatus[k] || "NOT_STARTED");
+                                    const done = ["SOURCES_RETRIEVED", "EVIDENCE_COMPLETE", "COMPLETED", "FINALIZED"].includes(val);
+                                    return (
+                                        <span
+                                            key={k}
+                                            className={`px-3 py-1 rounded border ${
+                                                done
+                                                    ? "text-[#3291FF] bg-[#0070F3]/10 border-[#0070F3]/25"
+                                                    : "text-zinc-400 bg-white/[0.03] border-white/[0.08]"
+                                            }`}
+                                        >
+                                            {k}: {val.toLowerCase().replace(/_/g, " ")}
+                                        </span>
+                                    );
+                                })}
+                            </div>
+                        )}
+                        {!isStreaming && (message.sources?.length > 0 || message.researchMeta?.note) && (
+                            <SourcesFooter sources={message.sources || []} researchMeta={message.researchMeta} />
                         )}
                     </div>
                 )}
@@ -438,75 +683,105 @@ const MessageBubble = React.memo(function MessageBubble({
 
             {/* Action Toolbar */}
             {!isThinking && !isStreaming && !isReadOnly && (
-                <div className="flex flex-wrap items-center gap-1.5 mt-4 pl-1 sm:pl-11 text-theme-text-muted">
+                <div className="flex flex-wrap items-center gap-2 mt-5 pl-1 sm:pl-14 text-theme-text-muted">
                     <TTSButton messageId={message._id || message.id} text={message.text} />
 
-                    <div className="w-px h-3.5 bg-white/10 mx-1" />
+                    <div className="w-px h-4 bg-white/10 mx-1" />
 
                     <button
                         onClick={handleCopy}
-                        className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl hover:bg-white/10 text-xs font-medium transition-colors duration-200 hover:text-zinc-200 cursor-pointer"
+                        className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-white/10 text-[18px] font-medium transition-colors duration-200 hover:text-zinc-200 cursor-pointer"
                         title="Copy response"
                     >
                         {copied ? (
                             <>
-                                <Check className="w-3.5 h-3.5 text-[#3291FF]" />
+                                <Check className="w-5 h-5 text-[#3291FF]" />
                                 <span className="text-[#3291FF]">Copied</span>
                             </>
                         ) : (
                             <>
-                                <Copy className="w-3.5 h-3.5" />
+                                <Copy className="w-5 h-5" />
                                 <span>Copy</span>
                             </>
                         )}
                     </button>
 
-                    <div className="w-px h-3.5 bg-white/10 mx-1" />
+                    <div className="w-px h-4 bg-white/10 mx-1" />
 
                     {/* Regenerate Action */}
                     <button
                         onClick={() => onRegenerate?.(message._id || message.id)}
-                        className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl hover:bg-white/10 text-xs font-medium transition-colors duration-200 hover:text-zinc-200 cursor-pointer"
+                        className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-white/10 text-[18px] font-medium transition-colors duration-200 hover:text-zinc-200 cursor-pointer"
                         title="Regenerate response"
                     >
-                        <RotateCcw className="w-3.5 h-3.5 text-theme-text-muted" />
+                        <RotateCcw className="w-5 h-5 text-theme-text-muted" />
                         <span>Regenerate</span>
                     </button>
 
-                    <div className="w-px h-3.5 bg-white/10 mx-1" />
+                    <div className="w-px h-4 bg-white/10 mx-1" />
 
                     {/* Like Reaction */}
                     <button
                         onClick={() => handleReactionClick("like")}
-                        className={`p-1.5 rounded-xl hover:bg-white/10 transition-colors duration-200 cursor-pointer ${message.reaction === "like"
+                        className={`p-2 rounded-xl hover:bg-white/10 transition-colors duration-200 cursor-pointer ${message.reaction === "like"
                             ? "text-zinc-300 bg-white/15"
                             : "hover:text-zinc-200"
                             }`}
                         title="Good response"
                     >
-                        <ThumbsUp className="w-3.5 h-3.5" />
+                        <ThumbsUp className="w-5 h-5" />
                     </button>
 
                     {/* Dislike Reaction */}
                     <button
                         onClick={() => handleReactionClick("dislike")}
-                        className={`p-1.5 rounded-xl hover:bg-white/10 transition-colors duration-200 cursor-pointer ${message.reaction === "dislike"
+                        className={`p-2 rounded-xl hover:bg-white/10 transition-colors duration-200 cursor-pointer ${message.reaction === "dislike"
                             ? "text-rose-400 bg-rose-500/15"
                             : "hover:text-zinc-200"
                             }`}
                         title="Needs improvement"
                     >
-                        <ThumbsDown className="w-3.5 h-3.5" />
+                        <ThumbsDown className="w-5 h-5" />
                     </button>
 
-                    <div className="w-px h-3.5 bg-white/10 mx-1" />
+                    <div className="w-px h-4 bg-white/10 mx-1" />
+
+                    {/* Save to Research Library */}
+                    {onToggleSave && (
+                        <button
+                            onClick={() => onToggleSave(message._id || message.id)}
+                            className={`flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-white/10 text-[18px] font-medium transition-colors duration-200 cursor-pointer ${
+                                message.savedToLibrary
+                                    ? "text-[#3291FF] bg-[#0070F3]/10"
+                                    : "hover:text-zinc-200"
+                            }`}
+                            title={message.savedToLibrary ? "Saved to Research Library" : "Save to Research Library"}
+                        >
+                            <Bookmark className={`w-5 h-5 ${message.savedToLibrary ? "fill-current" : ""}`} />
+                            <span className="hidden sm:inline">{message.savedToLibrary ? "Saved" : "Save"}</span>
+                        </button>
+                    )}
+
+                    {/* Export Markdown */}
+                    {message.text && (
+                        <button
+                            onClick={handleExportMarkdown}
+                            className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-white/10 text-[18px] font-medium transition-colors duration-200 hover:text-zinc-200 cursor-pointer"
+                            title="Export as Markdown (.md)"
+                        >
+                            <Download className="w-5 h-5" />
+                            <span className="hidden sm:inline">Export</span>
+                        </button>
+                    )}
+
+                    <div className="w-px h-4 bg-white/10 mx-1" />
 
                     <button
                         onClick={handleCopy}
-                        className="p-1.5 rounded-xl hover:bg-white/10 transition-colors duration-200 hover:text-zinc-200 cursor-pointer"
-                        title="Share discussion"
+                        className="p-2 rounded-xl hover:bg-white/10 transition-colors duration-200 hover:text-zinc-200 cursor-pointer"
+                        title="Copy answer link/content"
                     >
-                        <Share2 className="w-3.5 h-3.5" />
+                        <Share2 className="w-5 h-5" />
                     </button>
                 </div>
             )}
@@ -519,13 +794,13 @@ const MessageBubble = React.memo(function MessageBubble({
                         initial={{ opacity: 0, y: -6, height: 0 }}
                         animate={{ opacity: 1, y: 0, height: "auto" }}
                         exit={{ opacity: 0, y: -6, height: 0 }}
-                        className="mt-3 pl-1 sm:pl-11 w-full max-w-lg overflow-hidden"
+                        className="mt-3 pl-1 sm:pl-14 w-full max-w-2xl overflow-hidden"
                     >
-                        <div className="p-3 rounded-2xl bg-white/[0.03] shadow-lg space-y-2">
-                            <div className="flex items-center justify-between text-xs font-semibold text-rose-300">
+                        <div className="p-4 rounded-2xl bg-white/[0.03] shadow-lg space-y-2.5">
+                            <div className="flex items-center justify-between text-[18px] font-semibold text-rose-300">
                                 <span>What was unsatisfying about this answer? (Optional)</span>
                                 {feedbackSubmitted && (
-                                    <span className="text-[#3291FF] text-[11px] font-medium animate-pulse">
+                                    <span className="text-[#3291FF] text-[16.5px] font-medium animate-pulse">
                                         Thank you for your feedback!
                                     </span>
                                 )}
@@ -536,11 +811,11 @@ const MessageBubble = React.memo(function MessageBubble({
                                     value={feedbackNoteText}
                                     onChange={(e) => setFeedbackNoteText(e.target.value)}
                                     placeholder="E.g., Inaccurate code, too repetitive..."
-                                    className="flex-1 bg-[#151519] text-xs text-zinc-200 placeholder:text-zinc-600 rounded-xl px-3 py-2 border border-theme-border-primary/10 focus:outline-none focus:border-rose-500/50"
+                                    className="flex-1 bg-[#151519] text-[18px] text-zinc-200 placeholder:text-zinc-600 rounded-xl px-4 py-2.5 border border-theme-border-primary/10 focus:outline-none focus:border-rose-500/50"
                                 />
                                 <button
                                     type="submit"
-                                    className="px-3 py-2 bg-rose-600/80 hover:bg-rose-600 text-theme-text-primary rounded-xl font-bold text-xs transition-colors cursor-pointer"
+                                    className="px-4 py-2.5 bg-rose-600/80 hover:bg-rose-600 text-theme-text-primary rounded-xl font-bold text-[18px] transition-colors cursor-pointer"
                                 >
                                     Submit
                                 </button>
@@ -554,6 +829,11 @@ const MessageBubble = React.memo(function MessageBubble({
 }, (prevProps, nextProps) => {
     return (
         prevProps.message.text === nextProps.message.text &&
+        prevProps.message.structuredData === nextProps.message.structuredData &&
+        prevProps.message.statusLabel === nextProps.message.statusLabel &&
+        prevProps.message.streamState === nextProps.message.streamState &&
+        prevProps.message.savedToLibrary === nextProps.message.savedToLibrary &&
+        prevProps.message.sources === nextProps.message.sources &&
         prevProps.message.reaction === nextProps.message.reaction &&
         prevProps.message._id === nextProps.message._id &&
         prevProps.message.id === nextProps.message.id &&

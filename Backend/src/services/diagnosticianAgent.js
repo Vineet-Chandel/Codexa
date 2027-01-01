@@ -1,23 +1,4 @@
-const OpenAI = require("openai");
-const { jsonrepair } = require("jsonrepair");
-
-const API_KEYS = [
-    process.env.GEMINI_VERIFICATION_ENGINE_API_KEY,
-    process.env.GEMINI_VERIFICATION_CONTRACT_API_KEY,
-    process.env.GEMINI_RESUME_API_KEY2,
-    process.env.GEMINI_CHAT_API_KEY
-].filter(Boolean);
-
-if (API_KEYS.length === 0) {
-    API_KEYS.push('dummy_key_for_testing');
-}
-
-const aiClients = API_KEYS.map(key => new OpenAI({
-    apiKey: key,
-    baseURL: "https://generativelanguage.googleapis.com/v1beta/openai/"
-}));
-
-const DIAGNOSTICIAN_MODEL = process.env.DIAGNOSTICIAN_MODEL || "gemini-3.6-flash";
+const { generateChatCompletion } = require("./ai/aiRouter");
 
 const tools = [
     {
@@ -145,46 +126,16 @@ const tools = [
     }
 ];
 
-async function callAIWithRetry(messages, startKeyIndex = 0, maxAttempts = null) {
-    const totalAttempts = maxAttempts || (aiClients.length * 2);
-    let keyIdx = startKeyIndex % aiClients.length;
-    let attempt = 0;
-
-    while (attempt < totalAttempts) {
-        attempt++;
-        const client = aiClients[keyIdx];
-        const keyLabel = `key${keyIdx + 1}/${aiClients.length}`;
-
-        try {
-            const response = await client.chat.completions.create({
-                model: DIAGNOSTICIAN_MODEL,
-                messages: messages,
-                tools: tools,
-                tool_choice: "auto",
-                temperature: 0.1,
-                max_tokens: 8000
-            });
-            return { message: response.choices[0]?.message, nextKeyIndex: keyIdx };
-        } catch (error) {
-            const isRateLimit = error.status === 429;
-            const isUnavailable = error.status === 503;
-
-            console.warn(`[DiagnosticianAgent] ${keyLabel} unavailable (${error.status || error.message}). Attempt ${attempt}/${totalAttempts}`);
-            
-            keyIdx = (keyIdx + 1) % aiClients.length;
-
-            if ((isRateLimit || isUnavailable) && attempt < totalAttempts) {
-                const waitTime = isRateLimit ? 3000 : 5000;
-                console.warn(`[DiagnosticianAgent] Next attempt on key${keyIdx + 1}, retrying in ${waitTime / 1000}s...`);
-                await new Promise(res => setTimeout(res, waitTime));
-            } else if (attempt >= totalAttempts) {
-                throw error;
-            } else {
-                await new Promise(res => setTimeout(res, 2000));
-            }
-        }
-    }
-    throw new Error("Exhausted all API key attempts for DiagnosticianAgent");
+async function callAIWithRetry(messages) {
+    const aiResult = await generateChatCompletion({
+        task: "diagnostician",
+        messages,
+        tools,
+        toolChoice: "auto",
+        temperature: 0.1,
+        maxTokens: 8000,
+    });
+    return { message: aiResult.message };
 }
 
 function normalizeFinalReport(raw) {
@@ -253,7 +204,6 @@ async function runDiagnosticianLoop(systemPrompt, userPrompt, workspace) {
         { role: "user", content: userPrompt }
     ];
     
-    let currentKeyIndex = 0;
     const maxIterations = 15;
     let iteration = 0;
     let finalReport = null;
@@ -269,8 +219,7 @@ async function runDiagnosticianLoop(systemPrompt, userPrompt, workspace) {
         
         try {
             log(`Iteration ${iteration}: Requesting AI completion...`);
-            const { message, nextKeyIndex } = await callAIWithRetry(messages, currentKeyIndex);
-            currentKeyIndex = nextKeyIndex;
+            const { message } = await callAIWithRetry(messages);
 
             if (!message) {
                 log("Received empty message from AI completion");

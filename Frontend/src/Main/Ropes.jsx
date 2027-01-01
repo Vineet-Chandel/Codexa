@@ -97,13 +97,16 @@ const ParallaxText = ({
 export default function Ropes() {
     return (
 
-        <div className="h-screen  flex pt-[200px] bg-[#000000]  flex-col">
-            <div className="z-10  rotate-[10deg] bg-[#212121]  w-[100%] flex justify-center relative ">
-
-                <div className="pointer-events-none absolute left-0 top-0 h-full w-[200px] sm:w-[300px] bg-gradient-to-r from-black to-transparent z-30" />
-
-                {/* Right */}
-                <div className="pointer-events-none absolute right-0 top-0 h-full w-[200px] sm:w-[300px] bg-gradient-to-l from-black to-transparent z-30" />
+        <div className="h-screen  flex pt-[200px] bg-transparent  flex-col">
+            <div
+                className="z-10  rotate-[10deg] bg-[#212121]  w-[100%] flex justify-center relative "
+                style={{
+                    maskImage:
+                        "linear-gradient(to right, transparent 0%, black 18%, black 82%, transparent 100%)",
+                    WebkitMaskImage:
+                        "linear-gradient(to right, transparent 0%, black 18%, black 82%, transparent 100%)",
+                }}
+            >
                 <section className="bg-transparent text-black flex flex-col gap-10 overflow-hidden  font-poppins">
                     <ParallaxText baseVelocity={2} >
 
@@ -192,12 +195,15 @@ export default function Ropes() {
 
                 </section>
             </div>
-            <div className="z-10  -rotate-[10deg] w-[100%] bg-[#000000] flex justify-center relative ">
-
-                <div className="pointer-events-none absolute left-0 top-0 h-full w-[200px] sm:w-[300px] bg-gradient-to-r from-black to-transparent z-30" />
-
-                {/* Right */}
-                <div className="pointer-events-none absolute right-0 top-0 h-full w-[200px] sm:w-[300px] bg-gradient-to-l from-black to-transparent z-30" />
+            <div
+                className="z-10  -rotate-[10deg] w-[100%] bg-[#000000] flex justify-center relative "
+                style={{
+                    maskImage:
+                        "linear-gradient(to right, transparent 0%, black 18%, black 82%, transparent 100%)",
+                    WebkitMaskImage:
+                        "linear-gradient(to right, transparent 0%, black 18%, black 82%, transparent 100%)",
+                }}
+            >
                 <section className="bg-transparent text-black flex flex-col gap-10 overflow-hidden  font-poppins">
                     <ParallaxText baseVelocity={-2} >
 

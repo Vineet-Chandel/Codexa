@@ -205,8 +205,8 @@ export default function Lines() {
 
     return (
 
-        <div className="w-full bg-black pt-5 pb-10">
-            < div id="testimonials" className="max-w-[1500px] mx-auto bg-black flex flex-col justify-center overflow-hidden " >
+        <div className="w-full bg-transparent pt-5 pb-10">
+            < div id="testimonials" className="max-w-[1500px] mx-auto bg-transparent flex flex-col justify-center overflow-hidden " >
 
                 <div className=' w-full  flex flex-col items-start justify-center  pl-5 pt-5'>
 
@@ -234,12 +234,15 @@ export default function Lines() {
 
                 </div>
                 <div className="relative">
-                    {/* Left */}
-                    <div className="pointer-events-none absolute left-0 top-0 h-full w-[200px] sm:w-[300px] bg-gradient-to-r from-black to-transparent z-30" />
-
-                    {/* Right */}
-                    <div className="pointer-events-none absolute right-0 top-0 h-full w-[200px] sm:w-[300px] bg-gradient-to-l from-black to-transparent z-30" />
-                    <section className="py-20 w-full overflow-hidden font-display flex flex-col gap-5">
+                    <section
+                        className="py-20 w-full overflow-hidden font-display flex flex-col gap-5"
+                        style={{
+                            maskImage:
+                                "linear-gradient(to right, transparent 0%, black 14%, black 86%, transparent 100%)",
+                            WebkitMaskImage:
+                                "linear-gradient(to right, transparent 0%, black 14%, black 86%, transparent 100%)",
+                        }}
+                    >
 
 
                         <ParallaxText baseVelocity={-1} isHovered={isHovered}>

@@ -78,6 +78,7 @@ import ProfileOther from "./BasePages/ProfileOther";
 import QuickCaptureModal from "./components/QuickCaptureModal";
 import Projects from "./Pages/Projects";
 import CompleteProfile from "./Pages/auth/CompleteProfile";
+import ConnectGithub from "./Pages/auth/ConnectGithub";
 // import CustomCursor from "./Cursor"
 
 import SharedConversation from "./Pages/Shastra/SharedConversation";
@@ -159,6 +160,7 @@ const App = () => {
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/complete-profile" element={<CompleteProfile />} />
+          <Route path="/connect-github" element={<ConnectGithub />} />
 
           {/* 🔒 PROTECTED APP */}
 

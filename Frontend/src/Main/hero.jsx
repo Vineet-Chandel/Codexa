@@ -25,7 +25,8 @@ import Third from "./Third";
 import Ropes from "./Ropes";
 import DashboardBento from "./DashboardBento";
 import GoalTrackerBento from "./GoalTrackerBento";
-import ProjectManagerBento from "./ProjectManagerBento";
+import ProjectManagerBento, { TeamProductivitySection } from "./ProjectManagerBento";
+import { CodexaMark } from "@/components/CodexaBrand";
 import SEO from "@/seo/SEO";
 import seoConfig from "@/seo/seoConfig";
 import { organizationSchema, websiteSchema, softwareApplicationSchema, webPageSchema } from "@/seo/structuredData";
@@ -118,41 +119,45 @@ const Hero = () => {
             {loading && <Preloader />}
 
 
-            <Main2 ctaData={ctaData} user={currentUser} />
+            <div className="relative w-full overflow-x-clip bg-black bg-[linear-gradient(rgba(255,255,255,.09)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.09)_1px,transparent_1px)] bg-[size:90px_90px]">
+                <Main2 ctaData={ctaData} user={currentUser} />
 
-            <ContentFirst />
+                <ContentFirst />
 
-            <SecondLanding />
-            <FullScreenImage />
-            <DashboardBento />
+                <SecondLanding />
+                <TeamProductivitySection />
+                <FullScreenImage />
+                <DashboardBento />
 
-            <GoalTrackerBento />
-            <ProjectManagerBento />
+                <GoalTrackerBento />
+                <ProjectManagerBento />
 
-            <Third />
-            {/* <ContentSecond /> */}
+                <Third />
+                {/* <ContentSecond /> */}
 
 
 
-            <ContentSecond2 />
+                <ContentSecond2 />
 
-            <Lines2 />
-            <div className="relative ">
-
-                <div
-                    className="
-absolute
-inset-0
-bg-[linear-gradient(rgba(255,255,255,.09)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.09)_1px,transparent_1px)]
-bg-[size:90px_90px]
-"
-                />
-
+                <Lines2 />
                 <Devs />
                 <Ropes />
 
                 <ContentThird />
                 <Footer user={currentUser} />
+
+                <section
+                    aria-label="Codexa"
+                    className="w-full bg-transparent px-2 sm:px-4 pt-6 sm:pt-10 pb-8 sm:pb-12 flex items-center justify-center overflow-x-clip select-none"
+                >
+                    <div className="inline-flex items-baseline justify-center whitespace-nowrap text-white text-[clamp(3.5rem,27.2vw,36rem)] leading-none">
+                        <CodexaMark className="shrink-0 h-[0.84em] w-auto translate-y-[0.015em]" />
+                        <span className="sr-only">C</span>
+                        <span className="font-wordmark italic font-bold leading-none tracking-[-0.025em] ml-[0.03em] pb-[0.06em]">
+                            odexa
+                        </span>
+                    </div>
+                </section>
             </div>
 
 

@@ -42,7 +42,37 @@ const BotMessageSchema = new Schema(
             {
                 type: String,
             },
-        ], // Stubbed for Tier 2 suggested follow-up questions
+        ],
+        schemaVersion: {
+            type: String,
+            default: null,
+        },
+        structuredData: {
+            type: Schema.Types.Mixed,
+            default: null,
+        },
+        sources: {
+            type: [Schema.Types.Mixed],
+            default: [],
+        },
+        researchMode: {
+            type: String,
+            enum: ["none", "quick", "deep"],
+            default: "none",
+        },
+        researchMeta: {
+            type: Schema.Types.Mixed,
+            default: null,
+        },
+        savedToLibrary: {
+            type: Boolean,
+            default: false,
+            index: true,
+        },
+        savedAt: {
+            type: Date,
+            default: null,
+        },
     },
     { timestamps: true }
 );

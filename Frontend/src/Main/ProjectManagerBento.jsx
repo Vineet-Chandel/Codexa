@@ -48,16 +48,14 @@ const featureTabs = [
     imageUrl: 'https://images.unsplash.com/photo-1618761714954-0b8cd0026356?auto=format&fit=crop&q=80&w=2000'
   }
 ];
-const ProjectManagerBento = () => {
+export const TeamProductivitySection = () => {
   const [activeIndex, setActiveIndex] = useState(0);
   return (
-    <section className="w-full bg-black text-white py-24 px-4 md:px-8 font-display relative overflow-hidden">
+    <section className="w-full bg-transparent text-white py-20 lg:py-24 px-4 md:px-8 font-display relative overflow-hidden">
       {/* Background ambient lighting */}
       <div className="pointer-events-none absolute top-0 left-1/4 w-[800px] h-[600px] bg-gradient-to-br from-white/10 via-white/5 to-transparent blur-[120px]" />
-      <div className="pointer-events-none absolute bottom-0 right-0 w-[600px] h-[500px] bg-gradient-to-tl from-blue-500/10 via-transparent to-transparent blur-[100px]" />
 
-
-      <div className="max-w-[1500px] mx-auto relative z-10 flex flex-col mb-[100px]">
+      <div className="max-w-[1500px] mx-auto relative z-10 flex flex-col">
         {/* Section Header */}
         <div className="mb-10 text-center md:text-left px-4 md:px-8">
           <h2 className="font-display text-4xl md:text-5xl font-bold text-white tracking-[-0.035em] leading-[1.06] mb-2">
@@ -180,7 +178,15 @@ const ProjectManagerBento = () => {
         </div>
 
       </div>
+    </section>
+  );
+};
 
+const ProjectManagerBento = () => {
+  return (
+    <section className="w-full bg-transparent text-white py-20 lg:py-24 px-4 md:px-8 font-display relative overflow-hidden">
+      {/* Background ambient lighting */}
+      <div className="pointer-events-none absolute bottom-0 right-0 w-[600px] h-[500px] bg-gradient-to-tl from-blue-500/10 via-transparent to-transparent blur-[100px]" />
 
       <div className="max-w-[1500px] mx-auto relative z-10 flex flex-col">
 

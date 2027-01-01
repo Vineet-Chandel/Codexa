@@ -8,33 +8,30 @@
  * Only the minimum relevant code context is sent.
  */
 
-const { GoogleGenAI } = require("@google/genai");
+const { generateNativeGemini, keyPool, PROVIDERS } = require("../ai/aiRouter");
 
 const MAX_CONTEXT_CHARS = 4000;
 const MAX_BATCH_SIZE = 10;
 
 /**
- * Triage a batch of findings using the LLM.
+ * Triage a batch of findings using the centralized AI router.
  * Sends minimal code context and finding metadata.
  * 
  * @param {Array} findings - Array of normalized findings
- * @param {Object} options - { apiKey }
  * @returns {Promise<Array>} - Findings with AI annotations added
  */
-async function triageFindings(findings, options = {}) {
-  const apiKey = options.apiKey || process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    console.warn("[AITriageService] No API key configured, skipping triage");
+async function triageFindings(findings) {
+  if (!keyPool.hasProviderKeys(PROVIDERS.GEMINI) && !keyPool.hasProviderKeys(PROVIDERS.GROQ)) {
+    console.warn("[AITriageService] No AI API keys configured, skipping triage");
     return findings;
   }
 
-  const ai = new GoogleGenAI({ apiKey });
   const triaged = [];
 
   // Process in batches to avoid overwhelming the LLM
   for (let i = 0; i < findings.length; i += MAX_BATCH_SIZE) {
     const batch = findings.slice(i, i + MAX_BATCH_SIZE);
-    const batchResults = await triageBatch(ai, batch);
+    const batchResults = await triageBatch(batch);
     triaged.push(...batchResults);
   }
 
@@ -44,22 +41,31 @@ async function triageFindings(findings, options = {}) {
 /**
  * Triage a single batch of findings.
  */
-async function triageBatch(ai, findings) {
+async function triageBatch(findings) {
   const prompt = buildTriagePrompt(findings);
 
   try {
-    const response = await ai.models.generateContent({
-      model: "gemini-2.0-flash",
+    const aiResult = await generateNativeGemini({
+      task: "triage",
       contents: prompt,
       config: {
         temperature: 0.1,
         maxOutputTokens: 4096,
         responseMimeType: "application/json"
-      }
+      },
+      fallbackMessages: [
+        { role: "system", content: "You are a security code review assistant. Return ONLY a valid JSON array matching the requested schema." },
+        { role: "user", content: prompt }
+      ],
+      fallbackTemperature: 0.1,
+      fallbackMaxTokens: 4096,
+      fallbackResponseFormat: undefined,
     });
 
-    const text = response.text || "";
-    const parsed = JSON.parse(text);
+    const rawText = (aiResult.text || "").trim()
+      .replace(/^```(?:json)?\s*/i, "")
+      .replace(/\s*```$/i, "");
+    const parsed = JSON.parse(rawText);
 
     if (!Array.isArray(parsed)) {
       console.warn("[AITriageService] Unexpected response format");

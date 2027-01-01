@@ -11,6 +11,8 @@ export default function MessageList({
     messages,
     isStreaming,
     onToggleReaction,
+    onToggleSave,
+    onFollowUpClick,
     onRegenerate,
     onEditUserMessage,
     isReadOnly = false,
@@ -32,6 +34,8 @@ export default function MessageList({
                             message={msg}
                             isStreaming={isStreaming && isLast}
                             onToggleReaction={onToggleReaction}
+                            onToggleSave={onToggleSave}
+                            onFollowUpClick={onFollowUpClick}
                             onRegenerate={onRegenerate}
                             onEditUserMessage={onEditUserMessage}
                             isReadOnly={isReadOnly}

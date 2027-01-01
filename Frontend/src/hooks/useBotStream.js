@@ -1,9 +1,10 @@
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect, useCallback, useContext } from "react";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import BASE_URL from "../Pages/auth/baseURL";
 import { useShastraPreferences } from "./useShastraPreferences";
 import { useTextToSpeech } from "./useTextToSpeech";
+import { SocketContext } from "../socket/SocketContext";
 
 /**
  * useBotStream
@@ -27,6 +28,10 @@ export function useBotStream(urlConversationId) {
     const { play } = useTextToSpeech();
 
     const abortRef = useRef(null);
+    const socketRef = useContext(SocketContext);
+    const activeWsStreamRef = useRef(null); // { requestId, conversationId, tempBotId, messageId, lastSeq, fullText, autoPlay }
+    const deltaQueueRef = useRef("");
+    const rafIdRef = useRef(null);
 
     // Extract user from Redux state matching Dashboard selector pattern
     const authUser = useSelector((state) => state?.user?.user?.DATA || state?.user);
@@ -78,6 +83,13 @@ export function useBotStream(urlConversationId) {
                     text: m.content || "",
                     reaction: m.reaction || null,
                     feedbackNote: m.feedbackNote || null,
+                    schemaVersion: m.schemaVersion || null,
+                    structuredData: m.structuredData || null,
+                    sources: Array.isArray(m.sources) ? m.sources : [],
+                    researchMode: m.researchMode || "none",
+                    researchMeta: m.researchMeta || null,
+                    followUps: Array.isArray(m.followUps) ? m.followUps : [],
+                    savedToLibrary: Boolean(m.savedToLibrary),
                 }));
                 setMessages(mappedMessages);
             } else {
@@ -124,17 +136,347 @@ export function useBotStream(urlConversationId) {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [urlConversationId, loadConversationHistory, resetToNewChat]);
 
-    // ── Stop in-flight generation ──────────────────────────────────────────
+    // Flush queued WebSocket text deltas on animation frames (smooth 60fps, zero fake typing delay!)
+    const flushPendingDeltas = useCallback(() => {
+        rafIdRef.current = null;
+        const chunk = deltaQueueRef.current;
+        const active = activeWsStreamRef.current;
+        if (!chunk || !active) return;
+        deltaQueueRef.current = "";
+        active.fullText += chunk;
+        const targetId = active.tempBotId;
+        const realId = active.messageId;
+        setMessages((prev) =>
+            prev.map((m) =>
+                m.id === targetId || (realId && m._id === realId)
+                    ? { ...m, text: m.text + chunk, statusLabel: null, streamState: "streaming" }
+                    : m,
+            ),
+        );
+    }, []);
+
+    // Attach listener to the EXISTING authenticated WebSocket (reused from SocketProvider)
+    useEffect(() => {
+        let attachedSocket = null;
+
+        const handleWsMessage = (event) => {
+            let payload;
+            try {
+                payload = JSON.parse(event.data);
+            } catch {
+                return;
+            }
+            if (!payload?.type?.startsWith("ai:stream:")) return;
+
+            const active = activeWsStreamRef.current;
+            if (!active || payload.requestId !== active.requestId) return;
+
+            // Strict sequence-number deduplication prevents duplicate text on reconnect replay
+            const seq = Number(payload.sequenceNumber) || 0;
+            if (seq > 0 && seq <= active.lastSeq) return;
+            if (seq > 0) active.lastSeq = seq;
+
+            switch (payload.type) {
+                case "ai:stream:started": {
+                    if (payload.userMessageId) {
+                        const uTemp = active.tempUserId;
+                        setMessages((prev) =>
+                            prev.map((m) =>
+                                m.id === uTemp ? { ...m, _id: payload.userMessageId, id: payload.userMessageId } : m,
+                            ),
+                        );
+                    }
+                    if (payload.messageId) {
+                        active.messageId = payload.messageId;
+                    }
+                    break;
+                }
+                case "ai:stream:status": {
+                    if (payload.detail) {
+                        const targetId = active.tempBotId;
+                        const realId = active.messageId;
+                        setMessages((prev) =>
+                            prev.map((m) =>
+                                m.id === targetId || (realId && m._id === realId)
+                                    ? { ...m, statusLabel: payload.detail }
+                                    : m,
+                            ),
+                        );
+                    }
+                    break;
+                }
+                case "ai:stream:replace": {
+                    if (rafIdRef.current !== null && typeof window !== "undefined") {
+                        window.cancelAnimationFrame(rafIdRef.current);
+                        rafIdRef.current = null;
+                    }
+                    deltaQueueRef.current = "";
+                    const nextText = payload.content || "";
+                    active.fullText = nextText;
+                    const targetId = active.tempBotId;
+                    const realId = active.messageId;
+                    setMessages((prev) =>
+                        prev.map((m) =>
+                            m.id === targetId || (realId && m._id === realId)
+                                ? {
+                                      ...m,
+                                      text: nextText,
+                                      researchMeta: payload.pipelineStatus
+                                          ? { ...(m.researchMeta || {}), pipelineStatus: payload.pipelineStatus }
+                                          : m.researchMeta,
+                                      statusLabel: null,
+                                      streamState: "streaming",
+                                  }
+                                : m,
+                        ),
+                    );
+                    break;
+                }
+                case "ai:stream:delta": {
+                    if (payload.contentDelta) {
+                        deltaQueueRef.current += payload.contentDelta;
+                        if (rafIdRef.current === null && typeof window !== "undefined") {
+                            rafIdRef.current = window.requestAnimationFrame(flushPendingDeltas);
+                        }
+                    }
+                    break;
+                }
+                case "ai:stream:block": {
+                    if (rafIdRef.current !== null && typeof window !== "undefined") {
+                        window.cancelAnimationFrame(rafIdRef.current);
+                        flushPendingDeltas();
+                    }
+                    const targetId = active.tempBotId;
+                    const realId = active.messageId;
+                    setMessages((prev) =>
+                        prev.map((m) =>
+                            m.id === targetId || (realId && m._id === realId)
+                                ? {
+                                      ...m,
+                                      structuredData: payload.block,
+                                      schemaVersion: payload.block?.schemaVersion || "1.0",
+                                      sources: payload.block?.sources || m.sources || [],
+                                      followUps: payload.block?.suggestedFollowUps || [],
+                                      researchMeta: payload.meta?.researchMeta || m.researchMeta,
+                                      statusLabel: null,
+                                  }
+                                : m,
+                        ),
+                    );
+                    break;
+                }
+                case "ai:stream:citation": {
+                    const targetId = active.tempBotId;
+                    const realId = active.messageId;
+                    setMessages((prev) =>
+                        prev.map((m) =>
+                            m.id === targetId || (realId && m._id === realId)
+                                ? { ...m, sources: payload.sources || [] }
+                                : m,
+                        ),
+                    );
+                    break;
+                }
+                case "ai:stream:completed": {
+                    if (rafIdRef.current !== null && typeof window !== "undefined") {
+                        window.cancelAnimationFrame(rafIdRef.current);
+                        flushPendingDeltas();
+                    }
+                    const targetId = active.tempBotId;
+                    const realId = payload.messageId || active.messageId;
+                    const fullText = payload.finalContent || active.fullText;
+                    const convoId = active.conversationId;
+                    setMessages((prev) =>
+                        prev.map((m) =>
+                            m.id === targetId || m._id === payload.tempMessageId || (realId && m._id === realId)
+                                ? {
+                                      ...m,
+                                      _id: realId,
+                                      id: realId,
+                                      // Sync complete backend fallback report so UI NEVER gets stuck on an intro-only paragraph
+                                      text: payload.finalContent && (!m.text || m.text.length < payload.finalContent.length)
+                                          ? payload.finalContent
+                                          : m.text,
+                                      followUps: payload.followUps ?? m.followUps,
+                                      researchMeta: payload.researchMeta ?? m.researchMeta,
+                                      statusLabel: null,
+                                      streamState: "completed",
+                                  }
+                                : m,
+                        ),
+                    );
+                    if (payload.meta && convoId) {
+                        setConversations((prev) => {
+                            const updated = prev.map((c) =>
+                                c._id === convoId
+                                    ? {
+                                          ...c,
+                                          title: payload.meta.title || c.title,
+                                          topic: payload.meta.topic || c.topic,
+                                          updatedAt: new Date().toISOString(),
+                                      }
+                                    : c,
+                            );
+                            return [...updated].sort((a, b) => {
+                                if (a.isPinned !== b.isPinned) return b.isPinned ? 1 : -1;
+                                return new Date(b.updatedAt) - new Date(a.updatedAt);
+                            });
+                        });
+                    }
+                    if (preferences.autoPlay && fullText) {
+                        play(realId, fullText, { language: preferences.language, speed: preferences.voiceSpeed });
+                    }
+                    activeWsStreamRef.current = null;
+                    setIsStreaming(false);
+                    break;
+                }
+                case "ai:stream:cancelled": {
+                    if (rafIdRef.current !== null && typeof window !== "undefined") {
+                        window.cancelAnimationFrame(rafIdRef.current);
+                        flushPendingDeltas();
+                    }
+                    const targetId = active.tempBotId;
+                    const realId = payload.messageId || active.messageId;
+                    setMessages((prev) =>
+                        prev.map((m) =>
+                            m.id === targetId || (realId && m._id === realId)
+                                ? {
+                                      ...m,
+                                      _id: realId || m._id,
+                                      id: realId || m.id,
+                                      statusLabel: null,
+                                      streamState: "cancelled",
+                                  }
+                                : m,
+                        ),
+                    );
+                    activeWsStreamRef.current = null;
+                    setIsStreaming(false);
+                    break;
+                }
+                case "ai:stream:error": {
+                    if (rafIdRef.current !== null && typeof window !== "undefined") {
+                        window.cancelAnimationFrame(rafIdRef.current);
+                        flushPendingDeltas();
+                    }
+                    const targetId = active.tempBotId;
+                    const realId = active.messageId;
+                    const preserve = Boolean(payload.partialPreserved && active.fullText);
+                    setMessages((prev) =>
+                        prev.map((m) =>
+                            m.id === targetId || (realId && m._id === realId)
+                                ? {
+                                      ...m,
+                                      text: preserve ? m.text : (payload.error || "Sorry, something went wrong. Please try again."),
+                                      statusLabel: null,
+                                      streamState: preserve ? "interrupted" : "error",
+                                  }
+                                : m,
+                        ),
+                    );
+                    activeWsStreamRef.current = null;
+                    setIsStreaming(false);
+                    break;
+                }
+                default:
+                    break;
+            }
+        };
+
+        const handleWsOpen = () => {
+            const active = activeWsStreamRef.current;
+            if (active && attachedSocket && attachedSocket.readyState === WebSocket.OPEN) {
+                try {
+                    attachedSocket.send(
+                        JSON.stringify({
+                            does: "ai:resume",
+                            requestId: active.requestId,
+                            conversationId: active.conversationId,
+                            lastSeq: active.lastSeq,
+                        }),
+                    );
+                } catch {
+                    // ignore transient send error
+                }
+            }
+        };
+
+        const checkAndAttach = () => {
+            const ws = socketRef?.current;
+            if (ws && ws !== attachedSocket) {
+                if (attachedSocket) {
+                    attachedSocket.removeEventListener("message", handleWsMessage);
+                    attachedSocket.removeEventListener("open", handleWsOpen);
+                }
+                attachedSocket = ws;
+                ws.addEventListener("message", handleWsMessage);
+                ws.addEventListener("open", handleWsOpen);
+            }
+        };
+
+        checkAndAttach();
+        const pollId = window.setInterval(checkAndAttach, 1000);
+
+        return () => {
+            window.clearInterval(pollId);
+            if (rafIdRef.current !== null && typeof window !== "undefined") {
+                window.cancelAnimationFrame(rafIdRef.current);
+            }
+            if (attachedSocket) {
+                attachedSocket.removeEventListener("message", handleWsMessage);
+                attachedSocket.removeEventListener("open", handleWsOpen);
+            }
+        };
+    }, [socketRef, flushPendingDeltas, preferences.autoPlay, preferences.language, preferences.voiceSpeed, play]);
+
+    // ── Stop in-flight generation (WebSocket + SSE fallback) ───────────────
     const stopStreaming = useCallback(() => {
+        const activeWs = activeWsStreamRef.current;
+        const ws = socketRef?.current;
+        if (activeWs && ws && ws.readyState === WebSocket.OPEN) {
+            try {
+                ws.send(
+                    JSON.stringify({
+                        does: "ai:cancel",
+                        requestId: activeWs.requestId,
+                        conversationId: activeWs.conversationId,
+                    }),
+                );
+            } catch {
+                // fallback below clears UI state
+            }
+        }
         if (abortRef.current) {
             abortRef.current.abort();
         }
         setIsStreaming(false);
-    }, []);
+    }, [socketRef]);
 
-    // ── Send message & stream LLaMA response over SSE ──────────────────────
-    const sendMessage = useCallback(async (text, promptBlocks = []) => {
+    // Helper to convert real server phase events into concise UI status labels (never fake percentages)
+    const formatPhaseStatus = (parsed) => {
+        if (parsed.detail) return parsed.detail;
+        if (parsed.phase === "planning") return "Planning response structure…";
+        if (parsed.phase === "researching") {
+            if (parsed.stage === "verifying" || parsed.stage === "VERIFYING") {
+                return `Verifying ${parsed.sourceCount || ""} retrieved sources…`.replace(/\s+/g, " ");
+            }
+            if (parsed.stage === "EXTRACTING") return "Extracting text from official sources…";
+            if (parsed.stage === "EVALUATING") return "Evaluating source authority tiers…";
+            return parsed.mode === "deep" ? "Running deep web research…" : "Searching verified sources…";
+        }
+        if (parsed.phase === "validating") return "Validating consistency & citations…";
+        if (parsed.phase === "generating") {
+            return parsed.responseType && parsed.responseType !== "simple_answer"
+                ? `Drafting ${String(parsed.responseType).replace(/_/g, " ")}…`
+                : "Generating answer…";
+        }
+        return null;
+    };
+
+    // ── Send message & stream response over SSE ─────────────────────────────
+    const sendMessage = useCallback(async (text, promptBlocks = [], options = {}) => {
         if ((!text.trim() && promptBlocks.length === 0) || isStreaming) return;
+        const { researchMode = "auto", webResearch = false } = options;
 
         let currentConvoId = activeId;
 
@@ -174,10 +516,52 @@ export function useBotStream(urlConversationId) {
         }
 
         const userMsg = { id: tempUserId, role: "user", text: combinedTextForAI, promptBlocks };
-        const botMsg = { id: tempBotId, role: "bot", text: "" };
+        const botMsg = {
+            id: tempBotId,
+            role: "bot",
+            text: "",
+            structuredData: null,
+            sources: [],
+            followUps: [],
+            researchMeta: null,
+            statusLabel: researchMode === "deep" ? "Starting deep research…" : "Thinking…",
+        };
 
         setMessages((prev) => [...prev, userMsg, botMsg]);
         setIsStreaming(true);
+
+        const ws = socketRef?.current;
+        // Prefer genuine WebSocket token streaming when the existing authenticated socket is open
+        if (currentConvoId && ws && ws.readyState === WebSocket.OPEN) {
+            const requestId = `req_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+            deltaQueueRef.current = "";
+            activeWsStreamRef.current = {
+                requestId,
+                conversationId: currentConvoId,
+                tempUserId,
+                tempBotId,
+                messageId: null,
+                lastSeq: 0,
+                fullText: "",
+            };
+            try {
+                ws.send(
+                    JSON.stringify({
+                        does: "ai:request",
+                        requestId,
+                        conversationId: currentConvoId,
+                        prompt: combinedTextForAI,
+                        language: preferences.language,
+                        researchMode,
+                        webResearch,
+                    }),
+                );
+                return;
+            } catch {
+                activeWsStreamRef.current = null;
+                // Fall through to SSE fallback below
+            }
+        }
 
         if (abortRef.current) abortRef.current.abort();
         const controller = new AbortController();
@@ -192,7 +576,13 @@ export function useBotStream(urlConversationId) {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 credentials: "include",
-                body: JSON.stringify({ message: combinedTextForAI, userName, language: preferences.language }),
+                body: JSON.stringify({
+                    message: combinedTextForAI,
+                    userName,
+                    language: preferences.language,
+                    researchMode,
+                    webResearch,
+                }),
                 signal: controller.signal,
             });
 
@@ -245,10 +635,65 @@ export function useBotStream(urlConversationId) {
                             );
                         }
 
+                        if (parsed.phase) {
+                            const statusLabel = formatPhaseStatus(parsed);
+                            if (statusLabel) {
+                                setMessages((prev) =>
+                                    prev.map((m) =>
+                                        m.id === tempBotId || m._id === finalMessageId ? { ...m, statusLabel } : m,
+                                    ),
+                                );
+                            }
+                        }
+
+                        if (parsed.structured) {
+                            setMessages((prev) =>
+                                prev.map((m) =>
+                                    m.id === tempBotId || m._id === finalMessageId
+                                        ? {
+                                              ...m,
+                                              structuredData: parsed.structured,
+                                              schemaVersion: parsed.structured.schemaVersion || "1.0",
+                                              sources: Array.isArray(parsed.sources) ? parsed.sources : (parsed.structured.sources || []),
+                                              followUps: parsed.structured.suggestedFollowUps || [],
+                                              researchMeta: parsed.meta?.researchMeta || m.researchMeta,
+                                              statusLabel: null,
+                                          }
+                                        : m,
+                                ),
+                            );
+                        }
+
+                        if (parsed.sources && !parsed.structured) {
+                            setMessages((prev) =>
+                                prev.map((m) =>
+                                    m.id === tempBotId || m._id === finalMessageId ? { ...m, sources: parsed.sources } : m,
+                                ),
+                            );
+                        }
+
+                        if (parsed.followUps || parsed.researchMeta) {
+                            setMessages((prev) =>
+                                prev.map((m) =>
+                                    m.id === tempBotId || m._id === parsed.messageId || m._id === finalMessageId
+                                        ? {
+                                              ...m,
+                                              followUps: parsed.followUps ?? m.followUps,
+                                              researchMeta: parsed.researchMeta ?? m.researchMeta,
+                                          }
+                                        : m,
+                                ),
+                            );
+                        }
+
                         if (parsed.token) {
                             fullBotText += parsed.token;
                             setMessages((prev) =>
-                                prev.map((m) => (m.id === tempBotId || m._id === parsed.messageId ? { ...m, text: m.text + parsed.token } : m))
+                                prev.map((m) =>
+                                    m.id === tempBotId || m._id === parsed.messageId
+                                        ? { ...m, text: m.text + parsed.token, statusLabel: null }
+                                        : m,
+                                ),
                             );
                         }
 
@@ -309,13 +754,81 @@ export function useBotStream(urlConversationId) {
         }
     }, []);
 
+    // ── Save / Unsave Assistant Research Answer ────────────────────────────
+    const toggleSaveMessage = useCallback(async (msgId) => {
+        if (!msgId) return;
+        let nextSaved = true;
+        setMessages((prev) =>
+            prev.map((m) => {
+                if (m._id === msgId || m.id === msgId) {
+                    nextSaved = !m.savedToLibrary;
+                    return { ...m, savedToLibrary: nextSaved };
+                }
+                return m;
+            }),
+        );
+        try {
+            const res = await fetch(`${BASE_URL}/messages/${msgId}/save`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                credentials: "include",
+                body: JSON.stringify({ saved: nextSaved }),
+            });
+            if (!res.ok) throw new Error("Save failed");
+        } catch (err) {
+            console.error("Failed to toggle saved research:", err);
+            setMessages((prev) =>
+                prev.map((m) => ((m._id === msgId || m.id === msgId) ? { ...m, savedToLibrary: !nextSaved } : m)),
+            );
+        }
+    }, []);
+
     // ── Regenerate assistant response ──────────────────────────────────────
-    const regenerateResponse = useCallback(async (msgId) => {
+    const regenerateResponse = useCallback(async (msgId, options = {}) => {
         if (isStreaming) return;
         setIsStreaming(true);
 
-        // Clear existing response content in UI while streaming fresh tokens
-        setMessages((prev) => prev.map((m) => ((m._id === msgId || m.id === msgId) ? { ...m, text: "" } : m)));
+        // Clear existing response content in UI while streaming fresh tokens / canonical envelope
+        setMessages((prev) =>
+            prev.map((m) =>
+                m._id === msgId || m.id === msgId
+                    ? { ...m, text: "", structuredData: null, sources: [], followUps: [], statusLabel: "Regenerating…" }
+                    : m,
+            ),
+        );
+
+        const ws = socketRef?.current;
+        // Prefer genuine WebSocket token streaming when the existing authenticated socket is open
+        if (currentConvoId && ws && ws.readyState === WebSocket.OPEN) {
+            const requestId = `req_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+            deltaQueueRef.current = "";
+            activeWsStreamRef.current = {
+                requestId,
+                conversationId: currentConvoId,
+                tempUserId,
+                tempBotId,
+                messageId: null,
+                lastSeq: 0,
+                fullText: "",
+            };
+            try {
+                ws.send(
+                    JSON.stringify({
+                        does: "ai:request",
+                        requestId,
+                        conversationId: currentConvoId,
+                        prompt: combinedTextForAI,
+                        language: preferences.language,
+                        researchMode,
+                        webResearch,
+                    }),
+                );
+                return;
+            } catch {
+                activeWsStreamRef.current = null;
+                // Fall through to SSE fallback below
+            }
+        }
 
         if (abortRef.current) abortRef.current.abort();
         const controller = new AbortController();
@@ -326,7 +839,11 @@ export function useBotStream(urlConversationId) {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 credentials: "include",
-                body: JSON.stringify({ language: preferences.language }),
+                body: JSON.stringify({
+                    language: preferences.language,
+                    researchMode: options.researchMode || "auto",
+                    webResearch: Boolean(options.webResearch),
+                }),
                 signal: controller.signal,
             });
 
@@ -348,10 +865,44 @@ export function useBotStream(urlConversationId) {
                     if (payload === "[DONE]") break;
                     try {
                         const parsed = JSON.parse(payload);
+                        if (parsed.phase) {
+                            const statusLabel = formatPhaseStatus(parsed);
+                            if (statusLabel) {
+                                setMessages((prev) =>
+                                    prev.map((m) => ((m._id === msgId || m.id === msgId) ? { ...m, statusLabel } : m)),
+                                );
+                            }
+                        }
+                        if (parsed.structured) {
+                            setMessages((prev) =>
+                                prev.map((m) =>
+                                    m._id === msgId || m.id === msgId
+                                        ? {
+                                              ...m,
+                                              structuredData: parsed.structured,
+                                              schemaVersion: parsed.structured.schemaVersion || "1.0",
+                                              sources: Array.isArray(parsed.sources) ? parsed.sources : (parsed.structured.sources || []),
+                                              followUps: parsed.structured.suggestedFollowUps || [],
+                                              researchMeta: parsed.meta?.researchMeta || m.researchMeta,
+                                              statusLabel: null,
+                                          }
+                                        : m,
+                                ),
+                            );
+                        }
+                        if (parsed.sources && !parsed.structured) {
+                            setMessages((prev) =>
+                                prev.map((m) => ((m._id === msgId || m.id === msgId) ? { ...m, sources: parsed.sources } : m)),
+                            );
+                        }
                         if (parsed.token) {
                             fullBotText += parsed.token;
                             setMessages((prev) =>
-                                prev.map((m) => ((m._id === msgId || m.id === msgId) ? { ...m, text: m.text + parsed.token } : m))
+                                prev.map((m) =>
+                                    m._id === msgId || m.id === msgId
+                                        ? { ...m, text: m.text + parsed.token, statusLabel: null }
+                                        : m,
+                                ),
                             );
                         }
                     } catch {
@@ -368,7 +919,7 @@ export function useBotStream(urlConversationId) {
         } finally {
             setIsStreaming(false);
         }
-    }, [isStreaming, preferences.language]);
+    }, [isStreaming, preferences.language, preferences.autoPlay, preferences.voiceSpeed, play]);
 
     // ── Edit User Message & regenerate sequence ────────────────────────────
     const editUserMessage = useCallback(async (msgId, newText) => {
@@ -383,6 +934,39 @@ export function useBotStream(urlConversationId) {
             const pruned = prev.slice(0, idx);
             return [...pruned, updatedUser, { id: tempBotId, role: "bot", text: "" }];
         });
+
+        const ws = socketRef?.current;
+        // Prefer genuine WebSocket token streaming when the existing authenticated socket is open
+        if (currentConvoId && ws && ws.readyState === WebSocket.OPEN) {
+            const requestId = `req_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+            deltaQueueRef.current = "";
+            activeWsStreamRef.current = {
+                requestId,
+                conversationId: currentConvoId,
+                tempUserId,
+                tempBotId,
+                messageId: null,
+                lastSeq: 0,
+                fullText: "",
+            };
+            try {
+                ws.send(
+                    JSON.stringify({
+                        does: "ai:request",
+                        requestId,
+                        conversationId: currentConvoId,
+                        prompt: combinedTextForAI,
+                        language: preferences.language,
+                        researchMode,
+                        webResearch,
+                    }),
+                );
+                return;
+            } catch {
+                activeWsStreamRef.current = null;
+                // Fall through to SSE fallback below
+            }
+        }
 
         if (abortRef.current) abortRef.current.abort();
         const controller = new AbortController();
@@ -420,9 +1004,35 @@ export function useBotStream(urlConversationId) {
                             finalMessageId = parsed.messageId;
                             setMessages((prev) => prev.map((m) => (m.id === tempBotId ? { ...m, _id: parsed.messageId, id: parsed.messageId } : m)));
                         }
+                        if (parsed.phase) {
+                            const statusLabel = formatPhaseStatus(parsed);
+                            if (statusLabel) {
+                                setMessages((prev) => prev.map((m) => (m.id === tempBotId || m._id === finalMessageId ? { ...m, statusLabel } : m)));
+                            }
+                        }
+                        if (parsed.structured) {
+                            setMessages((prev) =>
+                                prev.map((m) =>
+                                    m.id === tempBotId || m._id === finalMessageId
+                                        ? {
+                                              ...m,
+                                              structuredData: parsed.structured,
+                                              schemaVersion: parsed.structured.schemaVersion || "1.0",
+                                              sources: Array.isArray(parsed.sources) ? parsed.sources : (parsed.structured.sources || []),
+                                              followUps: parsed.structured.suggestedFollowUps || [],
+                                              researchMeta: parsed.meta?.researchMeta || m.researchMeta,
+                                              statusLabel: null,
+                                          }
+                                        : m,
+                                ),
+                            );
+                        }
+                        if (parsed.sources && !parsed.structured) {
+                            setMessages((prev) => prev.map((m) => (m.id === tempBotId || m._id === finalMessageId ? { ...m, sources: parsed.sources } : m)));
+                        }
                         if (parsed.token) {
                             fullBotText += parsed.token;
-                            setMessages((prev) => prev.map((m) => (m.id === tempBotId || m._id === parsed.messageId ? { ...m, text: m.text + parsed.token } : m)));
+                            setMessages((prev) => prev.map((m) => (m.id === tempBotId || m._id === parsed.messageId ? { ...m, text: m.text + parsed.token, statusLabel: null } : m)));
                         }
                     } catch {
                         // ignore
@@ -517,6 +1127,7 @@ export function useBotStream(urlConversationId) {
         sendMessage,
         stopStreaming,
         toggleReaction,
+        toggleSaveMessage,
         regenerateResponse,
         editUserMessage,
         renameConversation,

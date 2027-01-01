@@ -49,16 +49,16 @@ export default function AlertBlock({ type = "info", title, children }) {
     const Icon = current.icon;
 
     return (
-        <div className={`my-3 p-3.5 sm:p-4 rounded-2xl ${current.bgColor} backdrop-blur-md shadow-lg transition-all`}>
-            <div className="flex items-start gap-2.5">
-                <div className={`p-1 rounded-lg ${current.iconColor} flex-shrink-0 mt-0.5`}>
-                    <Icon className="w-4 h-4" />
+        <div className={`my-4 p-5 sm:p-6 rounded-2xl ${current.bgColor} backdrop-blur-md shadow-lg transition-all`}>
+            <div className="flex items-start gap-3">
+                <div className={`p-1.5 rounded-lg ${current.iconColor} flex-shrink-0 mt-0.5`}>
+                    <Icon className="w-5 h-5" />
                 </div>
-                <div className="flex-1 min-w-0 space-y-1">
-                    <h4 className={`text-xs sm:text-[13px] font-bold tracking-wide ${current.textColor}`}>
+                <div className="flex-1 min-w-0 space-y-1.5">
+                    <h4 className={`text-[18px] sm:text-[19.5px] font-bold tracking-wide ${current.textColor}`}>
                         {title || current.defaultTitle}
                     </h4>
-                    <div className="text-xs sm:text-[13.5px] leading-relaxed text-theme-text-secondary">
+                    <div className="text-[18px] sm:text-[20px] leading-relaxed text-theme-text-secondary">
                         {children}
                     </div>
                 </div>
