@@ -1,6 +1,5 @@
 import os
 import re
-import json
 
 TARGET_DIR = "/Users/vineetchandel/Developer/CodeSarthi-main"
 EXCLUDE_DIRS = {".git", "node_modules", ".next", "dist", "build", "coverage", "cache"}
