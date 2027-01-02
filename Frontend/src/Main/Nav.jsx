@@ -92,7 +92,7 @@ const blogsCategories = [
             title: "RESOURCES",
             items: [
                 { name: "Engineering and Developers", desc: "Deep dives into our engineering", icon: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M16 18l6-6-6-6"></path><path d="M8 6l-6 6 6 6"></path></svg>, path: "/engineering-and-developers" },
-                { name: "How to use Codexa", desc: "Guides and tutorials", icon: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>, path: "/how-to-use-codexa" }
+                { name: "How to use CodeSarthi", desc: "Guides and tutorials", icon: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>, path: "/how-to-use-codexa" }
             ]
         }
     ]
@@ -356,7 +356,7 @@ const Nav = ({ ctaData, user, withSpacer = false }) => {
                             setHoveredItem(null);
                             navigate("/");
                         }}
-                        aria-label="Codexa Home"
+                        aria-label="CodeSarthi Home"
                         className="flex items-center relative z-30 text-white cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded-full py-0.5 pr-1"
                     >
                         <CodexaWordmark
@@ -467,7 +467,7 @@ const Nav = ({ ctaData, user, withSpacer = false }) => {
                         <div className="flex items-center justify-between pt-6 pb-2">
                             <button
                                 type="button"
-                                aria-label="Codexa Home"
+                                aria-label="CodeSarthi Home"
                                 className="flex items-center text-white cursor-pointer group focus-visible:outline-none"
                                 onClick={() => {
                                     setOpenHam(false);

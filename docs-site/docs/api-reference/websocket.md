@@ -6,7 +6,7 @@ description: "API reference for WebSocket events and message formats."
 
 # API Reference — WebSocket
 
-Codexa uses a native `ws` WebSocket connection for real-time chat, typing indicators, and background job progress.
+CodeSarthi uses a native `ws` WebSocket connection for real-time chat, typing indicators, and background job progress.
 
 ## Connection
 

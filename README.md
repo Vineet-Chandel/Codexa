@@ -1,9 +1,9 @@
-# Codexa
+# CodeSarthi
 
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-## What is Codexa?
+## What is CodeSarthi?
 
 
 | Section | What it does |
@@ -34,7 +34,7 @@
 ```bash
 # Clone
 git clone https://github.com/codexa/codexa.git
-cd codexa
+cd codesarthi
 
 # Backend
 cd Backend

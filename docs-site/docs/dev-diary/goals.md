@@ -19,7 +19,7 @@ The Goals feature in Dev Diary allows you to set, track, and manage long-term pr
 
 ## Goal Structure
 
-Goals in Codexa are designed to be simple and flexible. 
+Goals in CodeSarthi are designed to be simple and flexible. 
 
 **Model reference (`models/Goal.js`):**
 - `user`: The owner of the goal.

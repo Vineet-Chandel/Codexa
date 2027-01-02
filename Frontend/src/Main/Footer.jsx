@@ -56,7 +56,7 @@ const Footer = ({ user }) => {
         { name: "Submit a Request", path: "/submit-a-request" },
         { name: "Review", path: "/review" },
         { name: "Update Notes", path: "/new-updates" },
-        { name: "How to use Codexa", path: "/how-to-use-codexa" },
+        { name: "How to use CodeSarthi", path: "/how-to-use-codexa" },
 
 
     ]
@@ -289,7 +289,7 @@ const Footer = ({ user }) => {
                                 ))}
 
                                 <OpenCodexaButton
-                                    ctaData="Open Codexa"
+                                    ctaData="Open CodeSarthi"
                                     user={user}
                                     variant="light"
                                     inverted
@@ -308,7 +308,7 @@ const Footer = ({ user }) => {
                 {/* Bottom Bar */}
                 <div className='w-full border-t border-white/10 pt-4 flex sm:flex-row flex-col gap-2 justify-between px-4 lg:px-10 items-center'>
                     <div className='flex items-center justify-center font-roboto text-sm font-medium text-zinc-400'>
-                        © 2026 – Codexa
+                        © 2026 – CodeSarthi
                     </div>
                     <div className='flex items-center justify-center'>
                         {socialLinks.map((item, index) => (

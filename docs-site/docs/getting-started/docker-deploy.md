@@ -1,12 +1,12 @@
 ---
 sidebar_position: 3
 title: "Docker Deploy"
-description: "Deploy Codexa with Docker Compose."
+description: "Deploy CodeSarthi with Docker Compose."
 ---
 
 # Docker Deploy
 
-This guide shows you how to deploy Codexa using Docker Compose with NGINX as a reverse proxy.
+This guide shows you how to deploy CodeSarthi using Docker Compose with NGINX as a reverse proxy.
 
 ## Prerequisites
 

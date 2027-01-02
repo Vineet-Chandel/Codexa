@@ -180,7 +180,7 @@ export default function BlogPostDetail({ post, category, onBack, onSelectPost, i
               </div>
               <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3">
                 <span className="text-sm font-extrabold text-theme-text-primary">
-                  {post.author?.name || "Codexa Team"}
+                  {post.author?.name || "CodeSarthi Team"}
                 </span>
                 {post.author?.credential && (
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.06] text-theme-text-primary/90 text-[11px] font-mono font-black tracking-wide w-fit">

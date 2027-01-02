@@ -255,8 +255,8 @@ export default {
         {
           "heading": "Basic HTML Document Example",
           "language": "html",
-          "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" \n          content=\"width=device-width, initial-scale=1.0\">\n    <title>HTML</title>\n</head>\n<body>\n    <!--Contents of the webpage-->\n    <p>Codexa is a online study platform</p>\n</body>\n</html>",
-          "description": "Code Overview:\n\nThis HTML document defines a basic webpage with a responsive design using <meta> tags, ensuring it adjusts well to different devices.\nThe content includes a paragraph <p> displaying \"Codexa is an online study platform,\" and the title \"HTML\" appears in the browser tab."
+          "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" \n          content=\"width=device-width, initial-scale=1.0\">\n    <title>HTML</title>\n</head>\n<body>\n    <!--Contents of the webpage-->\n    <p>CodeSarthi is a online study platform</p>\n</body>\n</html>",
+          "description": "Code Overview:\n\nThis HTML document defines a basic webpage with a responsive design using <meta> tags, ensuring it adjusts well to different devices.\nThe content includes a paragraph <p> displaying \"CodeSarthi is an online study platform,\" and the title \"HTML\" appears in the browser tab."
         },
         {
           "heading": "HTML Headings",
@@ -303,7 +303,7 @@ export default {
         {
           "heading": "Comments Example",
           "language": "html",
-          "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" \n          content=\"width=device-width, initial-scale=1.0\">\n    <title>HTML</title>\n</head>\n<body>\n    <!-- This is a heading tag -->\n    <h1>Welcome to Codexa</h1>\n    <!-- This is a paragraph tag -->\n    <p>Learn HTML, CSS, and JavaScript here.</p>\n  </body>\n</html>",
+          "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" \n          content=\"width=device-width, initial-scale=1.0\">\n    <title>HTML</title>\n</head>\n<body>\n    <!-- This is a heading tag -->\n    <h1>Welcome to CodeSarthi</h1>\n    <!-- This is a paragraph tag -->\n    <p>Learn HTML, CSS, and JavaScript here.</p>\n  </body>\n</html>",
           "description": "In this example, the comments provide context about the purpose of each HTML element.\n\nBest Practices for Using HTML Comments\n- Be concise and relevant: Write comments that explain the \"why\" behind the code in a brief and clear manner.\n- Avoid over-commenting: Do not state the obvious. Let the code itself explain when possible.\n- Keep comments up-to-date: Ensure comments reflect changes in the code to avoid confusion."
         },
         {
@@ -332,7 +332,7 @@ export default {
           "heading": "HTML Elements",
           "description": "HTML elements are the basic building blocks of a webpage, defining its structure and content using start tags, content, and end tags.\n\nHTML elements start with an opening tag <tagname> and end with a closing tag </tagname>, and can contain text, attributes, or other nested elements.\nSome elements are self-closing (e.g., <br>, <img>), and browsers use elements to render the page visually.\nProperly nesting elements ensures valid, accessible, and well-structured HTML.",
           "language": "html",
-          "code": "<!DOCTYPE html>\n<html>\n<head>\n    <title></title>\n</head>\n<body>\n    <p>Welcome to Codexa!</p>\n</body>\n</html>"
+          "code": "<!DOCTYPE html>\n<html>\n<head>\n    <title></title>\n</head>\n<body>\n    <p>Welcome to CodeSarthi!</p>\n</body>\n</html>"
         },
         {
           "heading": "Case Sensitivity",
@@ -342,19 +342,19 @@ export default {
           "heading": "Nested HTML Elements",
           "description": "Nested HTML elements occur when one element is placed inside another, creating a clear hierarchical structure for proper content organization and display.\n\nNested elements create a parent–child hierarchy, which forms the structure of the DOM.\nProper nesting improves accessibility, helping screen readers interpret content correctly.",
           "language": "html",
-          "code": "<!DOCTYPE html>\n<html>\n<head>\n    <title></title>\n</head>\n<body style=\"text-align:center\">\n    <h1>Codexa</h1>\n    <p>Computer science portal</p>\n</body>\n</html>"
+          "code": "<!DOCTYPE html>\n<html>\n<head>\n    <title></title>\n</head>\n<body style=\"text-align:center\">\n    <h1>CodeSarthi</h1>\n    <p>Computer science portal</p>\n</body>\n</html>"
         },
         {
           "heading": "Necessary to Add an End Tag",
           "description": "It Always include closing tags for non-void HTML elements, as missing tags can cause unexpected browser layout issues.\n\nBrowsers may auto-add missing closing tags.\nThis can lead to unexpected layout issues.\nAlways include closing tags for non-void HTML elements.",
           "language": "html",
-          "code": "<!DOCTYPE html>\n<html>\n<head>\n    <title></title>\n</head>\n<body>\n    <h2>Welcome To Codexa</h2>\n    <p>Hi Developer</p>\n</body>\n</html>"
+          "code": "<!DOCTYPE html>\n<html>\n<head>\n    <title></title>\n</head>\n<body>\n    <h2>Welcome To CodeSarthi</h2>\n    <p>Hi Developer</p>\n</body>\n</html>"
         },
         {
           "heading": "HTML Empty Element",
           "description": "HTML Elements without any content i.e., that do not print anything are called Empty elements. Empty HTML elements do not have an ending tag. For instance. <br>, <hr>, <link>, <input> etc are HTML elements.",
           "language": "html",
-          "code": "<!DOCTYPE html>\n<html>\n<head>\n    <title></title>\n</head>\n<body>\n    <h2>Welcome To Codexa</h2>\n    <br />\n    <p>Hello Developer.</p>\n</body>\n</html>"
+          "code": "<!DOCTYPE html>\n<html>\n<head>\n    <title></title>\n</head>\n<body>\n    <h2>Welcome To CodeSarthi</h2>\n    <br />\n    <p>Hello Developer.</p>\n</body>\n</html>"
         },
         {
           "heading": "Block-Level Elements and Inline Elements",
@@ -364,7 +364,7 @@ export default {
           "heading": "1. Block-Level Elements",
           "description": "Block-level elements start on a new line, occupy the full available width, stack vertically, and can contain both block-level and inline elements.\n\nExamples:\n<div>: A general-purpose container for other elements.\n<p>: Defines a paragraph.\n<h1>, <h2>, ..., <h6>: Heading elements of different levels.\n<ol>, <ul>: Ordered and unordered lists.\n<table>: Defines a table.\n<form>: Used for HTML forms to collect user inputs.\n<section>, <article>, <nav>, <aside>, <header>, <footer>: Semantic elements that define areas of a webpage.",
           "language": "html",
-          "code": "<!DOCTYPE html>\n<html>\n<head>\n    <title></title>\n</head>\n<body>\n    <div>\n        <h2>Codexa</h2>\n        <p>This content is inside a div.</p>\n    </div>\n    <table border=\"1\">\n        <tr>\n            <th>Name</th>\n            <th>Age</th>\n        </tr>\n        <tr>\n            <td>David</td>\n            <td>22</td>\n        </tr>\n    </table>\n</body>\n</html>"
+          "code": "<!DOCTYPE html>\n<html>\n<head>\n    <title></title>\n</head>\n<body>\n    <div>\n        <h2>CodeSarthi</h2>\n        <p>This content is inside a div.</p>\n    </div>\n    <table border=\"1\">\n        <tr>\n            <th>Name</th>\n            <th>Age</th>\n        </tr>\n        <tr>\n            <td>David</td>\n            <td>22</td>\n        </tr>\n    </table>\n</body>\n</html>"
         },
         {
           "heading": "2. Inline Elements",
@@ -1523,13 +1523,13 @@ export default {
           "heading": "The Horizontal Rules <hr> tag",
           "description": "The HTML <hr> tag is used to create a horizontal rule or line, visually separating content on a webpage. Use <hr> when you want to insert a horizontal line to signify a division between sections or elements, providing a clear visual break in the page.",
           "language": "html",
-          "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <title></title>\n</head>\n<body>\n    <h1>Welcome to My Website</h1>\n    <p>\n        Codexa is a leading\n        platform that provides computer\n        science resources and coding challenges\n    </p>\n    <hr>\n    <p>\n        Codexa is a leading platform\n        that provides computer science resources\n        and coding challenges\n    </p>\n</body>\n</html>"
+          "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <title></title>\n</head>\n<body>\n    <h1>Welcome to My Website</h1>\n    <p>\n        CodeSarthi is a leading\n        platform that provides computer\n        science resources and coding challenges\n    </p>\n    <hr>\n    <p>\n        CodeSarthi is a leading platform\n        that provides computer science resources\n        and coding challenges\n    </p>\n</body>\n</html>"
         },
         {
           "heading": "Align attribute",
           "description": "The <p> tag specifically supports the alignment attribute and allows us to align our paragraphs in left, right, or center alignment.\n\nSyntax:\n<p align=\"value\">\n\nNote: The align attribute is deprecated in HTML5, and styles should be used via CSS for better practices.",
           "language": "html",
-          "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <title></title>\n</head>\n<body>\n    <p align=\"center\">Welcome Codexa</p>\n    <p align=\"left\">An Ecosystem  for Developers.</p>\n    <p align=\"right\">It contains well written, well thought articles.</p>\n</body>\n</html>"
+          "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <title></title>\n</head>\n<body>\n    <p align=\"center\">Welcome CodeSarthi</p>\n    <p align=\"left\">An Ecosystem  for Developers.</p>\n    <p align=\"right\">It contains well written, well thought articles.</p>\n</body>\n</html>"
         },
         {
           "heading": "Avoiding Common Mistakes with Paragraphs",
@@ -1698,7 +1698,7 @@ export default {
           "heading": "Example of Block vs Inline",
           "description": "Example: Here, we illustrate the use of the block-level element(Div) and the inline element(<a>).\n\nCode Overview:\nIn the above example, we have used the <div> tag that always starts in a new line & captures the full width available. We have also used the inline element anchor tag <a> that is used to provide a link to a text that doesn't start in a new line & captures only the space around the element.",
           "language": "html",
-          "code": "<!DOCTYPE html>\n<html>\n  <body>\n    <div>Codexa</div>\n    Checkout the Codexa\n    <a href=\"www.youtube.com\" alt=\"Codexa youtube\"> official </a>\n    youtube for the videoes on various courses.\n  </body>\n</html>"
+          "code": "<!DOCTYPE html>\n<html>\n  <body>\n    <div>CodeSarthi</div>\n    Checkout the CodeSarthi\n    <a href=\"www.youtube.com\" alt=\"CodeSarthi youtube\"> official </a>\n    youtube for the videoes on various courses.\n  </body>\n</html>"
         },
         {
           "heading": "HTML Block Elements",
@@ -1706,9 +1706,9 @@ export default {
         },
         {
           "heading": "div element",
-          "description": "The <div> element is used as a container for other HTML elements. It has no required attributes. Style, class, and id are the commonly used attributes.\n\nSyntax:\n<div>codexa</div>\n\nExample: The below code illustrates the implementation of <div> tag.",
+          "description": "The <div> element is used as a container for other HTML elements. It has no required attributes. Style, class, and id are the commonly used attributes.\n\nSyntax:\n<div>codesarthi</div>\n\nExample: The below code illustrates the implementation of <div> tag.",
           "language": "html",
-          "code": "<!DOCTYPE html>\n<html>\n<head>\n    <title>Block-level Element</title>\n</head>\n<body>\n    <div>\n        <h1>Codexa</h1>\n        <h3>An Ecosystem of the developers</h3>\n      \n    </div>\n</body>\n</html>"
+          "code": "<!DOCTYPE html>\n<html>\n<head>\n    <title>Block-level Element</title>\n</head>\n<body>\n    <div>\n        <h1>CodeSarthi</h1>\n        <h3>An Ecosystem of the developers</h3>\n      \n    </div>\n</body>\n</html>"
         },
         {
           "heading": "Inline Elements",
@@ -1716,7 +1716,7 @@ export default {
         },
         {
           "heading": "span element",
-          "description": "The <span> tag is used as a container for text. It has no required attributes. Style, class, and id are the commonly used attributes.\n\nSyntax:\n<span>codexa</span>\n\nExample: The below code illustrates the implementation of <span> tag.",
+          "description": "The <span> tag is used as a container for text. It has no required attributes. Style, class, and id are the commonly used attributes.\n\nSyntax:\n<span>codesarthi</span>\n\nExample: The below code illustrates the implementation of <span> tag.",
           "language": "html",
           "code": "<!DOCTYPE html>\n<html>\n<head>\n    <title>HTML span element</title>\n    <style>\n        body {\n            text-align: center;\n        }\n        h1 {\n            color: green;\n        }\n        span {\n            color: white;\n        }\n    </style>\n</head>\n<body>\n    <h1>Do\n        <span> Code as </span>\n        Codexaans do\n    </h1>\n</body>\n</html>"
         }
@@ -2953,7 +2953,7 @@ export default {
           "heading": "HTML Lists",
           "description": "An HTML list organizes content into ordered or unordered formats, making information clear and easy to read.\n\n- HTML lists organize content using tags like <ul>, <ol> & <li>.\n- They improve readability by presenting data in a structured format.\n\nSyntax:\n<ul>    \n  <li>Item 1</li>   \n  <li>Item 2</li>  \n  <li>Item 3</li>\n</ul>",
           "language": "html",
-          "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <title></title>\n</head>\n<body>\n    <h2>Welcome To Codexa !</h2>\n    <h5>List of available features</h5>\n    <ul>\n        <li>Interaction with world wide developers community</li>\n        <li>Interview  Preperation</li>\n        <li>Resume Builder and analyser</li>\n        <li>Project Manager</li>\n    </ul>\n    <h5>Contacts</h5>\n    <ol>\n        <li>codexa.in</li>\n        <li>vineetchandel.in</li>\n        <li>codexa.help@gmail.com</li>\n   \n    </ol>\n</body>\n</html>",
+          "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <title></title>\n</head>\n<body>\n    <h2>Welcome To CodeSarthi !</h2>\n    <h5>List of available features</h5>\n    <ul>\n        <li>Interaction with world wide developers community</li>\n        <li>Interview  Preperation</li>\n        <li>Resume Builder and analyser</li>\n        <li>Project Manager</li>\n    </ul>\n    <h5>Contacts</h5>\n    <ol>\n        <li>codexa.in</li>\n        <li>vineetchandel.in</li>\n        <li>codexa.help@gmail.com</li>\n   \n    </ol>\n</body>\n</html>",
           "image": {
             "url": "https://res.cloudinary.com/dj0ivep44/image/upload/v1785043687/Screenshot_2026-07-26_at_10.58.00_AM_fvnziw.png"
           }
@@ -2979,7 +2979,7 @@ export default {
           "heading": "2. HTML Ordered List",
           "description": "Ordered lists are used when the items need to follow a specific sequence.\n\nIn an ordered list, all list items are marked with numbers by default. An ordered list starts with the <ol> tag, and each list item begins with the <li> tag.\n\nAttributes:\n- compact: It defines the list should be compacted (compact attribute is not supported in HTML5. Use CSS instead.).\n- reversed: reversed defines that the order will be descending.\n- start: It defines from which number or alphabet the order will start.\n- type: It defines which type(1, A, a, I, and i) of the order you want in your list of numeric, alphabetic, or roman numbers.\n\nSyntax:\n<ol>    \n  <li>Item1</li>    \n  <li>Item2</li>    \n  <li>Item3</li> \n</ol>",
           "language": "html",
-          "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <title></title>\n</head>\n<body>\n    <h1 style=\"color: green\">Codexa</h1>\n    <h3>HTML ol tag</h3>\n    <p>reversed attribute</p>\n    <ol reversed>\n        <li>HTML</li>\n        <li>CSS</li>\n        <li>JS</li>\n    </ol>\n    <p>start attribute</p>\n    <ol start=\"5\">\n        <li>HTML</li>\n        <li>CSS</li>\n        <li>JS</li>\n    </ol>\n    <p>type attribute</p>\n    <ol type=\"i\">\n        <li>HTML</li>\n        <li>CSS</li>\n        <li>JS</li>\n    </ol>\n</body>\n</html>",
+          "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <title></title>\n</head>\n<body>\n    <h1 style=\"color: green\">CodeSarthi</h1>\n    <h3>HTML ol tag</h3>\n    <p>reversed attribute</p>\n    <ol reversed>\n        <li>HTML</li>\n        <li>CSS</li>\n        <li>JS</li>\n    </ol>\n    <p>start attribute</p>\n    <ol start=\"5\">\n        <li>HTML</li>\n        <li>CSS</li>\n        <li>JS</li>\n    </ol>\n    <p>type attribute</p>\n    <ol type=\"i\">\n        <li>HTML</li>\n        <li>CSS</li>\n        <li>JS</li>\n    </ol>\n</body>\n</html>",
           "image": {
             "url": "https://res.cloudinary.com/dj0ivep44/image/upload/v1785043807/Screenshot_2026-07-26_at_11.00.01_AM_uoufyn.png"
           }
@@ -3283,7 +3283,7 @@ export default {
           "heading": "HTML Links Hyperlinks",
           "description": "HTML Links, also known as Hyperlinks, are used to connect one web page to another, allowing users to navigate easily between different pages, websites, or sections within the same page.\n\n- The <a> (anchor) tag creates hyperlinks, using the href attribute to specify the destination URL.\n- It can link text, images, or buttons for navigation.\n- Links can open in the same tab or a new tab using the target attribute, and other common attributes include title for additional information.",
           "language": "html",
-          "code": "<!DOCTYPE html>\n<html>\n<head>\n    <title></title>\n</head>\n<body>\n    <p>Click on the following link</p>\n    <a href=\"www.codexa.in\">Codexa</a>\n</body>\n</html>"
+          "code": "<!DOCTYPE html>\n<html>\n<head>\n    <title></title>\n</head>\n<body>\n    <p>Click on the following link</p>\n    <a href=\"www.codexa.in\">CodeSarthi</a>\n</body>\n</html>"
         },
         {
           "heading": "Link States",
@@ -3293,7 +3293,7 @@ export default {
           "heading": "HTML Links - Target Attribute",
           "description": "The target attribute in the <a> tag specifies where to open the linked document. It controls whether the link opens in the same window, a new window, or a specific frame.",
           "language": "html",
-          "code": "<!DOCTYPE html>\n<html>\n<head>\n    <title></title>\n</head>\n<body>\n    <h3> Various options available in the Target Attribute </h3>\n    <p>\n        If you set the target attribute to\n        \"_blank\", the link will open in a new\n        browser window or tab.\n    </p>\n    <a href=\"www.codexa.in\" target=\"_blank\"> Codexa </a>\n    <p>\n        If you set the target attribute to\n        \"_self\", the link will open in the\n        same window or tab.\n    </p>\n    <a href=\"www.codexa.in\" target=\"_self\"> Codexa </a>\n    <p>\n        If you set the target attribute to\n        \"_top\", the link will open in the full\n        body of the window.\n    </p>\n    <a href=\"www.codexa.in\" target=\"_top\"> Codexa </a>\n    <p>\n        If you set the target attribute to\n        \"_parent\", the link will open in the\n        parent frame.\n    </p>\n    <a href=\"www.codexa.in\" target=\"_parent\"> Codexa </a>\n</body>\n</html>"
+          "code": "<!DOCTYPE html>\n<html>\n<head>\n    <title></title>\n</head>\n<body>\n    <h3> Various options available in the Target Attribute </h3>\n    <p>\n        If you set the target attribute to\n        \"_blank\", the link will open in a new\n        browser window or tab.\n    </p>\n    <a href=\"www.codexa.in\" target=\"_blank\"> CodeSarthi </a>\n    <p>\n        If you set the target attribute to\n        \"_self\", the link will open in the\n        same window or tab.\n    </p>\n    <a href=\"www.codexa.in\" target=\"_self\"> CodeSarthi </a>\n    <p>\n        If you set the target attribute to\n        \"_top\", the link will open in the full\n        body of the window.\n    </p>\n    <a href=\"www.codexa.in\" target=\"_top\"> CodeSarthi </a>\n    <p>\n        If you set the target attribute to\n        \"_parent\", the link will open in the\n        parent frame.\n    </p>\n    <a href=\"www.codexa.in\" target=\"_parent\"> CodeSarthi </a>\n</body>\n</html>"
         },
         {
           "heading": "Target Attribute Options",
@@ -3442,37 +3442,37 @@ export default {
           "heading": "HTML Image tag - alt Attribute",
           "description": "The alt attribute in the <img> tag provides alternative text when an image cannot be displayed and improves accessibility.\n\n- Displays text if the image fails to load.\n- Helps users with slow connections or broken image links.\n- Essential for screen readers and accessibility support.",
           "language": "html",
-          "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <title></title>\n</head>\n<body>\n    <img src=\n\"https://res.cloudinary.com/dj0ivep44/image/upload/v1784859614/Codexa-ProfileCloud/nmbyabad0qmin1lu8gpd.jpg\"\n        alt=\"This is Codexa logo\" />\n</body>\n</html>"
+          "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <title></title>\n</head>\n<body>\n    <img src=\n\"https://res.cloudinary.com/dj0ivep44/image/upload/v1784859614/Codexa-ProfileCloud/nmbyabad0qmin1lu8gpd.jpg\"\n        alt=\"This is CodeSarthi logo\" />\n</body>\n</html>"
         },
         {
           "heading": "Set Image Size - Width and Height Attribute",
           "description": "The width and height attributes in the <img> tag define the size of an image, with values specified in pixels by default.\n\n- Control the displayed width and height of an image.\n- Values are specified in pixels.\n- Help maintain consistent layout and prevent page shifting.",
           "language": "html",
-          "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <title></title>\n</head>\n<body>\n    <img src=\n\"https://res.cloudinary.com/dj0ivep44/image/upload/v1784859614/Codexa-ProfileCloud/nmbyabad0qmin1lu8gpd.jpg\"\n        alt=\"Codexa logo\" \n        width=\"300\" \n        height=\"300\" />\n</body>\n</html>"
+          "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <title></title>\n</head>\n<body>\n    <img src=\n\"https://res.cloudinary.com/dj0ivep44/image/upload/v1784859614/Codexa-ProfileCloud/nmbyabad0qmin1lu8gpd.jpg\"\n        alt=\"CodeSarthi logo\" \n        width=\"300\" \n        height=\"300\" />\n</body>\n</html>"
         },
         {
           "heading": "Adding Titles to an Image",
           "description": "The title attribute adds a tooltip to an image that appears when a user hovers over it.\n\n- Displays descriptive text on mouse hover.\n- Added using the title attribute in the <img> tag.",
           "language": "html",
-          "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <title></title>\n</head>\n<body>\n    <img src=\n\"https://res.cloudinary.com/dj0ivep44/image/upload/v1784859614/Codexa-ProfileCloud/nmbyabad0qmin1lu8gpd.jpg\"\n        alt=\"Codexa logo\" \n        width=\"200\" \n        height=\"200\" \n        title=\"Logo of Codexa\" />\n</body>\n</html>"
+          "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <title></title>\n</head>\n<body>\n    <img src=\n\"https://res.cloudinary.com/dj0ivep44/image/upload/v1784859614/Codexa-ProfileCloud/nmbyabad0qmin1lu8gpd.jpg\"\n        alt=\"CodeSarthi logo\" \n        width=\"200\" \n        height=\"200\" \n        title=\"Logo of CodeSarthi\" />\n</body>\n</html>"
         },
         {
           "heading": "Setting Style of an Image",
           "description": "The border attribute is used to control the border appearance of an image.\n\n- Specifies the thickness of the image border.\n- Setting border=\"0\" removes the border completely.\n- The border attribute adds a visible outline, showing how an image’s style can be adjusted.\n- This demonstrates basic styling, though modern styling is done using CSS.",
           "language": "html",
-          "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <title></title>\n</head>\n<body>\n    <img src=\n\"https://res.cloudinary.com/dj0ivep44/image/upload/v1784859614/Codexa-ProfileCloud/nmbyabad0qmin1lu8gpd.jpg\"\n        alt=\"Codexa logo\" \n        width=\"200\" \n        height=\"200\" \n        border=\"5\" />\n</body>\n</html>"
+          "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <title></title>\n</head>\n<body>\n    <img src=\n\"https://res.cloudinary.com/dj0ivep44/image/upload/v1784859614/Codexa-ProfileCloud/nmbyabad0qmin1lu8gpd.jpg\"\n        alt=\"CodeSarthi logo\" \n        width=\"200\" \n        height=\"200\" \n        border=\"5\" />\n</body>\n</html>"
         },
         {
           "heading": "Set Image Alignment",
           "description": "Image alignment in HTML controls how an image is positioned within a webpage layout.\n\n- Alignment is set using the align attribute in the <img> tag.\n- Common values include left, right, and center.\n- Helps improve page layout and visual presentation.\n- The align=\"right\" attribute positions the image on the right side of the webpage.\n- It shows how image alignment worked in older HTML, though CSS is now the recommended method.",
           "language": "html",
-          "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <title></title>\n</head>\n<body>\n    <img \nsrc=\"https://res.cloudinary.com/dj0ivep44/image/upload/v1784859614/Codexa-ProfileCloud/nmbyabad0qmin1lu8gpd.jpg\"\n        alt=\"Codexa logo\" \n        align=\"right\" />\n</body>\n</html>"
+          "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <title></title>\n</head>\n<body>\n    <img \nsrc=\"https://res.cloudinary.com/dj0ivep44/image/upload/v1784859614/Codexa-ProfileCloud/nmbyabad0qmin1lu8gpd.jpg\"\n        alt=\"CodeSarthi logo\" \n        align=\"right\" />\n</body>\n</html>"
         },
         {
           "heading": "Adding Image as a Link",
           "description": "Wrap the <img> tag inside an <a> tag to make the image clickable and link it to another page or resource.\n\nFile paths are of two types:\n- Absolute File Paths: It always contains the root element along with the complete directory list required to locate the file.\n- Relative File Paths: Specify the location of a file or folder relative to the current directory.",
           "language": "html",
-          "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <title></title>\n</head>\n<body>\n    <a href=\"https://www.Codexa.org/\">\n        <img src=\n\"https://res.cloudinary.com/dj0ivep44/image/upload/v1784859614/Codexa-ProfileCloud/nmbyabad0qmin1lu8gpd.jpg\"\n            alt=\"Codexa logo\" />\n    </a>\n</body>\n</html>"
+          "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <title></title>\n</head>\n<body>\n    <a href=\"https://www.Codexa.org/\">\n        <img src=\n\"https://res.cloudinary.com/dj0ivep44/image/upload/v1784859614/Codexa-ProfileCloud/nmbyabad0qmin1lu8gpd.jpg\"\n            alt=\"CodeSarthi logo\" />\n    </a>\n</body>\n</html>"
         },
         {
           "heading": "Adding Animated Image",
@@ -3539,7 +3539,7 @@ export default {
           "heading": "HTML Favicon",
           "description": "A favicon is a small image displayed next to a website’s title in the browser tab. It helps users quickly recognize and return to a website.\n\n- Appears in browser tabs, bookmarks, and browsing history for easy identification.\n- Improves brand recognition by serving as a visual identity for the website.\n- Enhances the professionalism and credibility of the site.\n- Improves usability by helping users locate their tab among multiple open tabs.",
           "language": "html",
-          "code": "<!DOCTYPE html>\n<html lang=\"en\">\n\n<head>\n    <title>Codexa</title>\n    <link rel=\"icon\"\n        href=\"https://res.cloudinary.com/dj0ivep44/image/upload/v1784859614/Codexa-ProfileCloud/nmbyabad0qmin1lu8gpd.jpg\"\n        type=\"image/x-icon\">\n</head>\n\n<body>\n    <h3 style=\"color:blue;\">Codexa</h3>\n    <p>Welcome to my website</p>\n</body>\n\n</html>",
+          "code": "<!DOCTYPE html>\n<html lang=\"en\">\n\n<head>\n    <title>CodeSarthi</title>\n    <link rel=\"icon\"\n        href=\"https://res.cloudinary.com/dj0ivep44/image/upload/v1784859614/Codexa-ProfileCloud/nmbyabad0qmin1lu8gpd.jpg\"\n        type=\"image/x-icon\">\n</head>\n\n<body>\n    <h3 style=\"color:blue;\">CodeSarthi</h3>\n    <p>Welcome to my website</p>\n</body>\n\n</html>",
           "image": {
             "url": "https://res.cloudinary.com/dj0ivep44/image/upload/v1785047321/Screenshot_2026-07-26_at_11.58.31_AM_bbez5l.png"
           }
@@ -4284,25 +4284,25 @@ export default {
           "heading": "1. The <article> Tag",
           "description": "The <article> tag is used for content that stands alone and can be independently distributed or reused, such as a blog post or news article.",
           "language": "html",
-          "code": "<!DOCTYPE html>\n<html>\n<head>\n    <title></title>\n    <style>\n        h1 {\n            color: #006400;\n            font-size: 50px;\n            text-align: left;\n        }\n        p {\n            font-size: 25px;\n            text-align: left;\n            margin-top: 0;\n        }\n    </style>\n</head>\n<body>\n    <article>\n        <h1>Codexa</h1>\n        <p>A Computer Science portal for Sarthi. It contains well written, well thought, and well explained computer science and programming articles, quizzes, and practice/competitive programming/company interview questions.</p>\n    </article>\n</body>\n\n</html>"
+          "code": "<!DOCTYPE html>\n<html>\n<head>\n    <title></title>\n    <style>\n        h1 {\n            color: #006400;\n            font-size: 50px;\n            text-align: left;\n        }\n        p {\n            font-size: 25px;\n            text-align: left;\n            margin-top: 0;\n        }\n    </style>\n</head>\n<body>\n    <article>\n        <h1>CodeSarthi</h1>\n        <p>A Computer Science portal for Sarthi. It contains well written, well thought, and well explained computer science and programming articles, quizzes, and practice/competitive programming/company interview questions.</p>\n    </article>\n</body>\n\n</html>"
         },
         {
           "heading": "2. The <aside> Tag",
           "description": "The <aside> is used to place content in a sidebar i.e. aside from the existing content. It is related to surrounding content.",
           "language": "html",
-          "code": "<!DOCTYPE html>\n<html>\n<head>\n    <title></title>\n    <style>\n        h4 {\n        Color:#006400;\n        font-size:50px;\n        margin-bottom:0px;\n        }\n        p {\n        font-size:25px;\n        margin-top:0px;\n        }\n    </style>\n</head>\n<body>\n    <p>Codexa is a Computer Science Portal</p>\n    <aside>\n        <h4>Codexa</h4>\n        <p>Codexa is a computer Science platform\n            where you can learn good programming.\n        </p>\n    </aside>\n</body>\n</html>"
+          "code": "<!DOCTYPE html>\n<html>\n<head>\n    <title></title>\n    <style>\n        h4 {\n        Color:#006400;\n        font-size:50px;\n        margin-bottom:0px;\n        }\n        p {\n        font-size:25px;\n        margin-top:0px;\n        }\n    </style>\n</head>\n<body>\n    <p>CodeSarthi is a Computer Science Portal</p>\n    <aside>\n        <h4>CodeSarthi</h4>\n        <p>CodeSarthi is a computer Science platform\n            where you can learn good programming.\n        </p>\n    </aside>\n</body>\n</html>"
         },
         {
           "heading": "3. The Details and Summary Tag",
           "description": "The \"details\" defines additional details that the user can hide or view. \"summary\" defines a visible heading for a \"details\" element.",
           "language": "html",
-          "code": "<!DOCTYPE html>\n<html>\n<head>\n    <title></title>\n    <style>\n        .codexa {\n        Color:#006400;\n        font-size:50px;\n        margin-bottom:0px;\n        }\n        p {\n        font-size:25px;\n        margin-top:0px;\n        }\n    </style>\n</head>\n<body>\n    <details>\n        <summary class=\"codexa\"> Codexa </summary>\n        <p>Codexa is a Computer Science portal\n            where you can learn good programming.\n        </p>\n    </details>\n</body>\n</html>"
+          "code": "<!DOCTYPE html>\n<html>\n<head>\n    <title></title>\n    <style>\n        .codesarthi {\n        Color:#006400;\n        font-size:50px;\n        margin-bottom:0px;\n        }\n        p {\n        font-size:25px;\n        margin-top:0px;\n        }\n    </style>\n</head>\n<body>\n    <details>\n        <summary class=\"codesarthi\"> CodeSarthi </summary>\n        <p>CodeSarthi is a Computer Science portal\n            where you can learn good programming.\n        </p>\n    </details>\n</body>\n</html>"
         },
         {
           "heading": "4. The Figure and Figcaption Tag",
           "description": "The <figure> and <figcaption> tags are used together in HTML to display an image (or illustration) with a descriptive caption.",
           "language": "html",
-          "code": "<!DOCTYPE html>\n<html>\n<head>\n    <title></title>\n    <style>\n        h2 {\n        Color:#000000;\n        font-size:50px;\n        margin-bottom:0px;\n        }\n        p {\n        font-size:25px;\n        margin-top:0px;\n        }\n    </style>\n</head>\n<body>\n    <h2>Codexa</h2>\n    <figure>\n        <img src=\"https://res.cloudinary.com/dj0ivep44/image/upload/v1784859614/Codexa-ProfileCloud/nmbyabad0qmin1lu8gpd.jpg\" \n             alt=\"cs\" \n             style=\"width:20%\">\n        <figcaption> Codexa Logo </figcaption>\n    </figure>\n</body>\n</html>",
+          "code": "<!DOCTYPE html>\n<html>\n<head>\n    <title></title>\n    <style>\n        h2 {\n        Color:#000000;\n        font-size:50px;\n        margin-bottom:0px;\n        }\n        p {\n        font-size:25px;\n        margin-top:0px;\n        }\n    </style>\n</head>\n<body>\n    <h2>CodeSarthi</h2>\n    <figure>\n        <img src=\"https://res.cloudinary.com/dj0ivep44/image/upload/v1784859614/Codexa-ProfileCloud/nmbyabad0qmin1lu8gpd.jpg\" \n             alt=\"cs\" \n             style=\"width:20%\">\n        <figcaption> CodeSarthi Logo </figcaption>\n    </figure>\n</body>\n</html>",
           "image": {
             "url": "https://res.cloudinary.com/dj0ivep44/image/upload/v1785057917/159b1401-02a2-441d-ac75-ba5409ca1f30.png"
           }
@@ -4311,13 +4311,13 @@ export default {
           "heading": "5. The Header Tag",
           "description": "As the name suggests, it is for the header of a section introductory of a page. There can be multiple headers on a page.",
           "language": "html",
-          "code": "<!DOCTYPE html>\n<html>\n<head>\n    <title></title>\n    <style>\n        h1, h3 {\n        Color:#006400;\n        Text-align:left;\n        margin-bottom:0px;\n        }\n        p {\n        font-size:25px;\n        text-align:left;\n        margin-top:0px;\n        }\n    </style>\n</head>\n<body>\n    <article>\n        <header>\n            <h1>Codexa</h1>\n            <h3>Codexa</h3>\n            <p>A computer Science portal</p>\n        </header>\n    </article>\n</body>\n</html>"
+          "code": "<!DOCTYPE html>\n<html>\n<head>\n    <title></title>\n    <style>\n        h1, h3 {\n        Color:#006400;\n        Text-align:left;\n        margin-bottom:0px;\n        }\n        p {\n        font-size:25px;\n        text-align:left;\n        margin-top:0px;\n        }\n    </style>\n</head>\n<body>\n    <article>\n        <header>\n            <h1>CodeSarthi</h1>\n            <h3>CodeSarthi</h3>\n            <p>A computer Science portal</p>\n        </header>\n    </article>\n</body>\n</html>"
         },
         {
           "heading": "6. The Footer Tag",
           "description": "Footer located at the bottom of any article or document, they can contain contact details, copyright information etc. There can be multiple footers on a page.",
           "language": "html",
-          "code": "<!DOCTYPE html>\n<html>\n<head>\n    <title></title>\n    <style>\n        p {\n        font-size:25px;\n        text-align:left;\n        margin-top:0px;\n        }\n    </style>\n</head>\n<body>\n    <footer>\n        <p>\n            Posted by: Codexa\n        </p>\n        <p>\n            Contact: \n            <a href=\n\"https://www.Codexa.org/\">\n                Codexa.org\n            </a>.\n        </p>\n    </footer>\n</body>\n</html>"
+          "code": "<!DOCTYPE html>\n<html>\n<head>\n    <title></title>\n    <style>\n        p {\n        font-size:25px;\n        text-align:left;\n        margin-top:0px;\n        }\n    </style>\n</head>\n<body>\n    <footer>\n        <p>\n            Posted by: CodeSarthi\n        </p>\n        <p>\n            Contact: \n            <a href=\n\"https://www.Codexa.org/\">\n                CodeSarthi.org\n            </a>.\n        </p>\n    </footer>\n</body>\n</html>"
         },
         {
           "heading": "7. The Main Tag",
@@ -4341,7 +4341,7 @@ export default {
           "heading": "10. The Mark Tag",
           "description": "Mark tag is used to highlight the text.",
           "language": "html",
-          "code": "<!DOCTYPE html>\n<html>\n<head>\n    <title></title>\n    <style>\n        h1 {\n        color:#006400;\n        }\n    </style>\n</head>\n<body>\n    <h1>mark tag</h1>\n    <p>\n        Codexa is a\n        <mark>Computer Science</mark>\n        portal\n    </p>\n</body>\n</html>"
+          "code": "<!DOCTYPE html>\n<html>\n<head>\n    <title></title>\n    <style>\n        h1 {\n        color:#006400;\n        }\n    </style>\n</head>\n<body>\n    <h1>mark tag</h1>\n    <p>\n        CodeSarthi is a\n        <mark>Computer Science</mark>\n        portal\n    </p>\n</body>\n</html>"
         },
         {
           "heading": "Best Practices for Using HTML5 Semantic Elements",
@@ -5455,7 +5455,7 @@ export default {
           "heading": "1. HTML Viewport meta Tag",
           "description": "The HTML viewport defines the visible area of a webpage on a device screen. It helps control how a webpage is scaled and displayed across different devices.\n\n- Sets the page width to match the device width for proper scaling.\n- Ensures content adapts correctly to different screen sizes for responsive layouts.\n\nSyntax:\n`<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">`",
           "language": "html",
-          "code": "<!DOCTYPE html>\n<html>\n<head>\n    <title></title>\n    <style>\n        .codexa {\n            font-size: 40px;\n            font-weight: bold;\n            color: green;\n            text-align: center;\n        }\n        .Sarthi {\n            font-size: 17px;\n            text-align: center;\n        }\n        p {\n            text-align: justify;\n        }\n    </style>\n</head>\n<body>\n    <div class=\"codexa\">Codexa</div>\n    <div class=\"Sarthi\">HTML Introduction</div>\n\n    <p>\n        HTML stands for HyperText Markup Language. It is\n        used to design web pages using a markup\n        language. HTML is a combination of Hypertext and\n        Markup language. Hypertext defines the link\n        between web pages. A markup language is used to\n        define the text document within the tag which\n        defines the structure of web pages. This\n        language is used to annotate (make notes for the\n        computer) text so that a machine can understand\n        it and manipulate text accordingly. Most markup\n        languages (e.g. HTML) are human-readable. The\n        language uses tags to define what manipulation\n        has to be done on the text.\n    </p>\n</body>\n</html>"
+          "code": "<!DOCTYPE html>\n<html>\n<head>\n    <title></title>\n    <style>\n        .codesarthi {\n            font-size: 40px;\n            font-weight: bold;\n            color: green;\n            text-align: center;\n        }\n        .Sarthi {\n            font-size: 17px;\n            text-align: center;\n        }\n        p {\n            text-align: justify;\n        }\n    </style>\n</head>\n<body>\n    <div class=\"codesarthi\">CodeSarthi</div>\n    <div class=\"Sarthi\">HTML Introduction</div>\n\n    <p>\n        HTML stands for HyperText Markup Language. It is\n        used to design web pages using a markup\n        language. HTML is a combination of Hypertext and\n        Markup language. Hypertext defines the link\n        between web pages. A markup language is used to\n        define the text document within the tag which\n        defines the structure of web pages. This\n        language is used to annotate (make notes for the\n        computer) text so that a machine can understand\n        it and manipulate text accordingly. Most markup\n        languages (e.g. HTML) are human-readable. The\n        language uses tags to define what manipulation\n        has to be done on the text.\n    </p>\n</body>\n</html>"
         },
         {
           "heading": "2. Responsive Images",
@@ -5473,37 +5473,37 @@ export default {
           "heading": "4. Responsive Images for Different Screen Sizes",
           "description": "The <picture> element allows developers to display different images based on the screen size or device characteristics. It provides flexibility to serve the most appropriate image depending on the browser width.\n\n- Uses multiple <source> elements with media conditions to define breakpoints.\n- Improves performance and responsiveness by loading optimized images for each screen size.",
           "language": "html",
-          "code": "<!DOCTYPE html>\n<html>\n<head>\n    <title></title>\n</head>\n<body style=\"text-align: center;\">\n    <h1 style=\"color: green;\">Codexa</h1>\n    <h2>HTML picture Tag</h2>\n    <picture>\n        <source media=\"(min-width: 700px)\"\n                srcset=\n\"https://media.Codexa.org/wp-content/uploads/20190825000042/Sarthi-221.png\">\n        <source media=\"(min-width: 450px)\"\n                srcset=\n\"https://media.Codexa.org/wp-content/uploads/20190802021607/Sarthi14.png\">\n        <img src=\n\"https://media.Codexa.org/wp-content/uploads/20190808102629/Sarthi15.png\"\n             alt=\"codexa\">\n    </picture>\n</body>\n</html>"
+          "code": "<!DOCTYPE html>\n<html>\n<head>\n    <title></title>\n</head>\n<body style=\"text-align: center;\">\n    <h1 style=\"color: green;\">CodeSarthi</h1>\n    <h2>HTML picture Tag</h2>\n    <picture>\n        <source media=\"(min-width: 700px)\"\n                srcset=\n\"https://media.Codexa.org/wp-content/uploads/20190825000042/Sarthi-221.png\">\n        <source media=\"(min-width: 450px)\"\n                srcset=\n\"https://media.Codexa.org/wp-content/uploads/20190802021607/Sarthi14.png\">\n        <img src=\n\"https://media.Codexa.org/wp-content/uploads/20190808102629/Sarthi15.png\"\n             alt=\"codesarthi\">\n    </picture>\n</body>\n</html>"
         },
         {
           "heading": "5. Responsive Texts",
           "description": "Responsive text adjusts its size based on the screen or viewport dimensions using relative units instead of fixed pixel values, ensuring better readability across devices.\n\n- Uses relative units like %, vw, vh, em, and rem for dynamic scaling.\n- Adjusts automatically according to viewport width and height.\n- Maintains readability and layout consistency across different screen sizes.",
           "language": "html",
-          "code": "<!DOCTYPE html>\n<html>\n<head>\n    <style>\n        body {\n            max-width: 100%;\n        }\n\n        .codexa {\n            font-size: 7vw;\n            font-weight: bold;\n            color: green;\n            text-align: center;\n        }\n\n        .Sarthi {\n            font-size: 5vw;\n            text-align: center;\n        }\n\n        p {\n            font-size: 3vw;\n            text-align: justify;\n        }\n    </style>\n</head>\n<body>\n    <div class=\"codexa\">Codexa</div>\n    <div class=\"Sarthi\">HTML Introduction</div>\n    <p>\n        HTML stands for HyperText Markup Language. It is\n        used to design web pages using a markup\n        language. HTML is a combination of Hypertext and\n        Markup language. Hypertext defines the link\n        between web pages. A markup language is used to\n        define the text document within the tag which\n        defines the structure of web pages. This\n        language is used to annotate (make notes for the\n        computer) text so that a machine can understand\n        it and manipulate text accordingly. Most markup\n        languages (e.g. HTML) are human-readable. The\n        language uses tags to define what manipulation\n        has to be done on the text.\n    </p>\n</body>\n</html>"
+          "code": "<!DOCTYPE html>\n<html>\n<head>\n    <style>\n        body {\n            max-width: 100%;\n        }\n\n        .codesarthi {\n            font-size: 7vw;\n            font-weight: bold;\n            color: green;\n            text-align: center;\n        }\n\n        .Sarthi {\n            font-size: 5vw;\n            text-align: center;\n        }\n\n        p {\n            font-size: 3vw;\n            text-align: justify;\n        }\n    </style>\n</head>\n<body>\n    <div class=\"codesarthi\">CodeSarthi</div>\n    <div class=\"Sarthi\">HTML Introduction</div>\n    <p>\n        HTML stands for HyperText Markup Language. It is\n        used to design web pages using a markup\n        language. HTML is a combination of Hypertext and\n        Markup language. Hypertext defines the link\n        between web pages. A markup language is used to\n        define the text document within the tag which\n        defines the structure of web pages. This\n        language is used to annotate (make notes for the\n        computer) text so that a machine can understand\n        it and manipulate text accordingly. Most markup\n        languages (e.g. HTML) are human-readable. The\n        language uses tags to define what manipulation\n        has to be done on the text.\n    </p>\n</body>\n</html>"
         },
         {
           "heading": "6. CSS Media Queries",
           "description": "The Media query in CSS is essential for crafting responsive web designs. It ensures that web pages adapt to various screen sizes and device types. Breakpoints are set to define when the content starts to adjust or change layout based on the device's width.\n\nMedia queries can be used to check many things:\n- width and height of the viewport\n- width and height of the device\n- Orientation\n- Resolution\n\nSyntax:\n`@media not | only mediatype and (expression) {\n    // Code content\n}`",
           "language": "html",
-          "code": "<!DOCTYPE html>\n<html>\n<head>\n    <title></title>\n    <style>\n        .codexa {\n            font-size: 100px;\n            font-weight: bold;\n            color: green;\n            text-align: center;\n        }\n        .Sarthi {\n            font-size: 50px;\n            text-align: center;\n        }\n        p {\n            font-size: 25px;\n            text-align: justify;\n        }\n        @media screen and (max-width: 800px) {\n            body {\n                background-color: aqua;\n            }\n            .codexa {\n                font-size: 50px;\n            }\n            .Sarthi {\n                font-size: 25px;\n            }\n            p {\n                font-size: 12px;\n            }\n        }\n    </style>\n</head>\n<body>\n    <div class=\"codexa\">Codexa</div>\n    <div class=\"Sarthi\">HTML Introduction</div>\n    <p>\n        HTML stands for HyperText Markup Language. It is\n        used to design web pages using a markup\n        language. HTML is a combination of Hypertext and\n        Markup language. Hypertext defines the link\n        between web pages. A markup language is used to\n        define the text document within the tag which\n        defines the structure of web pages. This\n        language is used to annotate (make notes for the\n        computer) text so that a machine can understand\n        it and manipulate text accordingly. Most markup\n        languages (e.g. HTML) are human-readable. The\n        language uses tags to define what manipulation\n        has to be done on the text.\n    </p>\n</body>\n</html>"
+          "code": "<!DOCTYPE html>\n<html>\n<head>\n    <title></title>\n    <style>\n        .codesarthi {\n            font-size: 100px;\n            font-weight: bold;\n            color: green;\n            text-align: center;\n        }\n        .Sarthi {\n            font-size: 50px;\n            text-align: center;\n        }\n        p {\n            font-size: 25px;\n            text-align: justify;\n        }\n        @media screen and (max-width: 800px) {\n            body {\n                background-color: aqua;\n            }\n            .codesarthi {\n                font-size: 50px;\n            }\n            .Sarthi {\n                font-size: 25px;\n            }\n            p {\n                font-size: 12px;\n            }\n        }\n    </style>\n</head>\n<body>\n    <div class=\"codesarthi\">CodeSarthi</div>\n    <div class=\"Sarthi\">HTML Introduction</div>\n    <p>\n        HTML stands for HyperText Markup Language. It is\n        used to design web pages using a markup\n        language. HTML is a combination of Hypertext and\n        Markup language. Hypertext defines the link\n        between web pages. A markup language is used to\n        define the text document within the tag which\n        defines the structure of web pages. This\n        language is used to annotate (make notes for the\n        computer) text so that a machine can understand\n        it and manipulate text accordingly. Most markup\n        languages (e.g. HTML) are human-readable. The\n        language uses tags to define what manipulation\n        has to be done on the text.\n    </p>\n</body>\n</html>"
         },
         {
           "heading": "7. Responsive Layouts",
           "description": "Responsive layouts in CSS use modern layout systems like Flexbox, Grid, and Multi-Column to automatically adjust content based on screen size. The responsive layout module of CSS includes the following properties:\n\n1. Using flexbox property\nIn this approach, we will use CSS display property to make the page responsive. Display layouts like flexbox, inline, blocks, and grids can be used to make the design responsive. CSS flexbox property auto adjusts the content (no. of columns in a row) according to the screen width.\n\nSyntax:\n`.container{\n    display: flex;\n}`",
           "language": "html",
-          "code": "<!DOCTYPE html>\n<html>\n<head>\n    <title></title>\n    <style>\n        body {\n            background-color: aqua;\n        }\n        .codexa {\n            font-size: 5vw;\n            font-weight: bold;\n            color: green;\n            text-align: center;\n        }\n        button {\n            width: 300px;\n            font-size: larger;\n        }\n        .container {\n            display: flex;\n            flex-wrap: wrap;\n        }\n    </style>\n</head>\n<body>\n    <div class=\"codexa\">Codexa</div>\n    <div class=\"container\">\n        <button>HTML</button>\n        <button>CSS</button>\n        <button>JavaScript</button>\n    </div>\n</body>\n</html>"
+          "code": "<!DOCTYPE html>\n<html>\n<head>\n    <title></title>\n    <style>\n        body {\n            background-color: aqua;\n        }\n        .codesarthi {\n            font-size: 5vw;\n            font-weight: bold;\n            color: green;\n            text-align: center;\n        }\n        button {\n            width: 300px;\n            font-size: larger;\n        }\n        .container {\n            display: flex;\n            flex-wrap: wrap;\n        }\n    </style>\n</head>\n<body>\n    <div class=\"codesarthi\">CodeSarthi</div>\n    <div class=\"container\">\n        <button>HTML</button>\n        <button>CSS</button>\n        <button>JavaScript</button>\n    </div>\n</body>\n</html>"
         },
         {
           "heading": "8. Using CSS Grids",
           "description": "This approach uses a CSS display grid to create a 2D layout along with other grid options. It allows us to decide the number of columns we want to keep and instead of rearranging the columns like Flexbox, it adjusts the content within individual column elements.\n\nSyntax\n`.container{\n    display: grid;\n     /* To define colums*/\n    grid-template-columns: 1fr 1fr; \n}`",
           "language": "html",
-          "code": "<!DOCTYPE html>\n<html>\n<head>\n    <title></title>\n    <style>\n        body {\n            background-color: aqua;\n        }\n        .codexa {\n            font-size: 5vw;\n            font-weight: bold;\n            color: green;\n            text-align: center;\n        }\n        .container {\n            font-size: x-large;\n            text-align: center;\n            display: grid;\n            grid-template-columns: 1fr 1fr;\n        }\n        .grid-item {\n            background-color: rgb(220, 208, 232);\n            border: 2px solid rgb(70, 54, 84);\n        }\n    </style>\n</head>\n<body>\n    <div class=\"codexa\">Codexa</div>\n    <div class=\"container\">\n        <div class=\"grid-item\">HTML</div>\n        <div class=\"grid-item\">CSS</div>\n        <div class=\"grid-item\">JavaScript</div>\n        <div class=\"grid-item\">Bootstrap</div>\n    </div>\n</body>\n</html>"
+          "code": "<!DOCTYPE html>\n<html>\n<head>\n    <title></title>\n    <style>\n        body {\n            background-color: aqua;\n        }\n        .codesarthi {\n            font-size: 5vw;\n            font-weight: bold;\n            color: green;\n            text-align: center;\n        }\n        .container {\n            font-size: x-large;\n            text-align: center;\n            display: grid;\n            grid-template-columns: 1fr 1fr;\n        }\n        .grid-item {\n            background-color: rgb(220, 208, 232);\n            border: 2px solid rgb(70, 54, 84);\n        }\n    </style>\n</head>\n<body>\n    <div class=\"codesarthi\">CodeSarthi</div>\n    <div class=\"container\">\n        <div class=\"grid-item\">HTML</div>\n        <div class=\"grid-item\">CSS</div>\n        <div class=\"grid-item\">JavaScript</div>\n        <div class=\"grid-item\">Bootstrap</div>\n    </div>\n</body>\n</html>"
         },
         {
           "heading": "9. Using CSS Multi-Column",
           "description": "CSS Multi-Column layout is used to divide content into multiple vertical columns within a container. It automatically distributes text across the defined number of columns, improving readability in content-heavy layouts.\n\nSyntax:\n`.container{\n    column-count: 3;                          /* Number of columns*/\n    column-gap: 20px;                      /* Gap between columns*/\n    column-width: 200px;                 /* Width of each column*/\n    /* Other column properties*/\n}`",
           "language": "html",
-          "code": "<!DOCTYPE html>\n<html>\n<head>\n    <title></title>\n    <style>\n        body {\n            background-color: aqua;\n        }\n        .codexa {\n            font-size: 5vw;\n            font-weight: bold;\n            color: green;\n            text-align: center;\n        }\n        .container {\n            font-size: x-large;\n            text-align: left;\n            column-count: 3;\n            column-gap: 5%;\n        }\n    </style>\n</head>\n<body>\n    <div class=\"codexa\">Codexa</div>\n    <div class=\"container\">\n        <div>\n            HTML stands for HyperText Markup Language.\n            It is used to design web pages using a\n            markup language. HTML is a combination of\n            Hypertext and Markup language. Hypertext\n            defines the link between web pages. A markup\n            language is used to define the text document\n            within the tag which defines the structure\n            of web pages. This language is used to\n            annotate (make notes for the computer) text\n            so that a machine can understand it and\n            manipulate text accordingly. Most markup\n            languages (e.g. HTML) are human-readable.\n            The language uses tags to define what\n            manipulation has to be done on the text.\n        </div>\n    </div>\n</body>\n</html>"
+          "code": "<!DOCTYPE html>\n<html>\n<head>\n    <title></title>\n    <style>\n        body {\n            background-color: aqua;\n        }\n        .codesarthi {\n            font-size: 5vw;\n            font-weight: bold;\n            color: green;\n            text-align: center;\n        }\n        .container {\n            font-size: x-large;\n            text-align: left;\n            column-count: 3;\n            column-gap: 5%;\n        }\n    </style>\n</head>\n<body>\n    <div class=\"codesarthi\">CodeSarthi</div>\n    <div class=\"container\">\n        <div>\n            HTML stands for HyperText Markup Language.\n            It is used to design web pages using a\n            markup language. HTML is a combination of\n            Hypertext and Markup language. Hypertext\n            defines the link between web pages. A markup\n            language is used to define the text document\n            within the tag which defines the structure\n            of web pages. This language is used to\n            annotate (make notes for the computer) text\n            so that a machine can understand it and\n            manipulate text accordingly. Most markup\n            languages (e.g. HTML) are human-readable.\n            The language uses tags to define what\n            manipulation has to be done on the text.\n        </div>\n    </div>\n</body>\n</html>"
         }
       ]
     }

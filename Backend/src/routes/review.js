@@ -73,16 +73,16 @@ reviewRouter.post("/create-review", async (req, res) => {
 
 
         const { emailData, emailError } = await resend.emails.send({
-            from: 'Codexa <zenith@codexa.in>',
+            from: 'CodeSarthi <zenith@codexa.in>',
             to: [data.email],
-            subject: "Thanks for your review on Codexa 🎉",
+            subject: "Thanks for your review on CodeSarthi 🎉",
             html: `
 <body style="margin:0; padding:0; background-color:#f0f2ff; font-family:Arial,Helvetica,sans-serif;">
 
     <!-- Preheader -->
     <div
         style="display:none;font-size:1px;color:#f0f2ff;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">
-        Thank you for your review on Codexa! Your feedback helps thousands of developers make
+        Thank you for your review on CodeSarthi! Your feedback helps thousands of developers make
         better ecosystem of developing.
     </div>
 
@@ -105,7 +105,7 @@ reviewRouter.post("/create-review", async (req, res) => {
 </td>
                                                 <td
                                                     style="padding-left:10px; font-size:20px; font-weight:700; color:#ffffff; letter-spacing:0.3px;">
-                                                    Codexa
+                                                    CodeSarthi
                                                 </td>
                                             </tr>
                                         </table>
@@ -146,7 +146,7 @@ reviewRouter.post("/create-review", async (req, res) => {
                             </h1>
                             <p style="margin:0 0 18px; font-size:14px; color:rgba(255,255,255,0.70); line-height:1.6;">
                                 Your review means the world to us and helps thousands of developers<br>make better
-                                decisions on Codexa.
+                                decisions on CodeSarthi.
                             </p>
 
 
@@ -160,7 +160,7 @@ reviewRouter.post("/create-review", async (req, res) => {
                             <!-- Greeting -->
                             <p style="margin:0 0 20px; font-size:15px; color:#2d3060; line-height:1.7;">
                                 Hello, <strong style="color:#1a1a2e;">${data.name}</strong> 👋<br>
-                                We've received your review and it has been published on Codexa. Honest feedback from
+                                We've received your review and it has been published on CodeSarthi. Honest feedback from
                                 our community is what makes this platform better for everyone. We truly appreciate you
                                 taking the time to share your experience.
                             </p>
@@ -281,7 +281,7 @@ ${Array(data.msg).fill("⭐").join(" ")}
                                     <td align="center">
                                         <a href="https://www.codexa.in/login"
                                             style="display:inline-block; background:#f7f8ff; color:#4f46e5; text-decoration:none; border-radius:12px; padding:14px 40px; font-size:14px; font-weight:700; letter-spacing:0.3px; border:1px solid #e4e6f8;">
-                                            Continue to Codexa
+                                            Continue to CodeSarthi
                                         </a>
                                     </td>
                                 </tr>
@@ -327,7 +327,7 @@ ${Array(data.msg).fill("⭐").join(" ")}
                                 </tr>
                             </table>
                             <p style="margin:0; font-size:12px; color:#b0b4d4; line-height:1.6;">
-                                © 2026 Codexa &nbsp;·&nbsp; Kanpur, Uttar Pradesh, India<br>
+                                © 2026 CodeSarthi &nbsp;·&nbsp; Kanpur, Uttar Pradesh, India<br>
                                 This is an automated message. Please do not reply directly to this email.
                             </p>
                         </td>

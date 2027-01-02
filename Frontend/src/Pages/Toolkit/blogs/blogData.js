@@ -12,7 +12,7 @@ export const blogData = {
           id: 'sih-presentation-resources-winners',
           title: 'SIH Winning Presentation Resources, PPT Templates & GitHub Repos',
           excerpt: 'A comprehensive curated archive of official SIH PPT templates, grand finale winner lists, confirmed winning GitHub repositories, SlideShare decks, and scoring rubrics.',
-          author: { name: 'Codexa Team', credential: 'SIH 2022 Winner' },
+          author: { name: 'CodeSarthi Team', credential: 'SIH 2022 Winner' },
           tags: ['SIH', 'Presentation', 'PPT', 'GitHub', 'Winners', 'Resources'],
           publishedAt: '2025-02-24',
           content: [
@@ -316,7 +316,7 @@ export const blogData = {
             {
               type: 'calloutBox',
               variant: 'info',
-              text: "Disclaimer: All presentations and repositories linked in this document remain the intellectual property of their respective creators/teams. This document only provides organized reference links compiled by Codexa for educational purposes. Compiled with care by Codexa — Good luck for SIH!"
+              text: "Disclaimer: All presentations and repositories linked in this document remain the intellectual property of their respective creators/teams. This document only provides organized reference links compiled by CodeSarthi for educational purposes. Compiled with care by CodeSarthi — Good luck for SIH!"
             }
           ]
         },
@@ -324,7 +324,7 @@ export const blogData = {
           id: 'sih-tips-common-mistakes',
           title: 'SIH Tips and Common Mistakes',
           excerpt: 'Learn from a Smart India Hackathon 2022 winner about critical tips for success and common mistakes to avoid this year.',
-          author: { name: 'Codexa Team', credential: 'SIH 2022 Winner' },
+          author: { name: 'CodeSarthi Team', credential: 'SIH 2022 Winner' },
           tags: ['SIH', 'Hackathon', 'Strategy'],
           publishedAt: '2025-02-15',
           content: [
@@ -415,7 +415,7 @@ export const blogData = {
           id: 'sih-problem-statement-analysis',
           title: 'Problem Statement Analysis',
           excerpt: 'Decode and analyze your problem statement across all key evaluation factors before writing a single line of code.',
-          author: { name: 'Codexa Team', credential: 'SIH 2022 Winner' },
+          author: { name: 'CodeSarthi Team', credential: 'SIH 2022 Winner' },
           tags: ['SIH', 'Problem Statement', 'AI Prompt', 'Research'],
           publishedAt: '2025-02-18',
           content: [
@@ -493,7 +493,7 @@ Make the final output visually engaging with:
           id: 'sih-2025-top-101-problem-statements-analysis',
           title: ' 101 SIH Problem Statements: Complete Evaluation Scorecards & Rankings',
           excerpt: 'An exhaustive ranking and scorecard breakdown of all 101 official Smart India Hackathon problem statements evaluated across Innovation, Feasibility, Impact, Tech Depth, Sustainability, and Scalability.',
-          author: { name: 'Codexa Team', credential: 'SIH 2022 Winner' },
+          author: { name: 'CodeSarthi Team', credential: 'SIH 2022 Winner' },
           tags: ['SIH', 'Problem Statements', 'Rankings', 'Scorecards', 'Strategy', 'Leaderboard'],
           publishedAt: '2025-02-20',
           content: [

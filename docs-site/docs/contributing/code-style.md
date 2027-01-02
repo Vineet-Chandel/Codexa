@@ -6,7 +6,7 @@ description: "Coding conventions and style guidelines for contributors."
 
 # Code Style
 
-To maintain consistency across the Codexa codebase, please adhere to the following style guidelines when contributing.
+To maintain consistency across the CodeSarthi codebase, please adhere to the following style guidelines when contributing.
 
 ## General Principles
 

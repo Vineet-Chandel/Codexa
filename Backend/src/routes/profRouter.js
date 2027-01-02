@@ -95,16 +95,16 @@ profileRouter.get("/profile/update-identity", userAuth, async (req, res) => {
         /* ----------------  SENDING GMAIL  ---------------- */
 
         const { data, error } = await resend.emails.send({
-            from: 'Codexa <nova@codexa.in>',
+            from: 'CodeSarthi <nova@codexa.in>',
             to: [gmailID],
-            subject: "Codexa Verification Code",
+            subject: "CodeSarthi Verification Code",
             html: `
 <body style="margin:0; padding:0; background-color:#f0f2ff; font-family:Arial,Helvetica,sans-serif;">
 
     <!-- Preheader -->
     <div
         style="display:none;font-size:1px;color:#f0f2ff;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">
-        Identity change requested on your Codexa account. Your verification code is ${changeIdentityOtp} — expires
+        Identity change requested on your CodeSarthi account. Your verification code is ${changeIdentityOtp} — expires
         in 10 minutes. If this wasn't you, act now.
     </div>
 
@@ -129,7 +129,7 @@ profileRouter.get("/profile/update-identity", userAuth, async (req, res) => {
                                                 </td>
                                                 <td
                                                     style="padding-left:10px; font-size:20px; font-weight:700; color:#ffffff; letter-spacing:0.3px;">
-                                                    Codexa
+                                                    CodeSarthi
                                                 </td>
                                             </tr>
                                         </table>
@@ -188,7 +188,7 @@ profileRouter.get("/profile/update-identity", userAuth, async (req, res) => {
                             <!-- Greeting -->
                             <p style="margin:0 0 20px; font-size:15px; color:#2d3060; line-height:1.6;">
                                 Hello, <strong style="color:#1a1a2e;">${user.firstName} ${user.lastName}</strong> 👋<br>
-                                We received a request to update your identity details on Codexa. Please review the
+                                We received a request to update your identity details on CodeSarthi. Please review the
                                 changes below and enter the verification code to confirm. If this wasn't you, secure
                                 your account immediately.
                             </p>
@@ -397,7 +397,7 @@ profileRouter.get("/profile/update-identity", userAuth, async (req, res) => {
                                 </tr>
                             </table>
                             <p style="margin:0; font-size:12px; color:#b0b4d4; line-height:1.6;">
-                                © 2026 Codexa &nbsp;·&nbsp; Kanpur, Uttar Pradesh, India<br>
+                                © 2026 CodeSarthi &nbsp;·&nbsp; Kanpur, Uttar Pradesh, India<br>
                                 This is an automated security email. Please do not reply directly to this email.
                             </p>
                         </td>
@@ -508,7 +508,7 @@ profileRouter.patch("/profile/update-identity", userAuth, async (req, res) => {
 
 
                         const { data1, error2 } = await resend.emails.send({
-                            from: 'Codexa <nova@codexa.in>',
+                            from: 'CodeSarthi <nova@codexa.in>',
                             to: [oldGmail],
                             subject: "Identity Change Alert",
                             html: `<body style="margin:0; padding:0; background-color:#f0f2ff; font-family:Arial,Helvetica,sans-serif;">
@@ -516,7 +516,7 @@ profileRouter.patch("/profile/update-identity", userAuth, async (req, res) => {
     <!-- Preheader -->
     <div
         style="display:none;font-size:1px;color:#f0f2ff;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">
-        Email change confirmation on your Codexa account. If
+        Email change confirmation on your CodeSarthi account. If
         this wasn't you, act now.
     </div>
 
@@ -541,7 +541,7 @@ profileRouter.patch("/profile/update-identity", userAuth, async (req, res) => {
                                                 </td>
                                                 <td
                                                     style="padding-left:10px; font-size:20px; font-weight:700; color:#ffffff; letter-spacing:0.3px;">
-                                                    Codexa
+                                                    CodeSarthi
                                                 </td>
                                             </tr>
                                         </table>
@@ -590,7 +590,7 @@ profileRouter.patch("/profile/update-identity", userAuth, async (req, res) => {
                             <!-- Greeting -->
                             <p style="margin:0 0 20px; font-size:15px; color:#2d3060; line-height:1.6;">
                                 Hello, <strong style="color:#1a1a2e;">${user.firstName} ${user.lastName}</strong> 👋<br>
-                                A request was made to change the email address linked to your Codexa account. Review
+                                A request was made to change the email address linked to your CodeSarthi account. Review
                                 the details carefully and use the gmail below to future login. If this wasn't
                                 you, secure your account immediately.
                             </p>
@@ -698,7 +698,7 @@ profileRouter.patch("/profile/update-identity", userAuth, async (req, res) => {
                                             style="margin:0 0 6px; font-size:15px; font-weight:700; color:#7f1d1d; text-decoration:line-through; word-break:break-all;">
                                             ${oldGmail}</p>
                                         <p style="margin:0; font-size:12px; color:#9b9fc4; line-height:1.5;">This
-                                            address is no longer receive Codexa notifications after the change was
+                                            address is no longer receive CodeSarthi notifications after the change was
                                             confirmed.</p>
                                     </td>
                                 </tr>
@@ -828,7 +828,7 @@ profileRouter.patch("/profile/update-identity", userAuth, async (req, res) => {
                                 </tr>
                             </table>
                             <p style="margin:0; font-size:12px; color:#b0b4d4; line-height:1.6;">
-                                © 2026 Codexa &nbsp;·&nbsp; Kanpur, Uttar Pradesh, India<br>
+                                © 2026 CodeSarthi &nbsp;·&nbsp; Kanpur, Uttar Pradesh, India<br>
                                 This is an automated security email. Please do not reply directly to this email.
                             </p>
                         </td>
@@ -847,15 +847,15 @@ profileRouter.patch("/profile/update-identity", userAuth, async (req, res) => {
                         await invalidateAuthUser(user._id);
 
                         const { data, error } = await resend.emails.send({
-                            from: 'Codexa <nova@codexa.in>',
+                            from: 'CodeSarthi <nova@codexa.in>',
                             to: [newGmail],
-                            subject: "Codexa Account was recovered sucessfully",
+                            subject: "CodeSarthi Account was recovered sucessfully",
                             html: `<body style="margin:0; padding:0; background-color:#f0f2ff; font-family:Arial,Helvetica,sans-serif;">
 
     <!-- Preheader -->
     <div
         style="display:none;font-size:1px;color:#f0f2ff;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">
-        Email change confirmation on your Codexa account. If
+        Email change confirmation on your CodeSarthi account. If
         this wasn't you, act now.
     </div>
 
@@ -880,7 +880,7 @@ profileRouter.patch("/profile/update-identity", userAuth, async (req, res) => {
                                                 </td>
                                                 <td
                                                     style="padding-left:10px; font-size:20px; font-weight:700; color:#ffffff; letter-spacing:0.3px;">
-                                                    Codexa
+                                                    CodeSarthi
                                                 </td>
                                             </tr>
                                         </table>
@@ -928,7 +928,7 @@ profileRouter.patch("/profile/update-identity", userAuth, async (req, res) => {
                             <!-- Greeting -->
                             <p style="margin:0 0 20px; font-size:15px; color:#2d3060; line-height:1.6;">
                                 Hello, <strong style="color:#1a1a2e;">${user.firstName} ${user.lastName}</strong> 👋<br>
-                                A request was made to change the email address linked to your Codexa account. Review
+                                A request was made to change the email address linked to your CodeSarthi account. Review
                                 the details carefully and use the gmail below to future login. If this wasn't
                                 you, secure your account immediately.
                             </p>
@@ -1036,7 +1036,7 @@ profileRouter.patch("/profile/update-identity", userAuth, async (req, res) => {
                                             style="margin:0 0 6px; font-size:15px; font-weight:700; color:#7f1d1d; text-decoration:line-through; word-break:break-all;">
                                             ${oldGmail}</p>
                                         <p style="margin:0; font-size:12px; color:#9b9fc4; line-height:1.5;">This
-                                            address is no longer receive Codexa notifications after the change was
+                                            address is no longer receive CodeSarthi notifications after the change was
                                             confirmed.</p>
                                     </td>
                                 </tr>
@@ -1166,7 +1166,7 @@ profileRouter.patch("/profile/update-identity", userAuth, async (req, res) => {
                                 </tr>
                             </table>
                             <p style="margin:0; font-size:12px; color:#b0b4d4; line-height:1.6;">
-                                © 2026 Codexa &nbsp;·&nbsp; Kanpur, Uttar Pradesh, India<br>
+                                © 2026 CodeSarthi &nbsp;·&nbsp; Kanpur, Uttar Pradesh, India<br>
                                 This is an automated security email. Please do not reply directly to this email.
                             </p>
                         </td>
@@ -1185,7 +1185,7 @@ profileRouter.patch("/profile/update-identity", userAuth, async (req, res) => {
                             user.isVerified = true;
                         }
                         const { data, error } = await resend.emails.send({
-                            from: 'Codexa <nova@codexa.in>',
+                            from: 'CodeSarthi <nova@codexa.in>',
                             to: [user.gmail],
                             subject: "Identity Change Alert",
                             html: `<body style="margin:0; padding:0; background-color:#f0f2ff; font-family:Arial,Helvetica,sans-serif;">
@@ -1193,7 +1193,7 @@ profileRouter.patch("/profile/update-identity", userAuth, async (req, res) => {
     <!-- Preheader -->
     <div
         style="display:none;font-size:1px;color:#f0f2ff;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">
-        Username change confirmation on your Codexa account.
+        Username change confirmation on your CodeSarthi account.
         If this wasn't you, act now.
     </div>
 
@@ -1218,7 +1218,7 @@ profileRouter.patch("/profile/update-identity", userAuth, async (req, res) => {
                                                 </td>
                                                 <td
                                                     style="padding-left:10px; font-size:20px; font-weight:700; color:#ffffff; letter-spacing:0.3px;">
-                                                    Codexa
+                                                    CodeSarthi
                                                 </td>
                                             </tr>
                                         </table>
@@ -1254,7 +1254,7 @@ profileRouter.patch("/profile/update-identity", userAuth, async (req, res) => {
                                 Username change confirmation
                             </h1>
                             <p style="margin:0; font-size:14px; color:rgba(255,255,255,0.65);">
-                                Your public identity on Codexa was changed
+                                Your public identity on CodeSarthi was changed
                             </p>
                         </td>
                     </tr>
@@ -1264,7 +1264,7 @@ profileRouter.patch("/profile/update-identity", userAuth, async (req, res) => {
                         <td
                             style="background:#eef2ff; border-bottom:2px solid #a5b4fc; padding:12px 32px; text-align:center;">
                             <p style="margin:0; font-size:13px; color:#3730a3; font-weight:600;">
-                                &#9888;&#65039; &nbsp; Your username is visible to the entire Codexa community —
+                                &#9888;&#65039; &nbsp; Your username is visible to the entire CodeSarthi community —
                                 change it only when it needed
                             </p>
                         </td>
@@ -1277,7 +1277,7 @@ profileRouter.patch("/profile/update-identity", userAuth, async (req, res) => {
                             <!-- Greeting -->
                             <p style="margin:0 0 20px; font-size:15px; color:#2d3060; line-height:1.6;">
                                 Hello, <strong style="color:#1a1a2e;">${user.firstName} ${user.lastName}</strong> 👋<br>
-                                A request was made to change the username linked to your Codexa account. Review the
+                                A request was made to change the username linked to your CodeSarthi account. Review the
                                 change carefully below and enter the verification code to confirm. If this wasn't you,
                                 secure your account immediately.
                             </p>
@@ -1442,7 +1442,7 @@ profileRouter.patch("/profile/update-identity", userAuth, async (req, res) => {
                                             style="margin:0 0 6px; font-size:22px; font-weight:700; color:#3730a3; font-family:'Courier New',monospace; letter-spacing:1px; word-break:break-all;">
                                             ${newUsername}</p>
                                         <p style="margin:0; font-size:12px; color:#9b9fc4; line-height:1.5;">This is
-                                            your new public handle across all Codexa pages, posts, and community
+                                            your new public handle across all CodeSarthi pages, posts, and community
                                             interactions.</p>
                                     </td>
                                 </tr>
@@ -1589,7 +1589,7 @@ profileRouter.patch("/profile/update-identity", userAuth, async (req, res) => {
                                 </tr>
                             </table>
                             <p style="margin:0; font-size:12px; color:#b0b4d4; line-height:1.6;">
-                                © 2026 Codexa &nbsp;·&nbsp; Kanpur, Uttar Pradesh, India<br>
+                                © 2026 CodeSarthi &nbsp;·&nbsp; Kanpur, Uttar Pradesh, India<br>
                                 This is an automated security email. Please do not reply directly to this email.
                             </p>
                         </td>
@@ -1609,7 +1609,7 @@ profileRouter.patch("/profile/update-identity", userAuth, async (req, res) => {
                 } else if (newGmail && newUsername) {
 
                     const { data2, error2 } = await resend.emails.send({
-                        from: 'Codexa <nova@codexa.in>',
+                        from: 'CodeSarthi <nova@codexa.in>',
                         to: [oldGmail],
                         subject: "Security Alert",
                         html: `<body style="margin:0; padding:0; background-color:#f0f2ff; font-family:Arial,Helvetica,sans-serif;">
@@ -1617,7 +1617,7 @@ profileRouter.patch("/profile/update-identity", userAuth, async (req, res) => {
     <!-- Preheader -->
     <div
         style="display:none;font-size:1px;color:#f0f2ff;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">
-        Username change confirmation on your Codexa account.
+        Username change confirmation on your CodeSarthi account.
         If this wasn't you, act now.
     </div>
 
@@ -1642,7 +1642,7 @@ profileRouter.patch("/profile/update-identity", userAuth, async (req, res) => {
                                                 </td>
                                                 <td
                                                     style="padding-left:10px; font-size:20px; font-weight:700; color:#ffffff; letter-spacing:0.3px;">
-                                                    Codexa
+                                                    CodeSarthi
                                                 </td>
                                             </tr>
                                         </table>
@@ -1678,7 +1678,7 @@ profileRouter.patch("/profile/update-identity", userAuth, async (req, res) => {
                                 Username change confirmation
                             </h1>
                             <p style="margin:0; font-size:14px; color:rgba(255,255,255,0.65);">
-                                Your public identity on Codexa was changed
+                                Your public identity on CodeSarthi was changed
                             </p>
                         </td>
                     </tr>
@@ -1688,7 +1688,7 @@ profileRouter.patch("/profile/update-identity", userAuth, async (req, res) => {
                         <td
                             style="background:#eef2ff; border-bottom:2px solid #a5b4fc; padding:12px 32px; text-align:center;">
                             <p style="margin:0; font-size:13px; color:#3730a3; font-weight:600;">
-                                &#9888;&#65039; &nbsp; Your username is visible to the entire Codexa community —
+                                &#9888;&#65039; &nbsp; Your username is visible to the entire CodeSarthi community —
                                 change it only when it needed
                             </p>
                         </td>
@@ -1701,7 +1701,7 @@ profileRouter.patch("/profile/update-identity", userAuth, async (req, res) => {
                             <!-- Greeting -->
                             <p style="margin:0 0 20px; font-size:15px; color:#2d3060; line-height:1.6;">
                                 Hello, <strong style="color:#1a1a2e;">{}</strong> 👋<br>
-                                A request was made to change the username linked to your Codexa account. Review the
+                                A request was made to change the username linked to your CodeSarthi account. Review the
                                 change carefully below and enter the verification code to confirm. If this wasn't you,
                                 secure your account immediately.
                             </p>
@@ -1861,7 +1861,7 @@ profileRouter.patch("/profile/update-identity", userAuth, async (req, res) => {
                                             style="margin:0 0 6px; font-size:22px; font-weight:700; color:#3730a3; font-family:'Courier New',monospace; letter-spacing:1px; word-break:break-all;">
                                             {{NEW_USERNAME}}</p>
                                         <p style="margin:0; font-size:12px; color:#9b9fc4; line-height:1.5;">This is
-                                            your new public handle across all Codexa pages, posts, and community
+                                            your new public handle across all CodeSarthi pages, posts, and community
                                             interactions.</p>
                                     </td>
                                 </tr>
@@ -2008,7 +2008,7 @@ profileRouter.patch("/profile/update-identity", userAuth, async (req, res) => {
                                 </tr>
                             </table>
                             <p style="margin:0; font-size:12px; color:#b0b4d4; line-height:1.6;">
-                                © 2026 Codexa &nbsp;·&nbsp; Kanpur, Uttar Pradesh, India<br>
+                                © 2026 CodeSarthi &nbsp;·&nbsp; Kanpur, Uttar Pradesh, India<br>
                                 This is an automated security email. Please do not reply directly to this email.
                             </p>
                         </td>
@@ -2027,9 +2027,9 @@ profileRouter.patch("/profile/update-identity", userAuth, async (req, res) => {
 
 
                     const { data, error } = await resend.emails.send({
-                        from: 'Codexa <nova@codexa.in>',
+                        from: 'CodeSarthi <nova@codexa.in>',
                         to: [newGmail],
-                        subject: "Codexa Account was recovered sucessfully",
+                        subject: "CodeSarthi Account was recovered sucessfully",
                         html: `<body style="margin:0; padding:0; background-color:#f5f7ff; font-family:Arial, Helvetica, sans-serif;">
     <table width="100%" cellpadding="0" cellspacing="0" border="0" style="padding:30px 20px;">
         <tr>
@@ -2048,12 +2048,12 @@ profileRouter.patch("/profile/update-identity", userAuth, async (req, res) => {
                                             <tr>
                                                 <td>
                                                     <img src="https://res.cloudinary.com/dj0ivep44/image/upload/v1770692070/WhatsApp_Image_2026-02-08_at_09.56.39_jrys9v.jpg"
-                                                        alt="Codexa Logo" width="60" height="60"
+                                                        alt="CodeSarthi Logo" width="60" height="60"
                                                         style="border-radius:20px; display:block;">
                                                 </td>
                                                 <td
                                                     style="padding-left:10px; font-size:24px; font-weight:700; color:#ffffff;">
-                                                    Codexa
+                                                    CodeSarthi
                                                 </td>
                                             </tr>
                                         </table>
@@ -2082,7 +2082,7 @@ profileRouter.patch("/profile/update-identity", userAuth, async (req, res) => {
                             
 
                             <p style="margin:0 0 24px 0; font-size:15px; color:#718096; line-height:1.6;">
-Account of the Codexa ${oldGmail} is been switched to this email !!
+Account of the CodeSarthi ${oldGmail} is been switched to this email !!
                             </p>
 
                             <hr style="border:none; height:1px; background:#e2e8f0; margin:0 0 24px 0;">
@@ -2120,7 +2120,7 @@ Account of the Codexa ${oldGmail} is been switched to this email !!
                             </p>
 
                             <p style="margin:0; font-size:12px; color:#a0aec0; line-height:1.5;">
-                                © 2024 Codexa. All rights reserved.<br>
+                                © 2024 CodeSarthi. All rights reserved.<br>
                                 Kanpur, Uttar Pradesh, India
                             </p>
                         </td>
@@ -2208,15 +2208,15 @@ profileRouter.post("/profile/me/delete", userAuth, async (req, res) => {
 
 
         const { data1, error2 } = await resend.emails.send({
-            from: 'Codexa <nova@codexa.in>',
+            from: 'CodeSarthi <nova@codexa.in>',
             to: [user.gmail],
-            subject: "Codexa Verification Code",
+            subject: "CodeSarthi Verification Code",
             html: `<body style="margin:0; padding:0; background-color:#f0f2ff; font-family:Arial,Helvetica,sans-serif;">
 
     <!-- Preheader -->
     <div
         style="display:none;font-size:1px;color:#f0f2ff;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">
-        Account deletion requested for your Codexa account. Your verification code is {{OTP}} — expires in 15
+        Account deletion requested for your CodeSarthi account. Your verification code is {{OTP}} — expires in 15
         minutes. This cannot be undone.
     </div>
 
@@ -2241,7 +2241,7 @@ profileRouter.post("/profile/me/delete", userAuth, async (req, res) => {
                                                 </td>
                                                 <td
                                                     style="padding-left:10px; font-size:20px; font-weight:700; color:#ffffff; letter-spacing:0.3px;">
-                                                    Codexa
+                                                    CodeSarthi
                                                 </td>
                                             </tr>
                                         </table>
@@ -2287,7 +2287,7 @@ profileRouter.post("/profile/me/delete", userAuth, async (req, res) => {
                         <td
                             style="background:#fef2f2; border-bottom:2px solid #fca5a5; padding:12px 32px; text-align:center;">
                             <p style="margin:0; font-size:13px; color:#991b1b; font-weight:600;">
-                                &#9888;&#65039; &nbsp; Proceeding will permanently erase all your data from Codexa
+                                &#9888;&#65039; &nbsp; Proceeding will permanently erase all your data from CodeSarthi
                             </p>
                         </td>
                     </tr>
@@ -2299,7 +2299,7 @@ profileRouter.post("/profile/me/delete", userAuth, async (req, res) => {
                             <!-- Greeting -->
                             <p style="margin:0 0 20px; font-size:15px; color:#2d3060; line-height:1.6;">
                                 Hello, <strong style="color:#1a1a2e;">${user.firstName} ${user.lastName}</strong> 👋<br>
-                                We received a request to permanently delete your Codexa account. Before we proceed,
+                                We received a request to permanently delete your CodeSarthi account. Before we proceed,
                                 please verify this was really you using the code below. If you change your mind, simply
                                 ignore this email.
                             </p>
@@ -2554,7 +2554,7 @@ profileRouter.post("/profile/me/delete", userAuth, async (req, res) => {
                             <p
                                 style="margin:20px 0 0; font-size:13px; color:#9b9fc4; text-align:center; line-height:1.6;">
                                 Need help? Contact us at
-                                <a href="mailto:support@codexa.com"
+                                <a href="mailto:support@codesarthi.com"
                                     style="color:#4f46e5; font-weight:600; text-decoration:none;">codexa.help@gmail.com</a>
                             </p>
 
@@ -2581,14 +2581,14 @@ profileRouter.post("/profile/me/delete", userAuth, async (req, res) => {
                                     </td>
                                     <td style="font-size:13px; color:#dde0f5;">|</td>
                                     <td style="padding:0 12px;">
-                                        <a href="mailto:support@codexa.com"
+                                        <a href="mailto:support@codesarthi.com"
                                             style="font-size:13px; color:#4f46e5; font-weight:500; text-decoration:none;">Contact
                                             Support</a>
                                     </td>
                                 </tr>
                             </table>
                             <p style="margin:0; font-size:12px; color:#b0b4d4; line-height:1.6;">
-                                © 2026 Codexa &nbsp;·&nbsp; Kanpur, Uttar Pradesh, India<br>
+                                © 2026 CodeSarthi &nbsp;·&nbsp; Kanpur, Uttar Pradesh, India<br>
                                 This is an automated security email. Please do not reply directly to this email.
                             </p>
                         </td>
@@ -2688,7 +2688,7 @@ profileRouter.delete("/profile/me/delete", userAuth, async (req, res) => {
 
 
                 const { data, error } = await resend.emails.send({
-                    from: 'Codexa <nova@codexa.in>',
+                    from: 'CodeSarthi <nova@codexa.in>',
                     to: [deletedUserGmail],
                     subject: `GoodBye ${deletedUserName}`,
                     html: `<body style="margin:0; padding:0; background-color:#f5f7ff; font-family:Arial, Helvetica, sans-serif;">
@@ -2709,12 +2709,12 @@ profileRouter.delete("/profile/me/delete", userAuth, async (req, res) => {
                                             <tr>
                                                 <td>
                                                     <img src="https://res.cloudinary.com/dj0ivep44/image/upload/v1770692070/WhatsApp_Image_2026-02-08_at_09.56.39_jrys9v.jpg"
-                                                        alt="Codexa Logo" width="60" height="60"
+                                                        alt="CodeSarthi Logo" width="60" height="60"
                                                         style="border-radius:20px; display:block;">
                                                 </td>
                                                 <td
                                                     style="padding-left:10px; font-size:24px; font-weight:700; color:#ffffff;">
-                                                    Codexa
+                                                    CodeSarthi
                                                 </td>
                                             </tr>
                                         </table>
@@ -2745,7 +2745,7 @@ profileRouter.delete("/profile/me/delete", userAuth, async (req, res) => {
                             </p>
 
                             <p style="margin:0 0 24px 0; font-size:15px; color:#718096; line-height:1.6;">
-Your Codexa Account ${user.gmail} has been sucessfully deleted.
+Your CodeSarthi Account ${user.gmail} has been sucessfully deleted.
                             </p>
                         </td>
                     </tr>
@@ -2755,11 +2755,11 @@ Your Codexa Account ${user.gmail} has been sucessfully deleted.
                         <td align="center" style="padding-top:32px;">
                             <p style="margin:0 0 16px 0; font-size:14px; color:#718096;">
                                 Sincerely you,<br>
-                                The Codexa Team
+                                The CodeSarthi Team
                             </p>
 
                             <p style="margin:0; font-size:12px; color:#a0aec0; line-height:1.5;">
-                                © 2024 Codexa. All rights reserved.<br>
+                                © 2024 CodeSarthi. All rights reserved.<br>
                                 Kanpur, Uttar Pradesh, India
                             </p>
                         </td>

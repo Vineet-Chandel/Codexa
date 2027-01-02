@@ -105,9 +105,9 @@ router.post("/newsletter/subscribe", async (req, res) => {
 
 
         const { data, error } = await resend.emails.send({
-            from: 'Codexa <zenith@codexa.in>',
+            from: 'CodeSarthi <zenith@codexa.in>',
             to: [normalizedEmail],
-            subject: "Welcome to Codexa",
+            subject: "Welcome to CodeSarthi",
             html: `<body
     style="margin: 0; padding: 0; width: 100% !important; background-color: #f4f4f7; font-family: 'Sora', Arial, sans-serif; -webkit-font-smoothing: antialiased; -ms-text-size-adjust: 100%; -webkit-text-size-adjust: 100%;">
 
@@ -141,11 +141,11 @@ router.post("/newsletter/subscribe", async (req, res) => {
                                                         <img src="https://res.cloudinary.com/dggoaxqxl/image/upload/q_auto/f_auto/v1776693732/image_wxefat.png"
                                                             width="32" height="32"
                                                             style="display: block; border-radius: 8px; border: 0;"
-                                                            alt="Codexa Logo" />
+                                                            alt="CodeSarthi Logo" />
                                                     </td>
                                                     <td valign="middle"
                                                         style="padding-left: 10px; font-family: 'Sora', Arial, sans-serif; font-size: 18px; font-weight: 700; color: #ffffff; letter-spacing: 0.5px; line-height: 32px;">
-                                                        Codexa
+                                                        CodeSarthi
                                                     </td>
                                                 </tr>
                                         </a>
@@ -234,16 +234,16 @@ router.post("/newsletter/subscribe", async (req, res) => {
 
                 <h1
                     style="font-family: 'Sora', Arial, sans-serif; font-size: 26px; font-weight: 800; color: #0f0e1a; line-height: 1.3; margin: 0 0 12px 0; letter-spacing: -0.5px;">
-                    Welcome to Codexa, <span style="color: #4f46e5;">!</span> 🎉<br />
+                    Welcome to CodeSarthi, <span style="color: #4f46e5;">!</span> 🎉<br />
 
                 </h1>
 
                 <p
                     style="font-family: 'Sora', Arial, sans-serif; font-size: 14px; color: #6b7280; line-height: 1.7; margin: 0 0 32px 0;">
-                    Welcome to <strong style="color: #4f46e5; font-weight: 600;">Codexa</strong> —
+                    Welcome to <strong style="color: #4f46e5; font-weight: 600;">CodeSarthi</strong> —
                     You’ll now receive updates about new developer tools, AI features,
                     resume builder upgrades, project collaboration tools, and community launches
-                    from Codexa.
+                    from CodeSarthi.
                 </p>
 
 
@@ -262,7 +262,7 @@ router.post("/newsletter/subscribe", async (req, res) => {
                             </p>
                             <p
                                 style="font-family: 'Sora', Arial, sans-serif; font-size: 12px; color: #7c3aed; font-weight: 700; margin: 0;">
-                                — Team Codexa</p>
+                                — Team CodeSarthi</p>
                         </td>
                     </tr>
                 </table>
@@ -282,7 +282,7 @@ router.post("/newsletter/subscribe", async (req, res) => {
                                         <p
                                             style="font-family: 'Sora', Arial, sans-serif; font-size: 12.5px; color: #78350f; line-height: 1.6; margin: 0;">
                                             <strong style="font-weight: 700;">Keep your account
-                                                safe:</strong> Codexa will never request credentials or
+                                                safe:</strong> CodeSarthi will never request credentials or
                                             account passwords via email or platform chats. Ensure you enable
                                             two-factor authentication in your account profile metrics for
                                             optimized data security.
@@ -309,11 +309,11 @@ router.post("/newsletter/subscribe", async (req, res) => {
                             <td valign="middle" style="padding: 0; margin: 0; line-height: 0;">
                                 <img src="https://res.cloudinary.com/dggoaxqxl/image/upload/q_auto/f_auto/v1776693732/image_wxefat.png"
                                     width="26" height="26" style="display: block; border-radius: 6px; border: 0;"
-                                    alt="Codexa Mini Icon" />
+                                    alt="CodeSarthi Mini Icon" />
                             </td>
                             <td valign="middle"
                                 style="padding-left: 8px; font-family: 'Sora', Arial, sans-serif; font-size: 14px; font-weight: 700; color: rgba(255, 255, 255, 0.7); letter-spacing: 0.3px;">
-                                Codexa
+                                CodeSarthi
                             </td>
 
                         </tr>
@@ -374,7 +374,7 @@ router.post("/newsletter/subscribe", async (req, res) => {
                 <!-- Legal Disclaimer & Regional Data Segment Block -->
                 <p
                     style="font-family: 'Sora', Arial, sans-serif; font-size: 11.5px; color: rgba(255, 255, 255, 0.3); line-height: 1.7; margin: 0;">
-                    © 2026 Codexa &nbsp;·&nbsp; Kanpur, Uttar Pradesh, India<br />
+                    © 2026 CodeSarthi &nbsp;·&nbsp; Kanpur, Uttar Pradesh, India<br />
                     This is an automated system dispatch. Please do not reply directly to this mail account.
                 </p>
 

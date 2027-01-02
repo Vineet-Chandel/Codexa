@@ -63,7 +63,7 @@ const DUMMY_ACTIVITY_FEED = [
     {
         id: "act-1",
         icon: "alert",
-        text: "2 PR verification checks passed in codexa-api.",
+        text: "2 PR verification checks passed in codesarthi-api.",
         time: "Just now",
     },
     {
@@ -118,7 +118,7 @@ const ACTIVITY_ICONS = {
 };
 
 /**
- * Static, non-interactive replica of Codexa's MainDashboard for hero presentation.
+ * Static, non-interactive replica of CodeSarthi's MainDashboard for hero presentation.
  * Uses strictly dummy data with zero network requests, Redux hooks, or focusable controls.
  */
 const HeroDashboardPreview = () => {
@@ -129,7 +129,7 @@ const HeroDashboardPreview = () => {
             aria-hidden="true"
             className="w-full h-full bg-[#09090b] text-white font-sans select-none pointer-events-none flex flex-col overflow-hidden"
         >
-            {/* Top App Chrome (matches Codexa's real dashboard shell) */}
+            {/* Top App Chrome (matches CodeSarthi's real dashboard shell) */}
             <div className="shrink-0 flex items-center justify-between gap-3 px-3.5 sm:px-5 py-2.5 sm:py-3 border-b border-white/[0.06] bg-[#0b0b0e]">
                 <div className="inline-flex items-center gap-2 rounded-lg bg-white text-black px-2.5 py-1 text-[11px] sm:text-xs font-semibold shadow-sm">
                     <PanelLeft className="w-3.5 h-3.5 shrink-0" strokeWidth={2.2} />

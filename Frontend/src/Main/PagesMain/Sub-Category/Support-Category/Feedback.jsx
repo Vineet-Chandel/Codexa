@@ -295,7 +295,7 @@ function Step4({ name, onNameChange, email, onEmailChange, source, onSourceChang
             </div>
 
             <div className="mb-10">
-                <label className={TW.fieldLabel}>How did you hear about Codexa? <span className="text-white/20 font-normal ml-1">(optional)</span></label>
+                <label className={TW.fieldLabel}>How did you hear about CodeSarthi? <span className="text-white/20 font-normal ml-1">(optional)</span></label>
                 <CustomSelect
                     value={source}
                     onChange={e => onSourceChange(e.target.value)}
@@ -333,7 +333,7 @@ function Scenery() {
             {bgImage && (
                 <img
                     src={bgImage}
-                    alt="Codexa"
+                    alt="CodeSarthi"
                     className="absolute inset-0 w-full h-full object-cover opacity-80 animate-in fade-in duration-1000"
                 />
             )}
@@ -346,7 +346,7 @@ function Scenery() {
                     <div className="w-14 h-14 rounded-2xl flex items-center justify-center shadow-2xl overflow-hidden backdrop-blur-sm p-2 text-white">
                         <CodexaMark className="w-full h-full" />
                     </div>
-                    <h2 className="text-[36px] font-bold text-white tracking-tight leading-none">Codexa</h2>
+                    <h2 className="text-[36px] font-bold text-white tracking-tight leading-none">CodeSarthi</h2>
                 </div>
 
             </div>
@@ -364,7 +364,7 @@ function SuccessScreen({ onReset }) {
                 Feedback received.
             </h2>
             <p className="text-[16px] text-white/50 leading-relaxed max-w-[380px] mx-auto mb-10 font-medium">
-                Thank you for helping us improve. Your insights directly shape the future of Codexa.
+                Thank you for helping us improve. Your insights directly shape the future of CodeSarthi.
             </p>
             <button
                 onClick={onReset}
@@ -505,7 +505,7 @@ const Feedback = () => {
                             Feedback.
                         </h1>
                         <p className="text-[18px] text-white/50 font-medium leading-relaxed max-w-[500px]">
-                            Your input directly shapes the future of Codexa. Help us build the ultimate platform for developers.
+                            Your input directly shapes the future of CodeSarthi. Help us build the ultimate platform for developers.
                         </p>
                     </div>
 

@@ -26,7 +26,7 @@ const TodayAndBeyondSection = () => {
       </h2>
 
       <p className="text-lg sm:text-xl text-theme-text-muted max-w-2xl mx-auto leading-relaxed font-light mb-16">
-        Codexa is continuing toward one singular standard: to become the most reliable source of truth for what engineering teams are actually building.
+        CodeSarthi is continuing toward one singular standard: to become the most reliable source of truth for what engineering teams are actually building.
       </p>
 
       {/* Floating Vision Horizon (Borderless, Typographic) */}

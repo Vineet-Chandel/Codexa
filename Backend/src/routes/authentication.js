@@ -100,7 +100,7 @@ function sanitizeSuggestedUsername(raw) {
 function splitDisplayName(fullName, fallbackLogin) {
     const cleaned = String(fullName || "").trim();
     if (!cleaned) {
-        const base = String(fallbackLogin || "Codexa").trim() || "Codexa";
+        const base = String(fallbackLogin || "CodeSarthi").trim() || "CodeSarthi";
         return { firstName: base.slice(0, 50), lastName: "Builder" };
     }
     const parts = cleaned.split(/\s+/).filter(Boolean);
@@ -794,12 +794,12 @@ authRouter.post("/auth/signup", authAttemptLimiter, async (req, res) => {
         if (resend) {
             resend.emails
                 .send({
-                    from: "Codexa <astra@codexa.in>",
+                    from: "CodeSarthi <astra@codexa.in>",
                     to: [savedUser.gmail],
-                    subject: "Welcome to Codexa",
+                    subject: "Welcome to CodeSarthi",
                     html: `<body style="margin:0;padding:32px;background:#0a0a0c;color:#f4f4f5;font-family:Arial,Helvetica,sans-serif;">
                         <div style="max-width:520px;margin:0 auto;background:#111114;border:1px solid #27272a;border-radius:16px;padding:32px;">
-                            <h1 style="margin:0 0 12px;font-size:24px;color:#fff;">Welcome to Codexa, ${escapeHtml(savedUser.firstName)}</h1>
+                            <h1 style="margin:0 0 12px;font-size:24px;color:#fff;">Welcome to CodeSarthi, ${escapeHtml(savedUser.firstName)}</h1>
                             <p style="margin:0 0 20px;font-size:14px;line-height:1.6;color:#a1a1aa;">
                                 Your developer workspace is ready. Connect GitHub, map your repositories, manage sprint issues, and collaborate with Shastra AI in one place.
                             </p>
@@ -973,13 +973,13 @@ authRouter.get("/auth/verify-email", userAuth, async (req, res) => {
         }
 
         const { error } = await resend.emails.send({
-            from: "Codexa <astra@codexa.in>",
+            from: "CodeSarthi <astra@codexa.in>",
             to: [userGmail],
             subject: "Your Verification Code",
             html: `<body style="margin:0;padding:32px;background:#f0f2ff;font-family:Arial,Helvetica,sans-serif;">
                 <div style="max-width:520px;margin:0 auto;background:#ffffff;border:1px solid #dde0f5;border-radius:16px;padding:32px;">
                     <h1 style="margin:0 0 8px;font-size:22px;color:#1a1a2e;">Verify your email address</h1>
-                    <p style="margin:0 0 20px;font-size:14px;color:#52525b;">Hello ${escapeHtml(firstName)} ${escapeHtml(lastName)}, use the code below to verify your Codexa account.</p>
+                    <p style="margin:0 0 20px;font-size:14px;color:#52525b;">Hello ${escapeHtml(firstName)} ${escapeHtml(lastName)}, use the code below to verify your CodeSarthi account.</p>
                     <div style="background:#1a1a2e;border-radius:12px;padding:20px;text-align:center;font-size:28px;font-weight:700;letter-spacing:8px;color:#ffffff;">${otp}</div>
                     <p style="margin:16px 0 0;font-size:13px;color:#ef4444;font-weight:600;text-align:center;">This code expires in 5 minutes.</p>
                 </div>
@@ -1064,13 +1064,13 @@ authRouter.post("/auth/verify-email", userAuth, async (req, res) => {
         if (resend) {
             resend.emails
                 .send({
-                    from: "Codexa <astra@codexa.in>",
+                    from: "CodeSarthi <astra@codexa.in>",
                     to: [userGmail],
                     subject: "Your Email Verification Status",
                     html: `<body style="margin:0;padding:32px;background:#f0f2ff;font-family:Arial,Helvetica,sans-serif;">
                         <div style="max-width:520px;margin:0 auto;background:#ffffff;border:1px solid #dde0f5;border-radius:16px;padding:32px;">
                             <h1 style="margin:0 0 8px;font-size:22px;color:#0f6e56;">Email verified successfully</h1>
-                            <p style="margin:0;font-size:14px;color:#3f3f46;">Hi ${escapeHtml(targetUser.firstName)}, your Codexa account (@${escapeHtml(targetUser.username)}) is now verified.</p>
+                            <p style="margin:0;font-size:14px;color:#3f3f46;">Hi ${escapeHtml(targetUser.firstName)}, your CodeSarthi account (@${escapeHtml(targetUser.username)}) is now verified.</p>
                         </div>
                     </body>`,
                 })

@@ -36,7 +36,7 @@ const Hero = () => {
     const reduxUser = useSelector((state) => state.user?.user);
     const initialUser = extractProfileUser(reduxUser);
 
-    const [ctaData, setCtaData] = useState(initialUser ? "Open Codexa" : "Sign Up");
+    const [ctaData, setCtaData] = useState(initialUser ? "Open CodeSarthi" : "Sign Up");
     const [currentUser, setCurrentUser] = useState(initialUser);
     useEffect(() => {
         const controller = new AbortController();
@@ -53,7 +53,7 @@ const Hero = () => {
 
                 if (res.data?.success) {
                     const profile = extractProfileUser(res.data);
-                    setCtaData("Open Codexa");
+                    setCtaData("Open CodeSarthi");
                     setCurrentUser(profile);
                     dispatch(addUser(res.data));
                 } else {
@@ -120,7 +120,7 @@ const Hero = () => {
 
 
             <div className="relative w-full overflow-x-clip bg-black bg-[linear-gradient(rgba(255,255,255,.09)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.09)_1px,transparent_1px)] bg-[size:90px_90px]">
-                <Main2 ctaData={ctaData} user={currentUser} />
+                <Main2 ctaData={ctaData} user={currentUser} preloaderDone={!loading} />
 
                 <ContentFirst />
 
@@ -147,14 +147,14 @@ const Hero = () => {
                 <Footer user={currentUser} />
 
                 <section
-                    aria-label="Codexa"
+                    aria-label="CodeSarthi"
                     className="w-full bg-transparent px-2 sm:px-4 pt-6 sm:pt-10 pb-8 sm:pb-12 flex items-center justify-center overflow-x-clip select-none"
                 >
-                    <div className="inline-flex items-baseline justify-center whitespace-nowrap text-white text-[clamp(3.5rem,27.2vw,36rem)] leading-none">
+                    <div className="inline-flex items-baseline justify-center whitespace-nowrap text-white text-[clamp(2.4rem,16.5vw,24rem)] leading-none">
                         <CodexaMark className="shrink-0 h-[0.84em] w-auto translate-y-[0.015em]" />
                         <span className="sr-only">C</span>
                         <span className="font-wordmark italic font-bold leading-none tracking-[-0.025em] ml-[0.03em] pb-[0.06em]">
-                            odexa
+                            odeSarthi
                         </span>
                     </div>
                 </section>

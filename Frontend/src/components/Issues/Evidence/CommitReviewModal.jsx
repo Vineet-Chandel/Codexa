@@ -64,7 +64,7 @@ const CommitReviewModal = ({ isOpen, onClose, selectedCommits, issueId, projectI
                             <h4 className="text-sm font-bold text-blue-400 mb-1">Contract Version Snapshot</h4>
                             <p className="text-xs text-theme-text-secondary">
                                 This evidence will be historically linked to <span className="font-bold text-theme-text-primary">Contract v{contractVersion}</span>. 
-                                Codexa will verify the changes exactly as requested in this version.
+                                CodeSarthi will verify the changes exactly as requested in this version.
                             </p>
                         </div>
                     </div>

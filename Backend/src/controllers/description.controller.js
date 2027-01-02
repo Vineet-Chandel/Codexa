@@ -13,7 +13,7 @@ async function generateDescription(req, res) {
     if (!title || typeof title !== 'string' || title.trim().length === 0) {
       return res.status(400).json({
         success: false,
-        error: "A title is required before Codexa can generate a description."
+        error: "A title is required before CodeSarthi can generate a description."
       });
     }
 
@@ -54,7 +54,7 @@ async function generateDescription(req, res) {
     // Call the Groq AI service
     const description = await generateDescriptionDraft(trimmedTitle, safeContext);
 
-    // Return the response following Codexa API conventions
+    // Return the response following CodeSarthi API conventions
     res.status(200).json({
       success: true,
       data: {

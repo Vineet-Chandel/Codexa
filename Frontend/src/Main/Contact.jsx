@@ -56,7 +56,7 @@ const MainCTAbutton2 = ({ ClassName = "" }) => {
                 </svg>
             </span>
 
-            <button className="border-white text-white border-b-[1.5px]  border-t-[1.5px] px-2  sm:px-4 py-[4px]  sm:py-[6.9px] ">About Codexa</button>
+            <button className="border-white text-white border-b-[1.5px]  border-t-[1.5px] px-2  sm:px-4 py-[4px]  sm:py-[6.9px] ">About CodeSarthi</button>
             <span className="text-white relative -left-[1px]">
                 <svg className='h-[33px] sm:h-[40px]' viewBox="0 0 15 40" xmlns="http://www.w3.org/2000/svg">
                     <path
@@ -236,7 +236,7 @@ const Contact = () => {
                     variants={itemVariants}
                     className="mt-8 max-w-[850px] text-lg leading-relaxed text-neutral-400 md:text-xl text-white"
                 >
-                    Codexa is an AI-powered developer ecosystem that unifies collaboration, career growth, and project management in a single platform. It helps developers communicate, build ATS-friendly resumes, prepare for interviews, and manage projects efficiently without relying on a dedicated project manager.
+                    CodeSarthi is an AI-powered developer ecosystem that unifies collaboration, career growth, and project management in a single platform. It helps developers communicate, build ATS-friendly resumes, prepare for interviews, and manage projects efficiently without relying on a dedicated project manager.
                 </motion.p>
 
                 {/* CTA buttons */}

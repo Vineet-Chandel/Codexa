@@ -46,7 +46,7 @@ import {
 } from "lucide-react";
 import { CodexaWordmark } from "@/components/CodexaBrand";
 
-// 42 icons mapped directly to real Codexa / CodeSarthi modules and stack
+// 42 icons mapped directly to real CodeSarthi modules and stack
 const CODEXA_NODES = [
     // Collaboration & DevConnect
     { key: "chat", Icon: MessageSquare, label: "Discussions & Chat" },
@@ -103,6 +103,13 @@ const CODEXA_NODES = [
     { key: "cloud", Icon: Cloud, label: "Media & Storage" },
 ];
 
+const SELECTION_CORNERS = [
+    "top-0 left-0 -translate-x-1/2 -translate-y-1/2",
+    "top-0 right-0 translate-x-1/2 -translate-y-1/2",
+    "bottom-0 left-0 -translate-x-1/2 translate-y-1/2",
+    "bottom-0 right-0 translate-x-1/2 translate-y-1/2",
+];
+
 const STAGE_WIDTH = 720;
 const STAGE_HEIGHT = 900;
 
@@ -110,7 +117,7 @@ const STAGE_HEIGHT = 900;
  * Builds 14 parallel, mathematically non-crossing sweeping Bezier strips
  * (translated along the shared curve normal so adjacent lanes keep >=42px
  * separation across the entire frame), carrying 3 upright rounded-square
- * icon boxes each (14 × 3 = 42 real Codexa icons) plus 4 framing tracks.
+ * icon boxes each (14 × 3 = 42 real CodeSarthi icons) plus 4 framing tracks.
  */
 function buildStripsAndBadges() {
     const laneCount = 14;
@@ -227,12 +234,12 @@ const CrediRight = () => {
     return (
         <aside
             ref={containerRef}
-            className="relative w-full h-full min-h-[260px] lg:min-h-screen bg-[#0a0a0c] text-white overflow-hidden flex flex-col justify-between p-7 sm:p-10 lg:p-12 select-none"
+            className="relative w-full h-full min-h-[260px] lg:min-h-screen bg-[#020203] text-white overflow-hidden flex flex-col justify-between p-7 sm:p-10 lg:p-12 select-none"
         >
             {/* Subtle radial depth wash */}
             <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_55%_at_30%_25%,rgba(255,255,255,0.038),transparent_72%)]"
+                className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_55%_at_30%_25%,rgba(255,255,255,0.014),transparent_72%)]"
             />
 
             {/* Strictly isolated stage containing SVG tracks + HTML rounded-square icon boxes */}
@@ -300,23 +307,35 @@ const CrediRight = () => {
                         ))}
                     </svg>
 
-                    {/* 42 upright square rounded-border icon nodes riding directly along parallel strips */}
-                    {badges.map(({ key, Icon, d, duration, delay, restPct, badgePeakOpacity, borderAlpha, iconBrightness }) => (
+                    {/* 42 upright blue selection-frame icon boxes with corner anchor squares */}
+                    {badges.map(({ key, Icon, d, duration, delay, restPct, badgePeakOpacity, iconBrightness }) => (
                         <div
                             key={key}
-                            className={`codexa-strip-badge absolute top-0 left-0 w-[32px] h-[32px] rounded-[9px] border bg-[#101116] ${iconBrightness} flex items-center justify-center shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_2px_8px_rgba(0,0,0,0.48)]`}
+                            className={`codexa-strip-badge absolute top-0 left-0 w-[32px] h-[32px] ${iconBrightness} flex items-center justify-center`}
                             style={{
-                                borderColor: `rgba(255,255,255,${borderAlpha})`,
                                 offsetPath: `path("${d}")`,
                                 offsetRotate: "0deg",
                                 offsetAnchor: "50% 50%",
-                                "--codexa-rest": `${restPct}%`,
-                                "--codexa-peak": badgePeakOpacity,
+                                "--codesarthi-rest": `${restPct}%`,
+                                "--codesarthi-peak": badgePeakOpacity,
                                 animationDuration: `${duration}s`,
                                 animationDelay: `${delay}s`,
                             }}
                         >
-                            <Icon className="w-[14px] h-[14px]" strokeWidth={1.85} />
+                            {/* Blue rounded fill + border */}
+                            <span
+                                aria-hidden="true"
+                                className="pointer-events-none absolute inset-0 rounded-[7px] border-[1.25px] border-[#3b82f6] bg-[#050b18] shadow-[0_0_12px_-4px_rgba(59,130,246,0.45),inset_0_0_0_1px_rgba(59,130,246,0.12)]"
+                            />
+                            {/* Four hollow corner anchor squares */}
+                            {SELECTION_CORNERS.map((posClass) => (
+                                <span
+                                    key={posClass}
+                                    aria-hidden="true"
+                                    className={`pointer-events-none absolute ${posClass} w-[5px] h-[5px] rounded-[0.5px] border-[1.25px] border-[#3b82f6] bg-[#020203]`}
+                                />
+                            ))}
+                            <Icon className="relative z-10 w-[14px] h-[14px]" strokeWidth={1.85} />
                         </div>
                     ))}
                 </div>
@@ -325,25 +344,25 @@ const CrediRight = () => {
             {/* Protective edge scrims so brand mark, quote, and divider stay calm and razor legible */}
             <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-[#0a0a0c] via-[#0a0a0c]/75 to-transparent"
+                className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-[#020203] via-[#020203]/80 to-transparent"
                 style={{ transform: "translateZ(0)" }}
             />
             <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-[#0a0a0c] via-[#0a0a0c]/90 to-transparent"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-[#020203] via-[#020203]/[0.92] to-transparent"
                 style={{ transform: "translateZ(0)" }}
             />
             <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-[#0a0a0c]/70 to-transparent"
+                className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-[#020203]/80 to-transparent"
                 style={{ transform: "translateZ(0)" }}
             />
 
-            {/* Top-left Codexa brand wordmark (promoted independent layer) */}
+            {/* Top-left CodeSarthi brand wordmark (promoted independent layer) */}
             <div className="relative z-10" style={{ transform: "translateZ(0)" }}>
                 <Link
                     to="/"
-                    aria-label="Codexa Home"
+                    aria-label="CodeSarthi Home"
                     className="group inline-flex items-center text-white hover:opacity-90 transition-opacity motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/70 rounded-md"
                 >
                     <CodexaWordmark
@@ -356,10 +375,10 @@ const CrediRight = () => {
             {/* Bottom-left editorial testimonial (promoted independent layer) */}
             <figure className="relative z-10 max-w-[480px]" style={{ transform: "translateZ(0)" }}>
                 <blockquote className="text-[19px] sm:text-[22px] font-medium leading-[1.38] tracking-[-0.015em] text-zinc-100">
-                    &ldquo;Codexa keeps our repositories, sprint issues, and AI code reviews inside one calm workspace &mdash; so we ship faster with fewer blind spots.&rdquo;
+                    &ldquo;CodeSarthi keeps our repositories, sprint issues, and AI code reviews inside one calm workspace &mdash; so we ship faster with fewer blind spots.&rdquo;
                 </blockquote>
                 <figcaption className="mt-3.5 text-[15px] font-mono text-zinc-400">
-                    ~ Vineet Singh &middot; Builder @Codexa
+                    ~ Vineet Singh &middot; Builder @CodeSarthi
                 </figcaption>
             </figure>
 
@@ -368,8 +387,8 @@ const CrediRight = () => {
                     stroke-dashoffset: 0;
                 }
                 .codexa-strip-badge {
-                    offset-distance: var(--codexa-rest, 40%);
-                    opacity: var(--codexa-peak, 0.9);
+                    offset-distance: var(--codesarthi-rest, 40%);
+                    opacity: var(--codesarthi-peak, 0.9);
                 }
                 @media (prefers-reduced-motion: no-preference) {
                     .codexa-strip-trail {
@@ -394,10 +413,10 @@ const CrediRight = () => {
                         opacity: 0;
                     }
                     10% {
-                        opacity: var(--codexa-peak, 0.92);
+                        opacity: var(--codesarthi-peak, 0.92);
                     }
                     84% {
-                        opacity: var(--codexa-peak, 0.92);
+                        opacity: var(--codesarthi-peak, 0.92);
                     }
                     100% {
                         offset-distance: 100%;

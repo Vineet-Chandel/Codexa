@@ -6,7 +6,7 @@ description: "Tutorial: connect with developers, manage requests, and explore th
 
 # Connections and Feed
 
-This tutorial walks you through connecting with other developers, managing requests, and discovering new people on Codexa.
+This tutorial walks you through connecting with other developers, managing requests, and discovering new people on CodeSarthi.
 
 ## Send a connection request
 

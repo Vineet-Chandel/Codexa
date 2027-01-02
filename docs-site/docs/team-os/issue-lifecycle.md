@@ -99,7 +99,7 @@ DELETE /api/teams/:teamId/issues/:issueId/comments/:commentId
 
 ## Verification workflow
 
-The core Codexa differentiator — AI-verified task completion:
+The core CodeSarthi differentiator — AI-verified task completion:
 
 1. **Generate a contract** — defines what "done" means (see [Verification Contracts](./verification-contracts.md))
 2. **Do the work** — write code, make commits, open PRs

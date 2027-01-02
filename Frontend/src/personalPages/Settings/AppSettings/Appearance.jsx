@@ -26,7 +26,7 @@ const Appearance = () => {
             <div>
                 <h3 className="text-xl font-bold text-theme-text-primary mb-2">Appearance Settings</h3>
                 <p className="text-sm text-theme-text-muted">
-                    Customize the look and feel of the Codexa workspace.
+                    Customize the look and feel of the CodeSarthi workspace.
                 </p>
             </div>
 

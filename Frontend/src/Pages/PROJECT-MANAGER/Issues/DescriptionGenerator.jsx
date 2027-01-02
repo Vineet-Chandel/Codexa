@@ -162,7 +162,7 @@ const DescriptionGenerator = ({
             }
         } catch (err) {
             if (!axios.isCancel(err)) {
-                setGenerationError(err.response?.data?.error || "Codexa couldn't generate the description right now.");
+                setGenerationError(err.response?.data?.error || "CodeSarthi couldn't generate the description right now.");
             }
         } finally {
             if (activeRequestRef.current === controller) {
@@ -275,7 +275,7 @@ const DescriptionGenerator = ({
                         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 bg-theme-bg-primary/60 backdrop-blur-sm" onClick={() => setShowMissingTitleModal(false)} />
                         <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} className="relative w-full max-w-sm bg-[#0f0f0f] border border-white/[0.08] rounded-2xl p-4 md:p-6 shadow-2xl">
                             <h3 className="text-xl font-bold text-theme-text-primary mb-2">Create an issue</h3>
-                            <p className="text-theme-text-muted text-sm mb-6">A title is required before Codexa can generate the engineering description.</p>
+                            <p className="text-theme-text-muted text-sm mb-6">A title is required before CodeSarthi can generate the engineering description.</p>
                             <div className="flex justify-end">
                                 <button type="button" onClick={() => setShowMissingTitleModal(false)} className="bg-theme-text-primary text-theme-bg-primary font-bold py-2.5 px-5 rounded-xl hover:opacity-90 transition-all">Got it</button>
                             </div>

@@ -82,7 +82,7 @@ View a shared conversation.
 
 ### POST `/api/conversations/:id/messages`
 
-Send a message to the bot. Triggers a response from Gemini, augmented with Codexa platform knowledge.
+Send a message to the bot. Triggers a response from Gemini, augmented with CodeSarthi platform knowledge.
 
 **Auth**: `userAuth`
 

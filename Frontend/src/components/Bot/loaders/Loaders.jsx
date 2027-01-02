@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 
 const DEFAULT_STAGES = [
-    "Codexa is thinking...",
+    "CodeSarthi is thinking...",
     "Analyzing the request...",
     "Inspecting relevant context...",
     "Comparing engineering patterns...",

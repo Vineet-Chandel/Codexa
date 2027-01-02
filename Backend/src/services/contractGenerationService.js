@@ -4,7 +4,7 @@ const Issue = require("../models/issue");
 const { generateNativeGemini } = require("./ai/aiRouter");
 
 const SYSTEM_PROMPT = `
-You are Codexa's Verification Contract AI. Convert a software issue into a concise, testable, evidence-driven Verification Contract. This contract is the single source of truth for developers.
+You are CodeSarthi's Verification Contract AI. Convert a software issue into a concise, testable, evidence-driven Verification Contract. This contract is the single source of truth for developers.
 
 CORE RULES:
 1. NEVER invent business requirements, APIs, performance targets, database fields, or implementation details unless explicitly stated in the issue.

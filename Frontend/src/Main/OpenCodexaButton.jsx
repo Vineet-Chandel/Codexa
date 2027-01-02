@@ -58,7 +58,7 @@ const OpenCodexaButton = ({
 
     const isDark = variant === "dark";
     const label = ctaData || "Log in";
-    const isOpenCodexa = label === "Open Codexa";
+    const isOpenCodexa = label === "Open CodeSarthi";
 
     const resolvedUser =
         user !== undefined

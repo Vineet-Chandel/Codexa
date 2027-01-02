@@ -250,8 +250,8 @@ async function handleAIRequest(socket, data, deps = {}) {
         try {
             const memberships = await TeamMember.find({ userId, status: "active" }).populate("teamId", "name");
             const activeTeams = memberships.map((m) => m.teamId).filter(Boolean);
-            if (activeTeams.length > 0 && /\b(?:team|project|codexa|goal|workspace)\b/i.test(effectivePrompt)) {
-                teamContext = `Active Codexa teams: ${activeTeams.map((t) => `"${t.name}" (ID: ${t._id})`).join(", ")}.`;
+            if (activeTeams.length > 0 && /\b(?:team|project|codesarthi|codesarthi|goal|workspace)\b/i.test(effectivePrompt)) {
+                teamContext = `Active CodeSarthi teams: ${activeTeams.map((t) => `"${t.name}" (ID: ${t._id})`).join(", ")}.`;
             }
         } catch {
             // non-fatal

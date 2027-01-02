@@ -851,7 +851,7 @@ const connectProjectRepository = async (req, res) => {
       }
     }
 
-    // Create or update the Repository record in Codexa
+    // Create or update the Repository record in CodeSarthi
     const RepositoryModel = require("../models/repository");
     const repositoryRecord = await RepositoryModel.findOneAndUpdate(
       { githubRepositoryId: selectedRepo.id },

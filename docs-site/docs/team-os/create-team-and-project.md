@@ -10,7 +10,7 @@ This tutorial walks you through creating a team, inviting a member, and setting 
 
 ## Prerequisites
 
-- A running Codexa instance (see [Quickstart](../getting-started/quickstart.md))
+- A running CodeSarthi instance (see [Quickstart](../getting-started/quickstart.md))
 - A registered account
 
 ## 1. Create a team

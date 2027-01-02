@@ -36,7 +36,7 @@ const DifferenceSection = () => {
         <div className="mb-16 flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="max-w-xl">
             <h2 className="text-3xl md:text-4xl font-semibold text-white tracking-tight mb-4">
-              The Codexa difference
+              The CodeSarthi difference
             </h2>
             <p className="text-gray-400 text-lg leading-relaxed">
               Engineered for high-performing teams. We don't just find bugs—we orchestrate a seamless developer experience.

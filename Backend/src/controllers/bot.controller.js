@@ -448,15 +448,15 @@ const postMessage = async (req, res) => {
             .lean();
         pastMessages.reverse();
 
-        // Build optional user team context (used only when asking about Codexa workspaces)
+        // Build optional user team context (used only when asking about CodeSarthi workspaces)
         const userName = req.user.firstName || req.user.userName || req.user.username || "";
         let teamContext = "";
         if (userName) teamContext += `User's name: "${userName}".\n`;
         try {
             const memberships = await TeamMember.find({ userId, status: "active" }).populate("teamId", "name");
             const activeTeams = memberships.map((m) => m.teamId).filter(Boolean);
-            if (activeTeams.length > 0 && /\b(?:team|project|codexa|goal|workspace)\b/i.test(message)) {
-                teamContext += `Active Codexa teams: ${activeTeams.map((t) => `"${t.name}" (ID: ${t._id})`).join(", ")}.`;
+            if (activeTeams.length > 0 && /\b(?:team|project|codesarthi|codesarthi|goal|workspace)\b/i.test(message)) {
+                teamContext += `Active CodeSarthi teams: ${activeTeams.map((t) => `"${t.name}" (ID: ${t._id})`).join(", ")}.`;
             }
         } catch (err) {
             console.warn("⚠️ Could not fetch user teams for bot context:", err.message);
@@ -840,7 +840,7 @@ const shareConversation = async (req, res) => {
         res.json({
             success: true,
             share: conversation.share,
-            shareUrl: conversation.share.enabled ? `/Codexa/share/${conversation.share.shareId}` : null,
+            shareUrl: conversation.share.enabled ? `/CodeSarthi/share/${conversation.share.shareId}` : null,
         });
     } catch (err) {
         console.error("❌ shareConversation error:", err.message);

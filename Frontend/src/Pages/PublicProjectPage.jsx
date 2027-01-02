@@ -121,8 +121,8 @@ const PublicProjectPage = () => {
     return (
         <div className="min-h-screen bg-theme-bg-primary text-theme-text-primary selection:bg-[#0070F3]/30">
             <Helmet>
-                <title>{project.title} | Codexa Public Project</title>
-                <meta name="description" content={writingToPlainText(project.description) || 'A public project on Codexa'} />
+                <title>{project.title} | CodeSarthi Public Project</title>
+                <meta name="description" content={writingToPlainText(project.description) || 'A public project on CodeSarthi'} />
                 {project.banner?.url && <meta property="og:image" content={project.banner.url} />}
             </Helmet>
 
@@ -134,7 +134,7 @@ const PublicProjectPage = () => {
                             <ChevronLeft className="w-4 h-4" />
                             <span className="font-semibold hidden sm:inline">Back</span>
                         </button>
-                        <a href="https://codexa.in" target="_blank" rel="noopener noreferrer" aria-label="Codexa" className="flex items-center relative z-30 text-theme-text-primary cursor-pointer group">
+                        <a href="https://codexa.in" target="_blank" rel="noopener noreferrer" aria-label="CodeSarthi" className="flex items-center relative z-30 text-theme-text-primary cursor-pointer group">
                             <CodexaWordmark
                                 markClassName="h-[21px] sm:h-[23px]"
                                 textClassName="text-[24px] sm:text-[26px]"

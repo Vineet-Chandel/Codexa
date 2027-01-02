@@ -15,7 +15,7 @@ const DoneVsActuallyDoneSection = () => {
           From Subjective Claims to Verified Reality
         </h2>
         <p className="text-sm sm:text-base text-theme-text-secondary max-w-3xl leading-relaxed mb-10">
-          Codexa evolved beyond traditional issue tracking. Instead of treating a checkbox as proof of completion, Codexa evaluates completion claims against verifiable Git diffs, contracts, and repository activity.
+          CodeSarthi evolved beyond traditional issue tracking. Instead of treating a checkbox as proof of completion, CodeSarthi evaluates completion claims against verifiable Git diffs, contracts, and repository activity.
         </p>
 
         {/* Big Split Screen Contrast */}
@@ -49,7 +49,7 @@ const DoneVsActuallyDoneSection = () => {
             <div>
               <div className="text-xs font-mono text-[#3291FF] uppercase tracking-widest mb-3 flex items-center gap-1.5">
                 <ShieldCheck className="w-4 h-4 text-[#3291FF]" />
-                CODEXA GROUND TRUTH
+                CODESARTHI GROUND TRUTH
               </div>
               <div className="text-xl font-bold text-theme-text-primary mb-1">Issue #142: Verification Contract</div>
               <p className="text-xs text-theme-text-secondary mb-6">Matched against repository commits.</p>

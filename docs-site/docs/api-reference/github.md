@@ -40,7 +40,7 @@ List all repositories accessible to the installed GitHub App for the current use
 
 ### POST `/api/projects/:projectId/github/repository`
 
-Connect a specific repository to a Codexa project.
+Connect a specific repository to a CodeSarthi project.
 
 **Auth**: `userAuth`, `teamMember` (Leader or Admin)
 

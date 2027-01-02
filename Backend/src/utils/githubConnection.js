@@ -153,7 +153,7 @@ function getTokenEncryptionKey() {
   }
   return crypto
     .createHmac("sha256", secret)
-    .update("codexa:dev:github-oauth-token-key:v1")
+    .update("codesarthi:dev:github-oauth-token-key:v1")
     .digest();
 }
 
@@ -162,7 +162,7 @@ function encryptGithubToken(plaintext, userId) {
   const key = getTokenEncryptionKey();
   const iv = crypto.randomBytes(12);
   const cipher = crypto.createCipheriv("aes-256-gcm", key, iv);
-  cipher.setAAD(Buffer.from(`codexa:github-oauth:${String(userId)}`, "utf8"));
+  cipher.setAAD(Buffer.from(`codesarthi:github-oauth:${String(userId)}`, "utf8"));
   const ciphertext = Buffer.concat([
     cipher.update(String(plaintext), "utf8"),
     cipher.final(),
@@ -186,7 +186,7 @@ function decryptGithubToken(encrypted, userId) {
     key,
     Buffer.from(encrypted.iv, "base64")
   );
-  decipher.setAAD(Buffer.from(`codexa:github-oauth:${String(userId)}`, "utf8"));
+  decipher.setAAD(Buffer.from(`codesarthi:github-oauth:${String(userId)}`, "utf8"));
   decipher.setAuthTag(Buffer.from(encrypted.authTag, "base64"));
   const plaintext = Buffer.concat([
     decipher.update(Buffer.from(encrypted.ciphertext, "base64")),

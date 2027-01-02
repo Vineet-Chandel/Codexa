@@ -18,7 +18,7 @@ const GitConnectionSection = () => {
       </h2>
 
       <p className="text-lg sm:text-xl text-theme-text-muted max-w-3xl leading-relaxed font-light mb-16">
-        Projects can now be associated with their actual codebases, allowing Codexa to look beyond what developers <span className="text-zinc-200 font-normal">say</span> they completed and start examining what they <span className="text-[#3291FF] font-semibold">actually pushed</span>.
+        Projects can now be associated with their actual codebases, allowing CodeSarthi to look beyond what developers <span className="text-zinc-200 font-normal">say</span> they completed and start examining what they <span className="text-[#3291FF] font-semibold">actually pushed</span>.
       </p>
 
       {/* Living Git Graph Visual (Thin Luminous Vector Paths) */}

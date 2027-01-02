@@ -12,7 +12,7 @@ Connect a GitHub repository to a project to enable code evidence collection, com
 
 1. Navigate to **Team Settings** → **GitHub**.
 2. Click **Install GitHub App**.
-3. You are redirected to GitHub to authorize the Codexa app.
+3. You are redirected to GitHub to authorize the CodeSarthi app.
 4. Select the repositories you want to grant access to.
 5. Complete the installation.
 

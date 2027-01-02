@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
 title: "Quickstart"
-description: "Run Codexa locally in 10 minutes."
+description: "Run CodeSarthi locally in 10 minutes."
 ---
 
 # Quickstart
@@ -22,7 +22,7 @@ This tutorial walks you through cloning the repository, configuring environment 
 
 ```bash
 git clone https://github.com/codexa/codexa.git
-cd codexa
+cd codesarthi
 ```
 
 ## 2. Set up the backend
@@ -38,7 +38,7 @@ At minimum you need:
 
 ```env
 # Database
-DB_LINK=mongodb://localhost:27017/codexa
+DB_LINK=mongodb://localhost:27017/codesarthi
 
 # Auth
 JWT_SECRET=change-me-to-a-random-64-char-string
@@ -109,7 +109,7 @@ Expected output:
 ## 4. Verify it works
 
 1. Open `http://localhost:5173` in your browser.
-2. You should see the Codexa landing page.
+2. You should see the CodeSarthi landing page.
 3. Click **Sign Up** and create an account with email/password.
 4. After signup you land on the dashboard — you're in.
 

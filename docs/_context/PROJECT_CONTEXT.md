@@ -1,4 +1,4 @@
-# PROJECT_CONTEXT.md — Codexa Single Source of Truth
+# PROJECT_CONTEXT.md — CodeSarthi Single Source of Truth
 
 > **Purpose**: This file is the single source of truth from which all docs pages are written. Every claim is verified against the codebase. Items marked `TODO(verify)` require manual confirmation.
 >
@@ -805,7 +805,7 @@ None found in code. The outbox processor uses `setInterval` (not a cron).
 
 | Name | Purpose | Required | Example |
 |------|---------|----------|---------|
-| `DB_LINK` | MongoDB connection string | ✅ | `mongodb+srv://<user>:<pass>@cluster.mongodb.net/codexa` |
+| `DB_LINK` | MongoDB connection string | ✅ | `mongodb+srv://<user>:<pass>@cluster.mongodb.net/codesarthi` |
 | `PORT` | Server port | — | `3000` |
 | `JWT_SECRET` | JWT signing secret | ✅ | `<random-64-char-string>` |
 | `NODE_ENV` | Environment | — | `development` |

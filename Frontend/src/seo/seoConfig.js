@@ -4,7 +4,7 @@
  *
  * Guidelines:
  * - Every public indexable page must have a unique title and description
- * - Titles follow format: "Page Topic | Codexa"
+ * - Titles follow format: "Page Topic | CodeSarthi"
  * - Descriptions are 120-160 characters, user-focused, action-oriented
  * - Canonicals are path-only (resolved to full URL by SEO.jsx)
  */
@@ -13,151 +13,151 @@ const BASE_URL = 'https://codexa.in';
 
 const seoConfig = {
   home: {
-    title: 'Codexa | AI Project Management & Developer Tools',
+    title: 'CodeSarthi | AI Project Management & Developer Tools',
     description:
-      'Build better software with Codexa. AI-powered project management with verification pipelines, team collaboration, developer toolkit, and productivity tools for students and developers.',
+      'Build better software with CodeSarthi. AI-powered project management with verification pipelines, team collaboration, developer toolkit, and productivity tools for students and developers.',
     canonical: '/',
     ogType: 'website',
   },
 
   developers: {
-    title: 'Developer Resources & Community | Codexa',
+    title: 'Developer Resources & Community | CodeSarthi',
     description:
       'Access developer-focused tools, resources, and community features. Project management, team collaboration, developer toolkit, and productivity tools in one platform.',
     canonical: '/developers',
   },
 
   blogs: {
-    title: 'Blog — Developer Productivity | Codexa',
+    title: 'Blog — Developer Productivity | CodeSarthi',
     description:
       'Read articles on developer productivity, project management, and engineering practices. Practical guides for students and developers.',
     canonical: '/blogs',
   },
 
   support: {
-    title: 'Help & Support | Codexa',
+    title: 'Help & Support | CodeSarthi',
     description:
-      'Get help with Codexa features. Find answers to your questions about project management, team collaboration, developer toolkit, and more.',
+      'Get help with CodeSarthi features. Find answers to your questions about project management, team collaboration, developer toolkit, and more.',
     canonical: '/support',
   },
 
   feedback: {
-    title: 'Share Your Feedback | Codexa',
+    title: 'Share Your Feedback | CodeSarthi',
     description:
-      'Help us improve Codexa by sharing your experience and suggestions. Your feedback drives the development of better tools for the developer community.',
+      'Help us improve CodeSarthi by sharing your experience and suggestions. Your feedback drives the development of better tools for the developer community.',
     canonical: '/feedback',
   },
 
   submitRequest: {
-    title: 'Submit a Support Request | Codexa',
+    title: 'Submit a Support Request | CodeSarthi',
     description:
-      'Need help with Codexa? Submit a support request and our team will assist you with any issues or questions about the platform.',
+      'Need help with CodeSarthi? Submit a support request and our team will assist you with any issues or questions about the platform.',
     canonical: '/submit-a-request',
   },
 
   review: {
-    title: 'Write a Review | Codexa',
+    title: 'Write a Review | CodeSarthi',
     description:
-      'Share your experience with Codexa. Your review helps other developers discover tools for project management, collaboration, and developer productivity.',
+      'Share your experience with CodeSarthi. Your review helps other developers discover tools for project management, collaboration, and developer productivity.',
     canonical: '/review',
   },
 
   termsAndConditions: {
-    title: 'Terms and Conditions | Codexa',
+    title: 'Terms and Conditions | CodeSarthi',
     description:
-      'Read the terms and conditions governing your use of Codexa platform, including project management, developer toolkit, and collaboration features.',
+      'Read the terms and conditions governing your use of CodeSarthi platform, including project management, developer toolkit, and collaboration features.',
     canonical: '/terms-and-conditions',
   },
 
   privacyPolicy: {
-    title: 'Privacy Policy | Codexa',
+    title: 'Privacy Policy | CodeSarthi',
     description:
-      'Learn how Codexa protects your data and privacy. Our privacy policy covers data collection, usage, storage, and your rights under applicable data protection laws.',
+      'Learn how CodeSarthi protects your data and privacy. Our privacy policy covers data collection, usage, storage, and your rights under applicable data protection laws.',
     canonical: '/privacy-&-policy-hub',
   },
 
   engineering: {
-    title: 'Engineering & Development Updates | Codexa',
+    title: 'Engineering & Development Updates | CodeSarthi',
     description:
-      'Stay updated on Codexa engineering developments, technical architecture decisions, and behind-the-scenes insights from the development team.',
+      'Stay updated on CodeSarthi engineering developments, technical architecture decisions, and behind-the-scenes insights from the development team.',
     canonical: '/engineering',
   },
 
   newUpdates: {
-    title: 'Latest Updates & Release Notes | Codexa',
+    title: 'Latest Updates & Release Notes | CodeSarthi',
     description:
-      'Discover the latest features, improvements, and updates to Codexa. Stay informed about new tools and enhancements for your developer workflow.',
+      'Discover the latest features, improvements, and updates to CodeSarthi. Stay informed about new tools and enhancements for your developer workflow.',
     canonical: '/new-updates',
   },
 
   howToUse: {
-    title: 'How to Use Codexa — Getting Started Guide | Codexa',
+    title: 'How to Use CodeSarthi — Getting Started Guide | CodeSarthi',
     description:
-      'Learn how to use Codexa effectively. Step-by-step guide covering project management, team collaboration, developer toolkit, and more.',
+      'Learn how to use CodeSarthi effectively. Step-by-step guide covering project management, team collaboration, developer toolkit, and more.',
     canonical: '/how-to-use',
   },
 
   smartScheduler: {
-    title: 'Smart Scheduler — Lakshya Goal Tracker | Codexa',
+    title: 'Smart Scheduler — Lakshya Goal Tracker | CodeSarthi',
     description:
-      'Set goals, track habits, and stay productive with Lakshya, the smart scheduler by Codexa. Monitor progress with analytics and smart reminders.',
+      'Set goals, track habits, and stay productive with Lakshya, the smart scheduler by CodeSarthi. Monitor progress with analytics and smart reminders.',
     canonical: '/smart-scheduler---lakshya',
   },
 
   bookSession: {
-    title: 'Book a Mentorship Session | Codexa',
+    title: 'Book a Mentorship Session | CodeSarthi',
     description:
-      'Book a one-on-one mentorship session with the Codexa team. Get personalized guidance on your developer career, projects, and technical growth.',
+      'Book a one-on-one mentorship session with the CodeSarthi team. Get personalized guidance on your developer career, projects, and technical growth.',
     canonical: '/book-session',
   },
 
   buyMeChai: {
-    title: 'Support Codexa — Fuel My Next Commit | Codexa',
+    title: 'Support CodeSarthi — Fuel My Next Commit | CodeSarthi',
     description:
-      'Support Codexa development by buying a chai for the team. Every contribution helps us build better developer tools and keep the platform free.',
+      'Support CodeSarthi development by buying a chai for the team. Every contribution helps us build better developer tools and keep the platform free.',
     canonical: '/fuel-my-next-commit',
   },
 
   safety: {
-    title: 'Safety & Trust | Codexa',
+    title: 'Safety & Trust | CodeSarthi',
     description:
-      'Learn about safety, trust, and security measures at Codexa. We are committed to creating a safe and inclusive platform for all developers.',
+      'Learn about safety, trust, and security measures at CodeSarthi. We are committed to creating a safe and inclusive platform for all developers.',
     canonical: '/safety',
   },
 
   // Auth pages — noindex
   login: {
-    title: 'Log In | Codexa',
-    description: 'Log in to your Codexa account to access your dashboard, project management, team collaboration, and developer toolkit.',
+    title: 'Log In | CodeSarthi',
+    description: 'Log in to your CodeSarthi account to access your dashboard, project management, team collaboration, and developer toolkit.',
     canonical: '/login',
     noindex: true,
   },
 
   signup: {
-    title: 'Create Your Account | Codexa',
-    description: 'Sign up for Codexa and start building better software with AI-powered project management, team collaboration, and developer tools.',
+    title: 'Create Your Account | CodeSarthi',
+    description: 'Sign up for CodeSarthi and start building better software with AI-powered project management, team collaboration, and developer tools.',
     canonical: '/signup',
     noindex: true,
   },
 
   completeProfile: {
-    title: 'Complete Your Profile | Codexa',
-    description: 'Complete your Codexa profile to get personalized recommendations and access all platform features.',
+    title: 'Complete Your Profile | CodeSarthi',
+    description: 'Complete your CodeSarthi profile to get personalized recommendations and access all platform features.',
     canonical: '/complete-profile',
     noindex: true,
   },
 
   // Error page — noindex
   notFound: {
-    title: 'Page Not Found | Codexa',
-    description: 'The page you are looking for does not exist or has been moved. Return to Codexa homepage to continue.',
+    title: 'Page Not Found | CodeSarthi',
+    description: 'The page you are looking for does not exist or has been moved. Return to CodeSarthi homepage to continue.',
     noindex: true,
   },
 
   // App shell — noindex for all protected routes
   appShell: {
-    title: 'Dashboard | Codexa',
-    description: 'Your Codexa dashboard.',
+    title: 'Dashboard | CodeSarthi',
+    description: 'Your CodeSarthi dashboard.',
     noindex: true,
   },
 };

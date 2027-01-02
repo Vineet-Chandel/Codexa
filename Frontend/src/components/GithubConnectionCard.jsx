@@ -28,7 +28,7 @@ const CALLBACK_MESSAGES = {
   installation_unauthorized: "You do not have verified access to that GitHub installation.",
   oauth_not_configured: "GitHub OAuth verification is not configured on the server yet.",
   installation_invalid: "The selected GitHub installation could not be verified.",
-  already_linked: "That GitHub account is already connected to another Codexa profile.",
+  already_linked: "That GitHub account is already connected to another CodeSarthi profile.",
   setup_failed: "Unable to complete GitHub connection.",
 };
 
@@ -87,7 +87,7 @@ const GithubConnectionCard = ({ addToast }) => {
         addToast?.({
           type: "success",
           title: "GitHub Connected",
-          message: "Your GitHub account is now linked to your Codexa profile.",
+          message: "Your GitHub account is now linked to your CodeSarthi profile.",
         });
       } else if (status === "cancelled") {
         addToast?.({
@@ -207,7 +207,7 @@ const GithubConnectionCard = ({ addToast }) => {
             4. Connected GitHub Account
           </h3>
           <p className="text-xs text-gray-400 mt-1">
-            Authorize once with the Codexa GitHub App to analyze repositories, verify PRs, and give Shastra AI codebase context.
+            Authorize once with the CodeSarthi GitHub App to analyze repositories, verify PRs, and give Shastra AI codebase context.
           </p>
         </div>
 
@@ -403,7 +403,7 @@ const GithubConnectionCard = ({ addToast }) => {
           Disconnect GitHub?
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-gray-400">
-          This removes your linked GitHub profile and revokes stored OAuth tokens from your Codexa account. Repositories already connected to team projects will not be deleted.
+          This removes your linked GitHub profile and revokes stored OAuth tokens from your CodeSarthi account. Repositories already connected to team projects will not be deleted.
         </p>
         <form method="dialog" className="mt-6 flex items-center justify-end gap-3">
           <button

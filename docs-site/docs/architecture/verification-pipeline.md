@@ -6,7 +6,7 @@ description: "How the 3-agent adversarial verification system (Pramana) works."
 
 # Verification Pipeline — Pramana
 
-The Pramana pipeline is the heart of Codexa's project management system. When a developer claims they have completed an issue, the system runs a three-agent adversarial verification process to validate the claim against actual code evidence.
+The Pramana pipeline is the heart of CodeSarthi's project management system. When a developer claims they have completed an issue, the system runs a three-agent adversarial verification process to validate the claim against actual code evidence.
 
 ## Why three agents?
 

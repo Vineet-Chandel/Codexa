@@ -135,7 +135,7 @@ export default function BlogPostList({ category, onBack, onSelectPost, bookmarke
                       </div>
                       <div className="flex items-center flex-wrap gap-2 min-w-0">
                         <span className="text-xs font-bold text-theme-text-primary/80 truncate">
-                          {post.author?.name || "Codexa Team"}
+                          {post.author?.name || "CodeSarthi Team"}
                         </span>
                         {post.author?.credential && (
                           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white/[0.06] text-theme-text-primary/90 text-[10px] font-mono font-extrabold tracking-wide">

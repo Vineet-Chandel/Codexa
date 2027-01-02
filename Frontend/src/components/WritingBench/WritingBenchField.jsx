@@ -21,7 +21,7 @@ const SIZE_CLASSES = {
 };
 
 /**
- * Codexa WritingBench editor shell with a smooth borderless dark-graphite UI,
+ * CodeSarthi WritingBench editor shell with a smooth borderless dark-graphite UI,
  * integrated Write / Preview segmented control, slash-command hint, and live character counter.
  */
 export function WritingBenchField({

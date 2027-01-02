@@ -21,7 +21,7 @@ const AboutHero = () => {
         transition={{ duration: 0.8 }}
         className="text-[11px] font-mono tracking-[0.3em] text-theme-text-disabled uppercase mb-8"
       >
-        THE STORY OF CODEXA
+        THE STORY OF CODESARTHI
       </motion.div>
 
       {/* Giant Cinematic Headline */}
@@ -31,7 +31,7 @@ const AboutHero = () => {
         transition={{ duration: 0.9, delay: 0.15 }}
         className="text-5xl sm:text-7xl lg:text-8xl font-black text-theme-text-primary tracking-tight leading-[1.02] max-w-5xl mb-8"
       >
-        The Codexa <br />
+        The CodeSarthi <br />
         <span className="text-transparent bg-clip-text bg-gradient-to-r from-white via-zinc-200 to-zinc-500">
           Story.
         </span>
@@ -54,7 +54,7 @@ const AboutHero = () => {
         transition={{ duration: 0.9, delay: 0.45 }}
         className="text-sm sm:text-base text-theme-text-disabled max-w-2xl leading-relaxed mb-16"
       >
-        Codexa started with a simple question: how do you know what a development team is actually building—not just what their project board says they are building?
+        CodeSarthi started with a simple question: how do you know what a development team is actually building—not just what their project board says they are building?
       </motion.p>
 
       {/* Animated Constellation Network Transition */}

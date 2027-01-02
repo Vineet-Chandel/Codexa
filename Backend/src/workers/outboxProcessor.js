@@ -159,7 +159,7 @@ async function processOutbox() {
 
                 if (toEmail) {
                     const { error } = await resend.emails.send({
-                        from: 'Codexa <nova@codexa.in>',
+                        from: 'CodeSarthi <nova@codexa.in>',
                         to: [toEmail],
                         subject: subject,
                         html: html

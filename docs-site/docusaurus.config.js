@@ -3,7 +3,7 @@ import { themes as prismThemes } from "prism-react-renderer";
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
-  title: "Codexa Docs",
+  title: "CodeSarthi Docs",
   tagline: "Developer productivity platform — documentation",
   favicon: "img/favicon.ico",
 
@@ -57,7 +57,7 @@ const config = {
         respectPrefersColorScheme: true,
       },
       navbar: {
-        title: "Codexa",
+        title: "CodeSarthi",
         items: [
           {
             type: "docSidebar",
@@ -107,7 +107,7 @@ const config = {
             ],
           },
         ],
-        copyright: `Copyright © ${new Date().getFullYear()} Codexa.`,
+        copyright: `Copyright © ${new Date().getFullYear()} CodeSarthi.`,
       },
       prism: {
         theme: prismThemes.github,

@@ -17,14 +17,14 @@ const ClosingConvergenceSection = () => {
       >
         <img
           src="https://res.cloudinary.com/dggoaxqxl/image/upload/v1776693732/image_wxefat.png"
-          alt="Codexa Logo"
+          alt="CodeSarthi Logo"
           className="w-12 h-12 object-contain rounded-full"
         />
       </motion.div>
 
-      {/* Codexa Wordmark */}
+      {/* CodeSarthi Wordmark */}
       <h2 className="text-5xl sm:text-7xl lg:text-9xl font-black text-theme-text-primary tracking-tight leading-none mb-8">
-        Codexa
+        CodeSarthi
       </h2>
 
       <p className="text-2xl sm:text-3xl font-light text-theme-text-secondary max-w-2xl mx-auto leading-relaxed mb-6">
@@ -35,7 +35,7 @@ const ClosingConvergenceSection = () => {
       <div className="space-y-2 text-sm sm:text-base text-theme-text-disabled font-mono max-w-lg mx-auto mb-16 leading-relaxed">
         <p>Because software teams don't just manage tickets.</p>
         <p className="text-theme-text-secondary font-bold">They build software.</p>
-        <p>And Codexa was built to understand both.</p>
+        <p>And CodeSarthi was built to understand both.</p>
       </div>
 
       {/* Editorial Text Interactions */}

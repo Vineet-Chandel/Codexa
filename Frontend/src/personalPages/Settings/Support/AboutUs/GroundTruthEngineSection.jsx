@@ -52,7 +52,7 @@ const GroundTruthEngineSection = () => {
       <div className="max-w-2xl mx-auto space-y-3 font-light text-xl sm:text-2xl text-theme-text-secondary">
         <p>The issue says what should happen.</p>
         <p>The code shows what happened.</p>
-        <p className="text-theme-text-primary font-bold pt-2">Codexa connects the two.</p>
+        <p className="text-theme-text-primary font-bold pt-2">CodeSarthi connects the two.</p>
       </div>
     </section>
   );

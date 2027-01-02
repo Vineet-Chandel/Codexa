@@ -1,6 +1,6 @@
-# Codexa Frontend
+# CodeSarthi Frontend
 
-Welcome to the frontend repository of **Codexa**. This project is built using modern web development practices to deliver a highly responsive, interactive, and performant user interface. 
+Welcome to the frontend repository of **CodeSarthi**. This project is built using modern web development practices to deliver a highly responsive, interactive, and performant user interface. 
 
 This document provides a comprehensive overview of the frontend architecture, technology stack, and guidelines for development.
 

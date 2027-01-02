@@ -21,7 +21,7 @@ const MainCTAbutton2 = ({ ClassName = "" }) => {
           ></path>
         </svg>
       </span>
-      <button className="bg-black text-white  px-4 py-[7.5px] ">Open Codexa !</button>
+      <button className="bg-black text-white  px-4 py-[7.5px] ">Open CodeSarthi !</button>
       <span className="text-white relative -left-[1px]">
         <svg height="40" viewBox="0 0 15 40" width="15" xmlns="http://www.w3.org/2000/svg">
           <path

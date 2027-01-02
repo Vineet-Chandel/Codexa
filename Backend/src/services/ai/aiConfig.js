@@ -265,7 +265,7 @@ function buildSettings(env = process.env) {
   const fingerprintSecret =
     typeof env.AI_FINGERPRINT_SECRET === "string" && env.AI_FINGERPRINT_SECRET.trim()
       ? env.AI_FINGERPRINT_SECRET.trim()
-      : "codexa-ai-router-fp-v1";
+      : "codesarthi-ai-router-fp-v1";
 
   const hasCustomFingerprintSecret = Boolean(
     typeof env.AI_FINGERPRINT_SECRET === "string" && env.AI_FINGERPRINT_SECRET.trim(),

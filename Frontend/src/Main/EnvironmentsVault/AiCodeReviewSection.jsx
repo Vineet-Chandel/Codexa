@@ -7,7 +7,7 @@ const steps = [
     id: 1,
     title: 'Multi-line Secrets',
     description:
-      'Handle complex secrets without formatting headaches. Codexa supports multi-line values, including encryption keys, certificates, YAML, and JSON configurations—all preserved securely as a single variable.',
+      'Handle complex secrets without formatting headaches. CodeSarthi supports multi-line values, including encryption keys, certificates, YAML, and JSON configurations—all preserved securely as a single variable.',
     icon: <KeyRound className="text-white w-5 h-5" />,
     tooltipTitle: 'Complex Secrets, Simplified',
     tooltipDesc:
@@ -27,7 +27,7 @@ const steps = [
     id: 3,
     title: 'Creating Change Requests',
     description:
-      'Propose configuration changes without requiring direct write access. Codexa enables developers to submit updates for review and approval, helping administrators maintain least-privilege access while keeping collaboration seamless.',
+      'Propose configuration changes without requiring direct write access. CodeSarthi enables developers to submit updates for review and approval, helping administrators maintain least-privilege access while keeping collaboration seamless.',
     icon: <GitPullRequest className="text-white w-5 h-5" />,
     tooltipTitle: 'Secure Collaboration Without Permission Creep',
     tooltipDesc:

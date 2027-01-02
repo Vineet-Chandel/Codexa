@@ -152,7 +152,7 @@ const SECTIONS = [
         title: 'Third-Party Links & Services',
         content: [
             { heading: 'Integrations', text: 'The Platform may integrate with third-party services such as Zoom for video calls and GitHub for developer profiles. These services operate under their own independent privacy policies, which we encourage you to review before connecting.' },
-            { heading: 'No Liability', text: 'Codexa is not responsible for the privacy practices or data handling of third-party services accessed through our Platform.' },
+            { heading: 'No Liability', text: 'CodeSarthi is not responsible for the privacy practices or data handling of third-party services accessed through our Platform.' },
         ],
     },
     {
@@ -160,7 +160,7 @@ const SECTIONS = [
         num: '10',
         title: "Children's Privacy",
         content: [
-            { heading: 'Age Restriction', text: 'Codexa is not designed for or directed at persons under 18 years of age. We do not knowingly collect personal data from minors.' },
+            { heading: 'Age Restriction', text: 'CodeSarthi is not designed for or directed at persons under 18 years of age. We do not knowingly collect personal data from minors.' },
             { heading: 'Discovery & Deletion', text: 'If we become aware that personal data has been collected from a person under 18 without verifiable parental consent, we will immediately delete that data and terminate the associated account.' },
         ],
     },
@@ -406,7 +406,7 @@ const PrivacyPolicyHub = () => {
                             <span className="text-neutral-400 font-light">Policy</span>
                         </h1>
                         <p className="text-base sm:text-lg text-neutral-400 max-w-2xl leading-relaxed font-light">
-                            Codexa is committed to transparent, secure, and responsible data handling. This policy explains exactly what we collect, why we collect it, and how you control it — in plain language.
+                            CodeSarthi is committed to transparent, secure, and responsible data handling. This policy explains exactly what we collect, why we collect it, and how you control it — in plain language.
                         </p>
                     </div>
 
@@ -488,7 +488,7 @@ const PrivacyPolicyHub = () => {
                         <div className="bg-black/60 rounded-2xl p-6 sm:p-8 border border-[#171717] flex flex-col gap-6">
                             <div>
                                 <h3 className="text-lg sm:text-xl font-bold text-white mb-1">
-                                    Codexa Technologies Private Limited
+                                    CodeSarthi Technologies Private Limited
                                 </h3>
                                 <p className="text-sm text-neutral-400 font-light">
                                     Registered under the Indian Companies Act &middot; CIN pending

@@ -113,7 +113,7 @@ const GoalTrackerBento = () => {
               >
                 <img
                   src="https://res.cloudinary.com/dj0ivep44/image/upload/v1785956361/Screenshot_2026-08-06_at_12.28.59_AM_hvodk5.png"
-                  alt="Codexa Goal Tracker Interface"
+                  alt="CodeSarthi Goal Tracker Interface"
                   className="w-full h-auto object-cover rounded-2xl sm:rounded-tl-[3rem] shadow-[0_0_100px_rgba(0,0,0,1)] border border-white/5 lg:border-r-0 lg:border-b-0"
                 />
               </div>

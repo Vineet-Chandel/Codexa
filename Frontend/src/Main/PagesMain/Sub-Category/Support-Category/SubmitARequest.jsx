@@ -326,7 +326,7 @@ function Scenery() {
             {bgImage && (
                 <img
                     src={bgImage}
-                    alt="Codexa"
+                    alt="CodeSarthi"
                     className="absolute inset-0 w-full h-full object-cover opacity-80 animate-in fade-in duration-1000"
                 />
             )}
@@ -339,7 +339,7 @@ function Scenery() {
                     <div className="w-14 h-14 rounded-2xl flex items-center justify-center shadow-2xl overflow-hidden bg-white/5 border border-white/10 backdrop-blur-sm p-2 text-white">
                         <CodexaMark className="w-full h-full" />
                     </div>
-                    <h2 className="text-[36px] font-bold text-white tracking-tight leading-none">Codexa</h2>
+                    <h2 className="text-[36px] font-bold text-white tracking-tight leading-none">CodeSarthi</h2>
                 </div>
                 <p className="text-[15px] text-white/50 font-medium leading-relaxed">Build, create, and inspire.<br />The unified developer ecosystem.</p>
             </div>

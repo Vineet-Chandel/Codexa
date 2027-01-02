@@ -230,7 +230,7 @@ const permanentDeleteNote = async (req, res) => {
   }
 };
 
-// @desc    Convert selected text/content of a note to a Codexa Issue
+// @desc    Convert selected text/content of a note to a CodeSarthi Issue
 // @route   POST /api/notes/:id/convert-to-issue
 const convertToIssue = async (req, res) => {
   try {
@@ -308,7 +308,7 @@ const shastraAction = async (req, res) => {
 
     const fullNoteText = titleContext + noteContentContext;
 
-    let systemInstruction = "You are Shastra, the developer intelligence assistant built into Codexa notes. Your response must be clean, concise, formatted in markdown, and extremely technical. Keep explanations developer-oriented.";
+    let systemInstruction = "You are Shastra, the developer intelligence assistant built into CodeSarthi notes. Your response must be clean, concise, formatted in markdown, and extremely technical. Keep explanations developer-oriented.";
     let userPrompt = "";
 
     switch (action) {

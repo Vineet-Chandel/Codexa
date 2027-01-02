@@ -21,7 +21,7 @@ Folders can be renamed or deleted at any time. When you delete a folder, all not
 
 ## Notes Editor
 
-Codexa uses a rich block-based editor (similar to Notion) allowing for dynamic content creation.
+CodeSarthi uses a rich block-based editor (similar to Notion) allowing for dynamic content creation.
 
 ### Create a Note
 1. Select a folder.

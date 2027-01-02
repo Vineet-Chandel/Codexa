@@ -11,7 +11,7 @@ export const GITHUB_ERROR_MESSAGES = {
   installation_unauthorized: "We could not confirm that you own or have access to that GitHub installation.",
   oauth_not_configured: "GitHub OAuth verification is not configured on the server yet.",
   installation_invalid: "The selected GitHub installation could not be verified.",
-  already_linked: "That GitHub account is already linked to another Codexa profile.",
+  already_linked: "That GitHub account is already linked to another CodeSarthi profile.",
   user_missing: "Your account session could not be found. Please sign in again.",
   setup_failed: "Unable to complete GitHub authorization. Please try again.",
 };

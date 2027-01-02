@@ -1,16 +1,16 @@
 ---
 sidebar_position: 1
 title: "System Overview"
-description: "High-level architecture of the Codexa platform."
+description: "High-level architecture of the CodeSarthi platform."
 ---
 
 # System Overview
 
-This page explains how Codexa's components connect, how data flows through the system, and what runs where.
+This page explains how CodeSarthi's components connect, how data flows through the system, and what runs where.
 
 ## Deployment topology
 
-Codexa runs as three Docker containers behind an NGINX reverse proxy.
+CodeSarthi runs as three Docker containers behind an NGINX reverse proxy.
 
 ```mermaid
 graph TB

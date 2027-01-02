@@ -13,7 +13,7 @@ const Assignment = () => {
             <div className="text-theme-text-primary text-7xl md:text-9xl font-extrabold bg-clip-text text-transparent 
       bg-gradient-to-r from-zinc-300 via-sky-400 to-zinc-700 
       drop-shadow-[0_0_35px_rgba(56,189,248,0.7)]">
-                Codexa
+                CodeSarthi
             </div>
 
         </div>

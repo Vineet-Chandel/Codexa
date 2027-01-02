@@ -6,7 +6,7 @@ const Data = {
     titleStart: "",
     titleHighlight: "Still sharing sensitive environment variables across messaging platforms?",
 
-    description: "Developers and teams often share environment variables, API keys, database credentials, and cloud secrets through messaging apps, exposing sensitive information to unnecessary security risks. Codexa provides a centralized, encrypted environment-sharing workspace where teams can securely manage, distribute, and control access to application credentials."
+    description: "Developers and teams often share environment variables, API keys, database credentials, and cloud secrets through messaging apps, exposing sensitive information to unnecessary security risks. CodeSarthi provides a centralized, encrypted environment-sharing workspace where teams can securely manage, distribute, and control access to application credentials."
 };
 
 
@@ -16,7 +16,7 @@ export const MainCTAbutton = ({ ClassName = "", ctaData }) => {
 
 
         <div onClick={() => {
-            if (ctaData === "Open Codexa") {
+            if (ctaData === "Open CodeSarthi") {
                 navigate("/app/dashboard")
             } else {
                 navigate("/login")
@@ -43,7 +43,7 @@ export const MainCTAbutton = ({ ClassName = "", ctaData }) => {
     )
 }
 
-export const MainCTAbutton2 = ({ ClassName = "", ctaData = "About Codexa", onClick }) => {
+export const MainCTAbutton2 = ({ ClassName = "", ctaData = "About CodeSarthi", onClick }) => {
     const navigate = useNavigate()
     return (
 

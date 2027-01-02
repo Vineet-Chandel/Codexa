@@ -39,14 +39,14 @@ function sendPasswordChangedAlert(user) {
     if (!resend || !user?.gmail) return;
     resend.emails
         .send({
-            from: "Codexa <astra@codexa.in>",
+            from: "CodeSarthi <astra@codexa.in>",
             to: [user.gmail],
             subject: "Security Alert: Password Changed",
             html: `<body style="margin:0;padding:32px;background:#f0f2ff;font-family:Arial,Helvetica,sans-serif;">
                 <div style="max-width:520px;margin:0 auto;background:#ffffff;border:1px solid #dde0f5;border-radius:16px;padding:32px;">
                     <h1 style="margin:0 0 8px;font-size:22px;color:#991b1b;">Your password was changed</h1>
                     <p style="margin:0 0 16px;font-size:14px;line-height:1.6;color:#3f3f46;">
-                        Hello ${escapeHtml(user.firstName)} ${escapeHtml(user.lastName)}, your Codexa password was just updated and all other active sessions have been revoked.
+                        Hello ${escapeHtml(user.firstName)} ${escapeHtml(user.lastName)}, your CodeSarthi password was just updated and all other active sessions have been revoked.
                     </p>
                     <p style="margin:0;font-size:13px;color:#52525b;">
                         If you did not make this change, reset your password immediately or contact <a href="mailto:codexa.help@gmail.com" style="color:#4f46e5;">codexa.help@gmail.com</a>.
@@ -204,13 +204,13 @@ passRoute.post("/auth/forgot-password", async (req, res) => {
         if (resend) {
             resend.emails
                 .send({
-                    from: "Codexa <astra@codexa.in>",
+                    from: "CodeSarthi <astra@codexa.in>",
                     to: [user.gmail],
                     subject: "Your Verification Code",
                     html: `<body style="margin:0;padding:32px;background:#f0f2ff;font-family:Arial,Helvetica,sans-serif;">
                         <div style="max-width:520px;margin:0 auto;background:#ffffff;border:1px solid #dde0f5;border-radius:16px;padding:32px;">
                             <h1 style="margin:0 0 8px;font-size:22px;color:#1a1a2e;">Password reset requested</h1>
-                            <p style="margin:0 0 20px;font-size:14px;color:#52525b;">Hello ${escapeHtml(user.firstName)} ${escapeHtml(user.lastName)}, enter the code below to reset your Codexa password.</p>
+                            <p style="margin:0 0 20px;font-size:14px;color:#52525b;">Hello ${escapeHtml(user.firstName)} ${escapeHtml(user.lastName)}, enter the code below to reset your CodeSarthi password.</p>
                             <div style="background:#1a1a2e;border-radius:12px;padding:20px;text-align:center;font-size:28px;font-weight:700;letter-spacing:8px;color:#ffffff;">${passOtp}</div>
                             <p style="margin:16px 0 0;font-size:13px;color:#ef4444;font-weight:600;text-align:center;">This code expires in 5 minutes.</p>
                         </div>

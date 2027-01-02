@@ -34,7 +34,7 @@ const UpdateDetail = () => {
 
     // Dynamic SEO config for the update detail page
     const seoConfig = {
-        title: `${update.title} — Codexa Updates`,
+        title: `${update.title} — CodeSarthi Updates`,
         description: update.summary,
         // Using the first media src as the open graph image if it's an image
         ogImage: update.media?.[0]?.type === 'image' ? update.media[0].src : undefined,

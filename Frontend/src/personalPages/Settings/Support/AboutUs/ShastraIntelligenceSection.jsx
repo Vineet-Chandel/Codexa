@@ -44,7 +44,7 @@ const ShastraIntelligenceSection = () => {
           Meaning <span className="text-[#3291FF]">&gt;</span> Count
         </h3>
         <p className="text-base sm:text-lg text-theme-text-muted font-light leading-relaxed max-w-2xl mx-auto">
-          A developer can make ten commits without solving the problem. Another developer can solve it in one meaningful change. Codexa measures the difference.
+          A developer can make ten commits without solving the problem. Another developer can solve it in one meaningful change. CodeSarthi measures the difference.
         </p>
       </div>
     </section>

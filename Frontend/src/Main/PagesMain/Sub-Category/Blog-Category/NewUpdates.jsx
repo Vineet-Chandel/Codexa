@@ -40,10 +40,10 @@ const NewUpdates = () => {
                 {/* Hero Section */}
                 <header className="mb-20 text-center max-w-3xl mx-auto">
                     <h1 className="text-4xl md:text-5xl font-extrabold text-white tracking-tight mb-6">
-                        How Codexa Evolved
+                        How CodeSarthi Evolved
                     </h1>
                     <p className="text-lg md:text-xl text-gray-400 leading-relaxed">
-                        From simple interactions to intelligent project understanding — this is the journey of Codexa.
+                        From simple interactions to intelligent project understanding — this is the journey of CodeSarthi.
                     </p>
                 </header>
 
@@ -89,7 +89,7 @@ const NewUpdates = () => {
                 <div className="mt-32 text-center relative z-10">
                     <div className="inline-block w-px h-16 bg-gradient-to-b from-gray-800 to-transparent mb-8"></div>
                     <h3 className="text-2xl font-bold text-white mb-2">And we're still building.</h3>
-                    <p className="text-gray-500">The next chapter of Codexa is already being built.</p>
+                    <p className="text-gray-500">The next chapter of CodeSarthi is already being built.</p>
                 </div>
 
             </div>

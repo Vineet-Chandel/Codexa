@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
 title: "Environment Variables"
-description: "Every environment variable used by the Codexa backend."
+description: "Every environment variable used by the CodeSarthi backend."
 ---
 
 # Environment Variables
@@ -14,7 +14,7 @@ These must be set for the server to start and core features to work.
 
 | Variable | Purpose | Example |
 |----------|---------|---------|
-| `DB_LINK` | MongoDB connection string | `mongodb+srv://user:pass@cluster.mongodb.net/codexa` |
+| `DB_LINK` | MongoDB connection string | `mongodb+srv://user:pass@cluster.mongodb.net/codesarthi` |
 | `JWT_SECRET` | Secret for signing JWT tokens | `a-random-64-character-string` |
 | `REDIS_HOST` | Redis server hostname | `localhost` |
 | `REDIS_PORT` | Redis server port | `6379` |

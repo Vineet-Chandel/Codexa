@@ -220,7 +220,7 @@ const NavBar = ({ setSelectedChatUser, selectedChatUser }) => {
                                     />
                                 </div>
                                 <div className={`flex flex-col items-start gap-1 transition-opacity duration-300 ${isSidebarHovered ? 'opacity-100' : 'opacity-0 hidden'}`}>
-                                    <span className="text-lg font-bold text-theme-text-inverted whitespace-nowrap">Codexa</span>
+                                    <span className="text-lg font-bold text-theme-text-inverted whitespace-nowrap">CodeSarthi</span>
                                     <p className="text-[10px] text-theme-text-inverted-muted mt-[-8px] whitespace-nowrap">Empowering Dev Workflows</p>
                                 </div>
                             </div>

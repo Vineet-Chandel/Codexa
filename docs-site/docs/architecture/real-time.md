@@ -6,7 +6,7 @@ description: "How WebSocket connections power real-time chat and live updates."
 
 # Real-time Architecture
 
-Codexa uses the native `ws` library (not Socket.IO) for real-time communication. WebSocket connections handle chat messages, typing indicators, and verification progress updates.
+CodeSarthi uses the native `ws` library (not Socket.IO) for real-time communication. WebSocket connections handle chat messages, typing indicators, and verification progress updates.
 
 ## Connection flow
 

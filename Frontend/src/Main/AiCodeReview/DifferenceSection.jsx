@@ -20,7 +20,7 @@ const cards = [
   },
   {
     title: 'Cost efficiency',
-    description: 'Our AI code reviews and PR description automations come completely bundled in your Codexa subscription—at absolutely no extra charge.',
+    description: 'Our AI code reviews and PR description automations come completely bundled in your CodeSarthi subscription—at absolutely no extra charge.',
     icon: <Banknote className="w-[30px] h-[30px] text-white transition-colors duration-300" />
   }
 ];
@@ -32,7 +32,7 @@ const DifferenceSection = () => {
         <div className="mb-16 flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="max-w-xl">
             <h2 className="text-3xl md:text-4xl font-semibold text-white tracking-tight mb-4">
-              The Codexa difference
+              The CodeSarthi difference
             </h2>
             <p className="text-gray-400 text-lg leading-relaxed">
               Engineered for high-performing teams. We don't just find bugs—we orchestrate a seamless developer experience.

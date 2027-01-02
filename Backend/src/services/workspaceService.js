@@ -6,7 +6,7 @@ const execPromise = util.promisify(exec);
 const githubService = require('./githubService');
 const os = require('os');
 
-const WORKSPACE_ROOT = path.join(os.tmpdir(), 'codexa-workspaces');
+const WORKSPACE_ROOT = path.join(os.tmpdir(), 'codesarthi-workspaces');
 
 async function ensureWorkspaceRoot() {
     try {
@@ -38,7 +38,7 @@ async function createWorkspace(installationId, owner, repo) {
         await execPromise(`git clone ${cloneUrl} ${workspacePath}`);
         
         // Configure git identity for commits
-        await execPromise(`git config user.name "Codexa Diagnostician"`, { cwd: workspacePath });
+        await execPromise(`git config user.name "CodeSarthi Diagnostician"`, { cwd: workspacePath });
         await execPromise(`git config user.email "bot@codexa.in"`, { cwd: workspacePath });
         
     } catch (err) {

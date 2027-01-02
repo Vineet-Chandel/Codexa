@@ -150,7 +150,7 @@ const ConnectGithub = () => {
           type="button"
           onClick={() => navigate("/")}
           className="group text-white/90 hover:text-white transition-colors motion-reduce:transition-none"
-          aria-label="Codexa Home"
+          aria-label="CodeSarthi Home"
         >
           <CodexaWordmark
             markClassName="h-[22px] sm:h-[24px]"

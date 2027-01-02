@@ -155,7 +155,7 @@ const EvidenceSubmissionSection = ({
                         <h4 className="text-theme-text-primary font-bold mb-1">Claim your implementation</h4>
                         <p className="text-sm text-theme-text-muted max-w-md mx-auto mb-5">
                             Select the Git changes that represent your solution. 
-                            Codexa will verify them against the active contract.
+                            CodeSarthi will verify them against the active contract.
                         </p>
                         <button 
                             onClick={handleOpenSubmit}
@@ -325,7 +325,7 @@ const EvidenceSubmissionSection = ({
                         <div>
                             <h3 className="text-base font-bold text-theme-text-primary mb-1">Verification Contract Required</h3>
                             <p className="text-xs text-theme-text-muted leading-relaxed">
-                                This issue does not have an active contract. Codexa needs a formal definition of what "done" means before it can verify your submitted code.
+                                This issue does not have an active contract. CodeSarthi needs a formal definition of what "done" means before it can verify your submitted code.
                             </p>
                         </div>
                         <div className="flex items-center justify-end gap-2.5 pt-2">

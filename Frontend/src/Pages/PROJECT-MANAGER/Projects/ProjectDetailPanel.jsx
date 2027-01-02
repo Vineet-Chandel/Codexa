@@ -1099,7 +1099,7 @@ const ProjectDetailPanel = ({ teamId, projectId, onBack, myRole, initialIssueId,
                                 </div>
                                 <div className="flex-1">
                                     <span className={`block text-sm font-bold ${project.visibility === 'public' ? 'text-[#3291FF]' : 'text-theme-text-secondary'}`}>Public</span>
-                                    <span className="block text-xs text-theme-text-disabled mt-1">Other Codexa developers can view the project's public dashboard.</span>
+                                    <span className="block text-xs text-theme-text-disabled mt-1">Other CodeSarthi developers can view the project's public dashboard.</span>
                                     
                                     {project.visibility === 'public' && project.publicSlug && (
                                         <div className="mt-4 p-3 bg-theme-bg-primary border border-[#0070F3]/20 rounded-lg">
@@ -1327,7 +1327,7 @@ const ProjectDetailPanel = ({ teamId, projectId, onBack, myRole, initialIssueId,
                 requiredText={pendingVisibility === 'public' ? 'PUBLIC' : 'PRIVATE'}
                 description={
                     pendingVisibility === 'public' 
-                    ? "Other Codexa developers will be able to view: Project overview, Progress dashboard, Public charts, Milestones, and Public contributor information. Private team data, notifications, and project controls will remain hidden."
+                    ? "Other CodeSarthi developers will be able to view: Project overview, Progress dashboard, Public charts, Milestones, and Public contributor information. Private team data, notifications, and project controls will remain hidden."
                     : "The public project page will immediately become unavailable. Anyone using the public sharing link will lose access. Team members will continue to have access."
                 }
                 warning={pendingVisibility === 'public' ? "Public sharing links will be generated." : "Existing public sharing links will stop working."}

@@ -12,7 +12,7 @@ Endpoints for platform-wide utilities, billing, and support.
 
 ### POST `/api/feedback`
 
-Submit user feedback about the Codexa platform.
+Submit user feedback about the CodeSarthi platform.
 
 **Auth**: `userAuth`
 
@@ -56,7 +56,7 @@ List the user's past support tickets.
 
 ### POST `/api/newsletter/subscribe`
 
-Subscribe to the Codexa newsletter.
+Subscribe to the CodeSarthi newsletter.
 
 **Auth**: None (Public)
 

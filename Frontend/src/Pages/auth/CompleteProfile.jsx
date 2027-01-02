@@ -181,7 +181,7 @@ const CompleteProfile = () => {
                         </Link>
                         <Link
                             to="/"
-                            aria-label="Codexa Home"
+                            aria-label="CodeSarthi Home"
                             className="lg:hidden text-white hover:opacity-90 transition-opacity"
                         >
                             <CodexaWordmark markClassName="h-[20px]" textClassName="text-[22px]" />

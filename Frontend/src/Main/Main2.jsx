@@ -27,7 +27,7 @@ const MainCTAbutton2 = ({ ClassName = "" }) => {
                 </svg>
             </span>
 
-            <button className="border-white text-white border-b-[1.5px]  border-t-[1.5px] px-2  sm:px-4 py-[4px]  sm:py-[6.9px] ">About Codexa</button>
+            <button className="border-white text-white border-b-[1.5px]  border-t-[1.5px] px-2  sm:px-4 py-[4px]  sm:py-[6.9px] ">About CodeSarthi</button>
             <span className="text-white relative -left-[1px] shrink-0">
                 <svg className='h-[33px] sm:h-[40px]' viewBox="0 0 15 40" xmlns="http://www.w3.org/2000/svg">
                     <path
@@ -65,7 +65,14 @@ const SEGMENT_CARDS = [
     },
 ];
 
-const Card = ({ idx }) => {
+const SELECTION_CORNERS = [
+    'top-0 left-0 -translate-x-1/2 -translate-y-1/2',
+    'top-0 right-0 translate-x-1/2 -translate-y-1/2',
+    'bottom-0 left-0 -translate-x-1/2 translate-y-1/2',
+    'bottom-0 right-0 translate-x-1/2 translate-y-1/2',
+];
+
+const Card = ({ idx, textRef, onActivate }) => {
     const cardRef = useRef(null);
     const [tiltStyle, setTiltStyle] = useState({
         transform: 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)',
@@ -98,12 +105,30 @@ const Card = ({ idx }) => {
 
     const cardData = SEGMENT_CARDS[idx] || SEGMENT_CARDS[0];
     return (
-        <div className="group flex flex-col items-center justify-center w-full h-full">
+        <div
+            onMouseEnter={() => onActivate(idx)}
+            onFocus={() => onActivate(idx)}
+            className="group flex flex-col items-center justify-center w-full h-full"
+        >
             <div className='w-[99%] h-full flex flex-col bg-transparent px-5'>
-                <div className='text-xl sm:text-2xl text-white font-display font-semibold tracking-[-0.02em] p-2'>
-                    {cardData.Heading}
+                {/* Heading & description target for the shared sliding blue selection frame */}
+                <div
+                    ref={textRef}
+                    className="relative z-10 flex-1 mb-5 rounded-xl px-3.5 py-3.5"
+                >
+                    <div className="relative h-full pl-3.5 flex flex-col justify-center">
+                        <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute left-0 top-0.5 bottom-0.5 w-px bg-zinc-300/60"
+                        />
+                        <div className='text-xl sm:text-2xl text-white font-display font-semibold tracking-[-0.02em]'>
+                            {cardData.Heading}
+                        </div>
+                        <p className='text-sm sm:text-[15px] text-zinc-400 font-display font-normal leading-relaxed mt-1.5'>
+                            {cardData.subHeading}
+                        </p>
+                    </div>
                 </div>
-                <p className='text-sm sm:text-[15px] text-zinc-400 font-display font-normal leading-relaxed w-[92%] mt-0.5 px-2 pb-8'>{cardData.subHeading}</p>
 
                 <div
                     ref={cardRef}
@@ -125,8 +150,133 @@ const Card = ({ idx }) => {
     )
 }
 
+const SegmentCardsRow = () => {
+    const gridRef = useRef(null);
+    const textRefs = useRef([]);
+    const activeIdxRef = useRef(null);
+    const [frame, setFrame] = useState({
+        x: 0,
+        y: 0,
+        width: 0,
+        height: 0,
+        visible: false,
+        slide: false,
+    });
 
-const Main2 = ({ ctaData, user }) => {
+    const measureBox = (idx) => {
+        const gridEl = gridRef.current;
+        const targetEl = textRefs.current[idx];
+        if (!gridEl || !targetEl) return null;
+        const gridRect = gridEl.getBoundingClientRect();
+        const targetRect = targetEl.getBoundingClientRect();
+        return {
+            x: targetRect.left - gridRect.left + gridEl.scrollLeft,
+            y: targetRect.top - gridRect.top + gridEl.scrollTop,
+            width: targetRect.width,
+            height: targetRect.height,
+        };
+    };
+
+    const handleActivate = (idx) => {
+        activeIdxRef.current = idx;
+        const rect = measureBox(idx);
+        if (!rect) return;
+        setFrame((prev) => ({
+            ...rect,
+            visible: true,
+            slide: prev.visible,
+        }));
+    };
+
+    const handleDeactivate = () => {
+        activeIdxRef.current = null;
+        setFrame((prev) => ({ ...prev, visible: false }));
+    };
+
+    const handleBlur = (e) => {
+        if (!gridRef.current?.contains(e.relatedTarget)) {
+            handleDeactivate();
+        }
+    };
+
+    useEffect(() => {
+        const syncPosition = () => {
+            if (activeIdxRef.current === null) return;
+            const rect = measureBox(activeIdxRef.current);
+            if (!rect) return;
+            setFrame((prev) => ({
+                ...prev,
+                ...rect,
+                slide: false,
+            }));
+        };
+
+        const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(syncPosition) : null;
+        if (ro && gridRef.current) {
+            ro.observe(gridRef.current);
+            textRefs.current.forEach((el) => {
+                if (el) ro.observe(el);
+            });
+        }
+        window.addEventListener('resize', syncPosition);
+        return () => {
+            ro?.disconnect();
+            window.removeEventListener('resize', syncPosition);
+        };
+    }, []);
+
+    const sharedBoxStyle = {
+        width: `${frame.width}px`,
+        height: `${frame.height}px`,
+        transform: `translate3d(${frame.x}px, ${frame.y}px, 0)`,
+        opacity: frame.visible ? 1 : 0,
+    };
+    const slideClass = frame.slide ? 'seg-selection-box-slide' : '';
+
+    return (
+        <div
+            ref={gridRef}
+            onMouseLeave={handleDeactivate}
+            onBlur={handleBlur}
+            className='w-full py-6 relative flex flex-row lg:grid lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-2 overflow-x-auto lg:overflow-x-visible snap-x snap-mandatory [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]'
+        >
+            {/* Shared sliding blue wash sitting behind the heading & description text */}
+            <div
+                aria-hidden="true"
+                style={sharedBoxStyle}
+                className={`seg-selection-box ${slideClass} pointer-events-none absolute left-0 top-0 z-0 rounded-xl bg-[#3b82f6]/[0.075]`}
+            />
+
+            {/* Shared sliding blue bounding border & four hollow corner anchor handles */}
+            <div
+                aria-hidden="true"
+                style={sharedBoxStyle}
+                className={`seg-selection-box ${slideClass} pointer-events-none absolute left-0 top-0 z-20`}
+            >
+                <div className="absolute inset-0 rounded-xl border-[1.5px] border-[#3b82f6] shadow-[0_0_24px_-6px_rgba(59,130,246,0.35),inset_0_0_0_1px_rgba(59,130,246,0.12)]" />
+                {SELECTION_CORNERS.map((posClass) => (
+                    <span
+                        key={posClass}
+                        className={`absolute ${posClass} w-[8px] h-[8px] rounded-[1px] border-2 border-[#3b82f6] bg-[#05080f] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:scale-100 motion-reduce:transition-none ${frame.visible ? 'scale-100' : 'scale-75'}`}
+                    />
+                ))}
+            </div>
+
+            {SEGMENT_CARDS.map((_, idx) => (
+                <div key={idx} className="w-[88vw] sm:w-[46vw] lg:w-full flex-shrink-0 snap-center">
+                    <Card
+                        idx={idx}
+                        textRef={(el) => { textRefs.current[idx] = el; }}
+                        onActivate={handleActivate}
+                    />
+                </div>
+            ))}
+        </div>
+    );
+};
+
+
+const Main2 = ({ ctaData, user, preloaderDone = true }) => {
 
     const navigate = useNavigate();
 
@@ -194,9 +344,30 @@ const Main2 = ({ ctaData, user }) => {
 
                 <div className='w-full max-[400px]:px-2 px-4 sm:px-6 py-6 relative z-10 flex flex-col items-start justify-start mt-[160px] min-[450px]:mt-[200px] sm:mt-[352px]'>
                     <h1 className='text-[#f9f9f9] font-display font-bold tracking-[-0.04em] leading-[1.03] text-3xl min-[450px]:text-4xl sm:text-5xl lg:text-6xl xl:text-[5.25rem]'>
-                        Codexa is an Ecosystem
+                        An Ecosystem
                         <br />
-                        designed for <span className='font-editorial italic font-normal tracking-[-0.01em] text-zinc-200'>Developers.</span>
+                        designed for{' '}
+                        <span className="relative inline-block ml-[0.06em]">
+                            <span
+                                aria-hidden="true"
+                                className={`pointer-events-none absolute -left-[0.08em] -right-[0.15em] top-[0.01em] -bottom-[0.03em] z-0 rounded-lg sm:rounded-xl bg-[#3b82f6]/[0.09] ${preloaderDone ? 'dev-box-active' : 'opacity-0'}`}
+                            />
+                            <span className='relative z-10 font-editorial italic font-normal tracking-[-0.01em] text-zinc-200'>
+                                Developers
+                            </span>
+                            <span
+                                aria-hidden="true"
+                                className={`pointer-events-none absolute -left-[0.08em] -right-[0.15em] top-[0.01em] -bottom-[0.03em] z-20 ${preloaderDone ? 'dev-box-active' : 'opacity-0'}`}
+                            >
+                                <span className="absolute inset-0 rounded-lg sm:rounded-xl border-[1.5px] border-[#3b82f6] shadow-[0_0_24px_-6px_rgba(59,130,246,0.42),inset_0_0_0_1px_rgba(59,130,246,0.14)]" />
+                                {SELECTION_CORNERS.map((posClass) => (
+                                    <span
+                                        key={posClass}
+                                        className={`absolute ${posClass} w-[7px] h-[7px] sm:w-[9px] sm:h-[9px] rounded-[1px] border-2 border-[#3b82f6] bg-[#05080f]`}
+                                    />
+                                ))}
+                            </span>
+                        </span>
                     </h1>
 
                     <div className='relative mt-7 sm:mt-10 flex flex-wrap gap-2 sm:gap-4'>
@@ -206,20 +377,7 @@ const Main2 = ({ ctaData, user }) => {
 
                 </div>
 
-                <div className='w-full py-6 relative  flex flex-row lg:grid lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-2 overflow-x-auto lg:overflow-x-visible snap-x snap-mandatory  [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]'>
-                    <div className="w-[88vw] sm:w-[46vw] lg:w-full flex-shrink-0 snap-center">
-                        <Card idx={0} />
-                    </div>
-                    <div className="w-[88vw] sm:w-[46vw] lg:w-full flex-shrink-0 snap-center">
-                        <Card idx={1} />
-                    </div>
-                    <div className="w-[88vw] sm:w-[46vw] lg:w-full flex-shrink-0 snap-center">
-                        <Card idx={2} />
-                    </div>
-                    <div className="w-[88vw] sm:w-[46vw] lg:w-full flex-shrink-0 snap-center">
-                        <Card idx={3} />
-                    </div>
-                </div>
+                <SegmentCardsRow />
 
                 <div className='h-[1.5px] w-[95%] mx-auto bg-white/30 mt-3 sm:mt-5'>
 

@@ -9,27 +9,27 @@ const FAQ_CATEGORIES = [
         label: "Overview & Access",
         items: [
             {
-                question: "What is Codexa?",
-                answer: "Codexa is an all-in-one developer ecosystem that brings TeamOS (teams, projects, issues, and AI verification), DevConnect (real-time developer networking and chat), Dev Diary (goals, block-editor notes, and scheduling), and the Developer Toolkit (docs, flashcards, and blogs) into one workspace.",
+                question: "What is CodeSarthi?",
+                answer: "CodeSarthi is an all-in-one developer ecosystem that brings TeamOS (teams, projects, issues, and AI verification), DevConnect (real-time developer networking and chat), Dev Diary (goals, block-editor notes, and scheduling), and the Developer Toolkit (docs, flashcards, and blogs) into one workspace.",
             },
             {
-                question: "Who is Codexa built for?",
-                answer: "Codexa is built for students, indie builders, open-source contributors, and engineering teams who want to plan projects, collaborate in real time, verify shipped work, and track personal focus without juggling scattered tools.",
+                question: "Who is CodeSarthi built for?",
+                answer: "CodeSarthi is built for students, indie builders, open-source contributors, and engineering teams who want to plan projects, collaborate in real time, verify shipped work, and track personal focus without juggling scattered tools.",
             },
             {
-                question: "How much does Codexa cost to get started?",
+                question: "How much does CodeSarthi cost to get started?",
                 answer: "You can create an account and access the platform for free with no credit card required.",
             },
             {
                 question: "Do I need to install anything locally?",
-                answer: "No. Codexa runs directly in modern web browsers across desktop and mobile devices, with no local client installation needed to manage projects, chat, or write notes.",
+                answer: "No. CodeSarthi runs directly in modern web browsers across desktop and mobile devices, with no local client installation needed to manage projects, chat, or write notes.",
             },
             {
                 question: "What is the difference between a personal workspace and a team?",
                 answer: "Personal workspaces hold your private goals, notes, schedules, and solo projects. Teams group multiple developers together with shared repositories, role-based access, team chat, announcements, and analytics.",
             },
             {
-                question: "Can I use Codexa on both mobile and desktop?",
+                question: "Can I use CodeSarthi on both mobile and desktop?",
                 answer: "Yes. The interface adapts cleanly to mobile, tablet, and desktop screens, so you can check issues, reply in DevConnect, or update daily goals from anywhere.",
             },
         ],
@@ -52,7 +52,7 @@ const FAQ_CATEGORIES = [
             },
             {
                 question: "What is the Architecture & Data Models view?",
-                answer: "Codexa analyzes connected repositories to map apps, APIs, queues, storage, and external services alongside your Mongoose, Prisma, or SQL schema relations — helping you spot unresolved refs, drift, and stale snapshots.",
+                answer: "CodeSarthi analyzes connected repositories to map apps, APIs, queues, storage, and external services alongside your Mongoose, Prisma, or SQL schema relations — helping you spot unresolved refs, drift, and stale snapshots.",
             },
             {
                 question: "Can I track sprint velocity and team contributions?",
@@ -78,7 +78,7 @@ const FAQ_CATEGORIES = [
             },
             {
                 question: "What types of evidence can I submit for an issue?",
-                answer: "You can submit PR links, commit references, diffs, and supporting artifacts directly on the issue. Codexa collects and evaluates them against the active verification contract.",
+                answer: "You can submit PR links, commit references, diffs, and supporting artifacts directly on the issue. CodeSarthi collects and evaluates them against the active verification contract.",
             },
             {
                 question: "What happens when verification confidence is low?",
@@ -96,7 +96,7 @@ const FAQ_CATEGORIES = [
         items: [
             {
                 question: "What is Shastra AI?",
-                answer: "Shastra AI is Codexa's built-in AI assistant designed for software engineering workflows — helping you explore codebases, debug problems, structure goals, draft descriptions, and reason through technical decisions.",
+                answer: "Shastra AI is CodeSarthi's built-in AI assistant designed for software engineering workflows — helping you explore codebases, debug problems, structure goals, draft descriptions, and reason through technical decisions.",
             },
             {
                 question: "What can I generate or explore inside Shastra AI?",
@@ -122,7 +122,7 @@ const FAQ_CATEGORIES = [
         items: [
             {
                 question: "How does DevConnect help me meet other developers?",
-                answer: "Use the Explore feed and developer profiles to discover builders by stack and interests, send or accept connection requests, and collaborate directly without leaving Codexa.",
+                answer: "Use the Explore feed and developer profiles to discover builders by stack and interests, send or accept connection requests, and collaborate directly without leaving CodeSarthi.",
             },
             {
                 question: "Is messaging real time?",
@@ -178,7 +178,7 @@ const FAQ_CATEGORIES = [
         items: [
             {
                 question: "How are secrets and environment variables protected?",
-                answer: "Codexa's Environments Vault keeps project environment variables separated by environment and protected with server-side encryption and key management so sensitive values stay controlled.",
+                answer: "CodeSarthi's Environments Vault keeps project environment variables separated by environment and protected with server-side encryption and key management so sensitive values stay controlled.",
             },
             {
                 question: "How is my account authenticated and secured?",
@@ -189,7 +189,7 @@ const FAQ_CATEGORIES = [
                 answer: "Yes. Teams use role-based access controls and invite codes, and you can manage team members, revoke access, and keep projects private unless you explicitly publish a public link.",
             },
             {
-                question: "Does Codexa provide blocking and privacy controls?",
+                question: "Does CodeSarthi provide blocking and privacy controls?",
                 answer: "Yes. Account settings include dedicated privacy, activity privacy, content and social preferences, data controls, and user blocking tools so you stay in charge of your workspace.",
             },
             {
@@ -203,7 +203,7 @@ const FAQ_CATEGORIES = [
         label: "Account & Support",
         items: [
             {
-                question: "How do I customize my Codexa profile?",
+                question: "How do I customize my CodeSarthi profile?",
                 answer: "Open Edit Profile or Settings to update your photo, bio, username, skills, links, and appearance preferences, including switching between dark and light app themes.",
             },
             {
@@ -220,7 +220,7 @@ const FAQ_CATEGORIES = [
             },
             {
                 question: "Where can I check new platform updates and docs?",
-                answer: "Follow platform releases on the Update Notes page and explore setup guides, system architecture, and API references in the Codexa documentation.",
+                answer: "Follow platform releases on the Update Notes page and explore setup guides, system architecture, and API references in the CodeSarthi documentation.",
             },
         ],
     },
@@ -311,7 +311,7 @@ const ContentSecond2 = () => {
                             Guardians.
                         </span>
                     </h2>
-                    <p className="text-gray-400 text-base">Meet the Codexa Guardians driving the core integrity of Codexa.</p>
+                    <p className="text-gray-400 text-base">Meet the CodeSarthi Guardians driving the core integrity of CodeSarthi.</p>
                 </div>
 
                 <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -377,7 +377,7 @@ const ContentSecond2 = () => {
                         </span>
                     </h2>
                     <p className="mt-4 text-zinc-400 text-sm sm:text-base max-w-xl leading-relaxed">
-                        Clear answers about Codexa&apos;s workspace, verification pipeline, AI assistant, and security. Can&apos;t find what you need? Reach out at{" "}
+                        Clear answers about CodeSarthi&apos;s workspace, verification pipeline, AI assistant, and security. Can&apos;t find what you need? Reach out at{" "}
                         <a
                             href="mailto:codexa.help@gmail.com"
                             className="text-zinc-200 underline underline-offset-4 hover:text-white transition-colors"

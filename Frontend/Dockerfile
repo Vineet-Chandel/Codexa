@@ -1,5 +1,5 @@
 
-# This the docker file of the Codexa Frontend
+# This the docker file of the CodeSarthi Frontend
 
 # We know that the project is of the Node.js so rather than creating the Docker image on the top of unbuntu or scratch we will create on the top of node.js
 

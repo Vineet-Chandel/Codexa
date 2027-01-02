@@ -367,7 +367,7 @@ const EditProfile = () => {
                             Edit Main Profile
                         </h1>
                         <p className="text-base sm:text-lg text-gray-400 mt-2 max-w-2xl font-normal leading-relaxed">
-                            Your developer identity is your primary impression on Codexa. Craft your bio, refine your tech stack, and make it unforgettable.
+                            Your developer identity is your primary impression on CodeSarthi. Craft your bio, refine your tech stack, and make it unforgettable.
                         </p>
                     </div>
                 </div>
@@ -1005,7 +1005,7 @@ const EditProfile = () => {
                         </div>
 
                         <p className="mt-5 max-w-[480px] text-xs sm:text-sm text-gray-400 leading-relaxed">
-                            Please wait while we process, crop, and securely synchronize your avatar across all Codexa developer services.
+                            Please wait while we process, crop, and securely synchronize your avatar across all CodeSarthi developer services.
                         </p>
                     </div>
                 </div>

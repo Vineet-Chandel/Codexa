@@ -5,9 +5,7 @@ const BulletItem = ({ text, dark = false }) => (
     <div className="flex items-start gap-2.5">
         <span
             aria-hidden="true"
-            className={`mt-2 h-1.5 w-1.5 shrink-0 rounded-full ${
-                dark ? "bg-zinc-500" : "bg-zinc-400"
-            }`}
+            className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#3b82f6]"
         />
         <span
             className={`text-sm leading-relaxed font-display ${
@@ -45,7 +43,7 @@ const ContentFirst = () => {
                         {/* Stats */}
                         <div className="relative z-10 overflow-hidden w-full sm:w-1/2 lg:w-full min-h-[280px] sm:min-h-[320px] rounded-2xl bg-white/[0.06] flex items-center justify-center p-6">
                             <div className="text-center">
-                                <p className="text-6xl sm:text-7xl lg:text-8xl xl:text-9xl font-bold font-display tracking-[-0.05em] tabular-nums text-white leading-none">
+                                <p className="text-6xl sm:text-7xl lg:text-8xl xl:text-9xl font-bold font-display tracking-[-0.05em] tabular-nums text-[#3b82f6] leading-none">
                                     100+
                                 </p>
                                 <p className="mt-3 text-sm sm:text-base font-medium text-zinc-400 font-display">
@@ -56,7 +54,7 @@ const ContentFirst = () => {
 
                         {/* Content */}
                         <div className="relative z-10 w-full sm:w-1/2 lg:w-full flex-1 flex flex-col justify-center px-1 pb-1">
-                            <h3 className="text-xl sm:text-2xl font-bold tracking-[-0.025em] text-white font-display mb-4">
+                            <h3 className="text-xl sm:text-2xl font-bold tracking-[-0.025em] text-[#3b82f6] font-display mb-4">
                                 Keep Developers Engaged
                             </h3>
 
@@ -77,7 +75,7 @@ const ContentFirst = () => {
                         {/* Illustration */}
                         <div className="relative z-10 w-full sm:w-1/2 lg:w-full min-h-[280px] sm:min-h-[320px] rounded-2xl bg-white/[0.06] flex items-center justify-center p-6">
                             <svg
-                                className="w-32 h-32 sm:w-40 sm:h-40 lg:w-48 lg:h-48 text-white"
+                                className="w-32 h-32 sm:w-40 sm:h-40 lg:w-48 lg:h-48 text-[#3b82f6]"
                                 xmlns="http://www.w3.org/2000/svg"
                                 viewBox="0 0 512 512"
                                 aria-hidden="true"
@@ -93,7 +91,7 @@ const ContentFirst = () => {
 
                         {/* Content */}
                         <div className="relative z-10 w-full sm:w-1/2 lg:w-full flex-1 flex flex-col justify-center px-1 pb-1">
-                            <h3 className="text-xl sm:text-2xl font-bold tracking-[-0.025em] text-white font-display mb-4">
+                            <h3 className="text-xl sm:text-2xl font-bold tracking-[-0.025em] text-[#3b82f6] font-display mb-4">
                                 Eliminate PM Dependency
                             </h3>
 
@@ -119,7 +117,7 @@ const ContentFirst = () => {
 
                     {/* Content */}
                     <div className="relative z-10 w-full sm:w-[42%] lg:w-[38%] flex flex-col justify-center rounded-2xl bg-white/[0.04] px-6 sm:px-8 py-6 sm:py-8">
-                        <h3 className="text-2xl md:text-3xl font-bold tracking-[-0.025em] text-white font-display">
+                        <h3 className="text-2xl md:text-3xl font-bold tracking-[-0.025em] text-[#3b82f6] font-display">
                             Time is Precious
                         </h3>
 

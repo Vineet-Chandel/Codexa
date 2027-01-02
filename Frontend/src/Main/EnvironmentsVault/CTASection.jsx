@@ -22,7 +22,7 @@ const CTASection = () => {
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-8">
             <MainCTAbutton ctaData="Sign Up" />
-            <MainCTAbutton2 ctaData="About Codexa" />
+            <MainCTAbutton2 ctaData="About CodeSarthi" />
           </div>
         </div>
       </motion.div>

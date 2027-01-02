@@ -1,6 +1,6 @@
-# Contributing to Codexa
+# Contributing to CodeSarthi
 
-Thank you for your interest in contributing to Codexa! This guide covers the process from fork to merged PR.
+Thank you for your interest in contributing to CodeSarthi! This guide covers the process from fork to merged PR.
 
 ## Getting started
 

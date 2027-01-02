@@ -88,7 +88,7 @@ const Welcome = () => {
                                 transition={{ duration: 1.2, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
                                 className="text-5xl sm:text-7xl md:text-8xl font-sans font-extrabold tracking-tight text-white leading-none bg-clip-text"
                             >
-                                Codexa
+                                CodeSarthi
                             </motion.h1>
                         </div>
 

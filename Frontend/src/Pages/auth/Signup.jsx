@@ -167,7 +167,7 @@ const Signup = () => {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen w-full grid grid-cols-1 lg:grid-cols-2 bg-[#060608] text-white">
+      <div className="min-h-screen w-full grid grid-cols-1 lg:grid-cols-2 bg-[#020203] text-white">
         <style>{`
           .codexa-auth-input:is(:autofill, :-webkit-autofill) {
             box-shadow:
@@ -198,10 +198,10 @@ const Signup = () => {
         </div>
 
         {/* RIGHT — Minimal Focused Signup Column */}
-        <div className="relative min-h-screen flex flex-col px-6 py-6 sm:px-10 sm:py-8 lg:px-14 bg-[#060608] overflow-x-clip">
+        <div className="relative min-h-screen flex flex-col px-6 py-6 sm:px-10 sm:py-8 lg:px-14 bg-[#020203] overflow-x-clip">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_75%_15%,rgba(255,255,255,0.03),transparent_70%)]"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_75%_15%,rgba(255,255,255,0.012),transparent_70%)]"
           />
 
           {/* Top bar */}
@@ -215,7 +215,7 @@ const Signup = () => {
             </Link>
             <Link
               to="/"
-              aria-label="Codexa Home"
+              aria-label="CodeSarthi Home"
               className="lg:hidden text-white hover:opacity-90 transition-opacity"
             >
               <CodexaWordmark markClassName="h-[20px]" textClassName="text-[22px]" />
@@ -254,7 +254,7 @@ const Signup = () => {
                       Create Your Account
                     </h1>
                     <p className="mt-2 text-[15px] sm:text-[16px] text-zinc-400">
-                      Join developers building and shipping on Codexa.
+                      Join developers building and shipping on CodeSarthi.
                     </p>
                   </div>
 

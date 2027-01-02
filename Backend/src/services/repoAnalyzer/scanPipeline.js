@@ -196,7 +196,7 @@ async function executeScanPipeline(scanId) {
  * Fetch repository content from GitHub into a temporary directory.
  */
 async function fetchRepository(scan) {
-  const tmpDir = path.join(os.tmpdir(), `codexa-scan-${scan._id}-${Date.now()}`);
+  const tmpDir = path.join(os.tmpdir(), `codesarthi-scan-${scan._id}-${Date.now()}`);
   fs.mkdirSync(tmpDir, { recursive: true });
 
   if (scan.installationId) {

@@ -149,7 +149,7 @@ function Step1({ data, onChange, role, onRole, onNext }) {
                     </CustomSelect>
                 </div>
                 <div>
-                    <label className={TW.fieldLabel}>Time using Codexa <span className="text-white/20 font-normal ml-1">(optional)</span></label>
+                    <label className={TW.fieldLabel}>Time using CodeSarthi <span className="text-white/20 font-normal ml-1">(optional)</span></label>
                     <CustomSelect className={`${TW.input} appearance-none cursor-pointer text-white/70`} value={duration} onChange={e => onChange('duration', e.target.value)}>
                         <option value="" className="bg-black">Select…</option>
                         {DURATION_OPTIONS.map(o => <option key={o} className="bg-black">{o}</option>)}
@@ -200,7 +200,7 @@ function Step2({ ratings, onRate, nps, onNps, onBack, onNext }) {
                 ))}
             </div>
 
-            <p className={TW.sectionLabel}>NPS — How likely are you to recommend Codexa?</p>
+            <p className={TW.sectionLabel}>NPS — How likely are you to recommend CodeSarthi?</p>
             <div className="flex flex-wrap md:flex-nowrap gap-2 mb-3">
                 {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(v => (
                     <button
@@ -243,7 +243,7 @@ function Step3({ data, onChange, tags, onToggleTag, onBack, onNext }) {
                 <textarea
                     value={reviewText}
                     onChange={e => onChange('reviewText', e.target.value)}
-                    placeholder="How has Codexa changed the way you work? Be specific..."
+                    placeholder="How has CodeSarthi changed the way you work? Be specific..."
                     maxLength={2000}
                     rows={5}
                     className={`${TW.input} resize-none min-h-[120px]`}
@@ -254,7 +254,7 @@ function Step3({ data, onChange, tags, onToggleTag, onBack, onNext }) {
             </div>
 
             <div className="mb-6">
-                <label className={TW.fieldLabel}>Best thing about Codexa <span className="text-white/20 font-normal ml-1">(optional)</span></label>
+                <label className={TW.fieldLabel}>Best thing about CodeSarthi <span className="text-white/20 font-normal ml-1">(optional)</span></label>
                 <textarea
                     value={best}
                     onChange={e => onChange('best', e.target.value)}
@@ -292,7 +292,7 @@ function Step3({ data, onChange, tags, onToggleTag, onBack, onNext }) {
             </div>
 
             <div className="mb-10">
-                <label className={TW.fieldLabel}>Would you replace your current tools with Codexa?</label>
+                <label className={TW.fieldLabel}>Would you replace your current tools with CodeSarthi?</label>
                 <CustomSelect className={`${TW.input} appearance-none cursor-pointer text-white/70`} value={replace} onChange={e => onChange('replace', e.target.value)}>
                     <option value="" className="bg-black">Select…</option>
                     {REPLACE_OPTIONS.map(o => <option key={o} className="bg-black">{o}</option>)}
@@ -328,7 +328,7 @@ function Step4({ data, onChange, publishAllowed, onTogglePublish, onBack, onSubm
                     <div className={`absolute top-1 w-6 h-6 rounded-full transition-all duration-300 ${publishAllowed ? 'left-7 bg-black' : 'left-1 bg-white/40'}`} />
                 </div>
                 <div>
-                    <div className="text-[15px] font-bold text-white mb-1">Allow Codexa to publish this review</div>
+                    <div className="text-[15px] font-bold text-white mb-1">Allow CodeSarthi to publish this review</div>
                     <div className="text-[13px] text-white/40">Your name and review may appear on the website.</div>
                 </div>
             </div>
@@ -345,7 +345,7 @@ function Step4({ data, onChange, publishAllowed, onTogglePublish, onBack, onSubm
             </div>
 
             <div className="mb-6">
-                <label className={TW.fieldLabel}>How did you discover Codexa? <span className="text-white/20 font-normal ml-1">(optional)</span></label>
+                <label className={TW.fieldLabel}>How did you discover CodeSarthi? <span className="text-white/20 font-normal ml-1">(optional)</span></label>
                 <CustomSelect className={`${TW.input} appearance-none cursor-pointer text-white/70`} value={discover} onChange={e => onChange('discover', e.target.value)}>
                     <option value="" className="bg-black">Select…</option>
                     {DISCOVER_OPTIONS.map(o => <option key={o} className="bg-black">{o}</option>)}
@@ -411,7 +411,7 @@ function Scenery() {
             {bgImage && (
                 <img
                     src={bgImage}
-                    alt="Codexa"
+                    alt="CodeSarthi"
                     className="absolute inset-0 w-full h-full object-cover opacity-80 animate-in fade-in duration-1000"
                 />
             )}
@@ -424,7 +424,7 @@ function Scenery() {
                     <div className="w-14 h-14 rounded-2xl flex items-center justify-center shadow-2xl overflow-hidden backdrop-blur-sm p-2 text-white">
                         <CodexaMark className="w-full h-full" />
                     </div>
-                    <h2 className="text-[36px] font-bold text-white tracking-tight leading-none">Codexa</h2>
+                    <h2 className="text-[36px] font-bold text-white tracking-tight leading-none">CodeSarthi</h2>
                 </div>
 
             </div>
@@ -558,7 +558,7 @@ const Review = () => {
                             Review.
                         </h1>
                         <p className="text-[18px] text-white/50 font-medium leading-relaxed max-w-[500px]">
-                            Your experience shapes the platform. Tell us how Codexa is working for you.
+                            Your experience shapes the platform. Tell us how CodeSarthi is working for you.
                         </p>
                     </div>
 

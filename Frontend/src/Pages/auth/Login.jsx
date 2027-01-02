@@ -19,7 +19,7 @@ const OAUTH_LOGIN_ERRORS = {
     github_not_configured: "GitHub sign-in is not configured on the server yet.",
     github_cancelled: "GitHub sign-in was cancelled.",
     github_email_unverified: "Your GitHub account needs a verified email address to sign in.",
-    github_already_linked: "That GitHub account is already linked to a different Codexa account.",
+    github_already_linked: "That GitHub account is already linked to a different CodeSarthi account.",
     github_failed: "GitHub sign-in failed. Please try again.",
     google_not_configured: "Google sign-in is not configured on the server yet.",
     google_cancelled: "Google sign-in was cancelled.",
@@ -229,7 +229,7 @@ const Login = () => {
 
     return (
         <MotionConfig reducedMotion="user">
-            <div className="min-h-screen w-full grid grid-cols-1 lg:grid-cols-2 bg-[#060608] text-white">
+            <div className="min-h-screen w-full grid grid-cols-1 lg:grid-cols-2 bg-[#020203] text-white">
                 <style>{`
                     .codexa-auth-input:is(:autofill, :-webkit-autofill) {
                         box-shadow:
@@ -264,10 +264,10 @@ const Login = () => {
                 </div>
 
                 {/* RIGHT — Minimal Focused Auth Column */}
-                <div className="relative min-h-screen flex flex-col px-6 py-6 sm:px-10 sm:py-8 lg:px-14 bg-[#060608] overflow-x-clip">
+                <div className="relative min-h-screen flex flex-col px-6 py-6 sm:px-10 sm:py-8 lg:px-14 bg-[#020203] overflow-x-clip">
                     <div
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_75%_15%,rgba(255,255,255,0.03),transparent_70%)]"
+                        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_75%_15%,rgba(255,255,255,0.012),transparent_70%)]"
                     />
 
                     {/* Top bar */}
@@ -281,7 +281,7 @@ const Login = () => {
                         </Link>
                         <Link
                             to="/"
-                            aria-label="Codexa Home"
+                            aria-label="CodeSarthi Home"
                             className="lg:hidden text-white hover:opacity-90 transition-opacity"
                         >
                             <CodexaWordmark markClassName="h-[20px]" textClassName="text-[22px]" />
@@ -318,7 +318,7 @@ const Login = () => {
                                 >
                                     <div className="mb-7">
                                         <h1 className="font-display text-[32px] sm:text-[40px] font-bold tracking-[-0.03em] leading-[1.1] text-white">
-                                            Sign In to Codexa
+                                            Sign In to CodeSarthi
                                         </h1>
                                         <p className="mt-2 text-[15px] sm:text-[16px] text-zinc-400">
                                             Sign in to continue to your workspace.
@@ -452,7 +452,7 @@ const Login = () => {
                                     </form>
 
                                     <p className="mt-6 text-sm text-zinc-400">
-                                        New to Codexa?{" "}
+                                        New to CodeSarthi?{" "}
                                         <Link
                                             to="/signup"
                                             className="text-zinc-200 font-medium underline underline-offset-4 hover:text-white transition-colors"

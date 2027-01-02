@@ -107,42 +107,42 @@ export default function Lines() {
 
             image: "https://avatars.githubusercontent.com/u/250406547?v=4",
             proofUrl: "https://github.com/Vineet-Chandel/Codexa/discussions/10#discussioncomment-17594476",
-            review: "Really liked using Codexa! The AI assistant is fast, helpful, and makes coding much easier. The UI is clean and beginner-friendly.Looking forward to more features and improvements. Great work to the team! 🚀",
+            review: "Really liked using CodeSarthi! The AI assistant is fast, helpful, and makes coding much easier. The UI is clean and beginner-friendly.Looking forward to more features and improvements. Great work to the team! 🚀",
         },
         {
             name: "Yatharth Sharma",
 
             image: "https://avatars.githubusercontent.com/u/249609646?v=4",
             proofUrl: "https://github.com/Vineet-Chandel/Codexa/discussions/10#discussioncomment-17603523",
-            review: "Codexa has been genuinely useful for my dev workflow. The Resume Builder stood out most—clean templates and ATS-friendly formatting saved me hours of formatting hassle. Combined with the AI Assistant for quick coding help, it's a solid all-in-one platform. Would definitely recommend to fellow developers and students. Great work!",
+            review: "CodeSarthi has been genuinely useful for my dev workflow. The Resume Builder stood out most—clean templates and ATS-friendly formatting saved me hours of formatting hassle. Combined with the AI Assistant for quick coding help, it's a solid all-in-one platform. Would definitely recommend to fellow developers and students. Great work!",
         },
         {
             name: "Sharvan",
 
             image: "https://avatars.githubusercontent.com/u/181192220?v=4",
             proofUrl: "https://github.com/Vineet-Chandel/Codexa/discussions/10#discussioncomment-17603812",
-            review: "Really like the direction Codexa is heading. The platform feels modern, easy to use, and built with developers in mind. Keep it up Being curious for Project management segment to launch!!",
+            review: "Really like the direction CodeSarthi is heading. The platform feels modern, easy to use, and built with developers in mind. Keep it up Being curious for Project management segment to launch!!",
         },
         {
             name: "Varshal Gupta",
 
             image: "https://avatars.githubusercontent.com/u/266241498?v=4",
             proofUrl: "https://github.com/Vineet-Chandel/Codexa/discussions/10#discussioncomment-17612204",
-            review: "I've watched Codexa grow from just an idea to something people can actually use. It's awesome to see your vision becoming reality. Keep pushing, keep improving, and don't stop building. You've got this! 💙",
+            review: "I've watched CodeSarthi grow from just an idea to something people can actually use. It's awesome to see your vision becoming reality. Keep pushing, keep improving, and don't stop building. You've got this! 💙",
         },
         {
             name: "Bhumika Gupta",
 
             image: "https://avatars.githubusercontent.com/u/280631145?v=4",
             proofUrl: "https://github.com/Vineet-Chandel/Codexa/discussions/10#discussioncomment-17624277",
-            review: "The thing I liked most is that Codexa isn't trying to do too much at once—it feels focused and well thought out. The experience is smooth, and I can see it becoming a really useful platform for developers. Looking forward to the next release.",
+            review: "The thing I liked most is that CodeSarthi isn't trying to do too much at once—it feels focused and well thought out. The experience is smooth, and I can see it becoming a really useful platform for developers. Looking forward to the next release.",
         },
         {
             name: "Sourav Yadav",
 
             image: "https://avatars.githubusercontent.com/u/264805866?v=4",
             proofUrl: "https://github.com/Vineet-Chandel/Codexa/discussions/10#discussioncomment-17698225",
-            review: "Codexa is a game-changer for developers It brings everything a developer needs—from AI resume building and interview preparation to collaboration and project management—into one powerful platform.Clean, smart, and incredibly useful for students and professionals alike.Highly recommended",
+            review: "CodeSarthi is a game-changer for developers It brings everything a developer needs—from AI resume building and interview preparation to collaboration and project management—into one powerful platform.Clean, smart, and incredibly useful for students and professionals alike.Highly recommended",
         },
 
     ];
@@ -153,7 +153,7 @@ export default function Lines() {
 
             image: "https://avatars.githubusercontent.com/u/306396295?v=4",
             proofUrl: "https://github.com/Vineet-Chandel/Codexa/discussions/10#discussioncomment-17678758",
-            review: "Just used the Codexa's resume builder it's really amazing it really helping me in the analysis of my resume thanks a lot for such a great product and vineet looking for the future collaboration with u in my team i will contact u as we start",
+            review: "Just used the CodeSarthi's resume builder it's really amazing it really helping me in the analysis of my resume thanks a lot for such a great product and vineet looking for the future collaboration with u in my team i will contact u as we start",
         },
         {
             name: "Keval",
@@ -167,7 +167,7 @@ export default function Lines() {
 
             image: "https://avatars.githubusercontent.com/u/236558490?v=4",
             proofUrl: "https://github.com/Vineet-Chandel/Codexa/discussions/10#discussioncomment-17839635",
-            review: "To be honest, I genuinely feel that Codexa has become more than just a project, it has already reached the initial stage of a complete ecosystem. A platforming serving as a guide to all the freshmen about where to start and how to proceed in the professional world with clean and soothing interface and interactive environment is what the students needed all along. I appreciate the owner who came up with this idea and implemented it in the form of a wonderful service. I hope that Codexa gets the recognition it deserves and help more and more people in their professional journey. Thank you.",
+            review: "To be honest, I genuinely feel that CodeSarthi has become more than just a project, it has already reached the initial stage of a complete ecosystem. A platforming serving as a guide to all the freshmen about where to start and how to proceed in the professional world with clean and soothing interface and interactive environment is what the students needed all along. I appreciate the owner who came up with this idea and implemented it in the form of a wonderful service. I hope that CodeSarthi gets the recognition it deserves and help more and more people in their professional journey. Thank you.",
         },
         {
             name: "Vinayak Dubey",
@@ -184,21 +184,21 @@ export default function Lines() {
 
             image: "https://avatars.githubusercontent.com/u/236773398?v=4",
             proofUrl: "https://github.com/Vineet-Chandel/Codexa/discussions/10#discussioncomment-17961861",
-            review: "i really like Codexa. It is really helpful for me and programmers. AI assistant is also fast.",
+            review: "i really like CodeSarthi. It is really helpful for me and programmers. AI assistant is also fast.",
         },
         {
             name: "Mayank Dev",
 
             image: "https://avatars.githubusercontent.com/u/220353983?v=4",
             proofUrl: "https://github.com/Vineet-Chandel/Codexa/discussions/10#discussioncomment-18190123",
-            review: "Codexa has been incredibly helpful for my workflow. [Optional: e.g., It really simplified the process of building my resume and getting AI-assisted coding help all in one place.] The platform is very intuitive, and I was most impressed by how smooth the user experience is. I would definitely recommend it to other developers and students looking for an all-in-one platform.",
+            review: "CodeSarthi has been incredibly helpful for my workflow. [Optional: e.g., It really simplified the process of building my resume and getting AI-assisted coding help all in one place.] The platform is very intuitive, and I was most impressed by how smooth the user experience is. I would definitely recommend it to other developers and students looking for an all-in-one platform.",
         },
         {
             name: "Pranjal Gupta",
 
             image: "https://avatars.githubusercontent.com/u/264490914?v=4",
             proofUrl: "https://github.com/Vineet-Chandel/Codexa/discussions/10#discussioncomment-18216618",
-            review: "My experience with Codexa has been really amazing! ❤️\nCodexa is a great platform for anyone who wants to learn coding and improve their technical skills.The content is easy to understand, practical, and beginner- friendly.What I especially appreciate is the effort put into making learning simple and engaging.\nThe guidance and support provided by the platform make the learning journey much smoother.It’s really motivating to have a platform that encourages you to keep learning, practicing, and growing.\nA big thank you to the entire Codexa team for creating such a helpful learning platform.\nHighly recommended for students and aspiring developers!",
+            review: "My experience with CodeSarthi has been really amazing! ❤️\nCodexa is a great platform for anyone who wants to learn coding and improve their technical skills.The content is easy to understand, practical, and beginner- friendly.What I especially appreciate is the effort put into making learning simple and engaging.\nThe guidance and support provided by the platform make the learning journey much smoother.It’s really motivating to have a platform that encourages you to keep learning, practicing, and growing.\nA big thank you to the entire CodeSarthi team for creating such a helpful learning platform.\nHighly recommended for students and aspiring developers!",
         },
 
     ];
@@ -230,7 +230,7 @@ export default function Lines() {
                         </span>
                     </h2>
 
-                    <p className='text-md mt-3 text-gray-300 text-left w-full '  >Here's what some of our users have to say about Codexa</p>
+                    <p className='text-md mt-3 text-gray-300 text-left w-full '  >Here's what some of our users have to say about CodeSarthi</p>
 
                 </div>
                 <div className="relative">

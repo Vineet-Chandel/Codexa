@@ -93,7 +93,7 @@ function buildIndex() {
           description: post.excerpt || "",
           tags: (post.tags || []).join(" "),
           contentWords: contentText.slice(0, 5000),
-          subtitle: `Blog · ${cat.name} Pillar · By ${post.author?.name || "Codexa"}`,
+          subtitle: `Blog · ${cat.name} Pillar · By ${post.author?.name || "CodeSarthi"}`,
         });
       });
     });

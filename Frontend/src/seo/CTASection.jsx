@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom';
 
 /**
  * Reusable CTA section for SEO landing pages.
- * Matches Codexa's existing design language.
+ * Matches CodeSarthi's existing design language.
  *
  * @param {Object} props
  * @param {string} props.heading - CTA heading text

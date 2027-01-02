@@ -188,7 +188,7 @@ export default {
 
 <body>
     <div>General sibling selector property</div>
-    <p>Codexa</p>
+    <p>CodeSarthi</p>
     <div>
         <div>child div content</div>
         <p>CS</p>
@@ -227,7 +227,7 @@ export default {
 
 <body>
     <div>Adjacent sibling selector property</div>
-    <p>Codexa</p>
+    <p>CodeSarthi</p>
     <div>
         <div>child div content</div>
         <p>CS</p>
@@ -267,7 +267,7 @@ export default {
 
 <body>
     <div>Child selector property</div>
-    <p>Codexa</p>
+    <p>CodeSarthi</p>
     <div>
         <div>child div content</div>
         <p>CS</p>
@@ -307,7 +307,7 @@ export default {
 
 <body>
     <div>Descendant selector property</div>
-    <p>Codexa</p>
+    <p>CodeSarthi</p>
     <div>
         <div>child div content</div>
         <p>CS</p>
@@ -730,7 +730,7 @@ export default {
     }
 </style>
 <body>
-    <h1 tabindex="0">Welcome to Codexa</h1>
+    <h1 tabindex="0">Welcome to CodeSarthi</h1>
 </body>
 </html>`,
         },
@@ -747,7 +747,7 @@ export default {
     }
 </style>
 <body>
-    <h1 tabindex="0">Welcome to Codexa</h1>
+    <h1 tabindex="0">Welcome to CodeSarthi</h1>
 </body>
 </html>`,
         },
@@ -764,8 +764,8 @@ export default {
     }
 </style>
 <body>
-    <p>Welcome to Codexa<br>
-        Hello Codexa</p>
+    <p>Welcome to CodeSarthi<br>
+        Hello CodeSarthi</p>
 </body>
 </html>`,
         },
@@ -782,7 +782,7 @@ export default {
     }
 </style>
 <body>
-    <p>Welcome to Codexa</p>
+    <p>Welcome to CodeSarthi</p>
 </body>
 </html>`,
         },
@@ -1115,7 +1115,7 @@ export default {
     </style>
 </head>
 <body>
-    <h1>Codexa</h1>
+    <h1>CodeSarthi</h1>
 </body>
 </html>`,
         },
@@ -1134,7 +1134,7 @@ export default {
     </style>
 </head>
 <body>
-    <h1>Codexa</h1>
+    <h1>CodeSarthi</h1>
 </body>
 </html>`,
         },
@@ -1174,7 +1174,7 @@ export default {
     </style>
 </head>
 <body>
-    <h1>Codexa</h1>
+    <h1>CodeSarthi</h1>
 </body>
 </html>`,
         },
@@ -1195,7 +1195,7 @@ export default {
     </style>
 </head>
 <body>
-    <h1>Codexa</h1>
+    <h1>CodeSarthi</h1>
 </body>
 </html>`,
         },
@@ -1797,7 +1797,7 @@ div {
     </style>
 </head>
 <body>
-    <h2>Codexa</h2>
+    <h2>CodeSarthi</h2>
     <p>
         The CSS overflow controls big content.
         It tells whether to clip content or to
@@ -1824,7 +1824,7 @@ div {
     </style>
 </head>
 <body>
-    <h2>Codexa</h2>
+    <h2>CodeSarthi</h2>
     <p>
         The CSS overflow controls big content.
         It tells whether to clip content or
@@ -1851,7 +1851,7 @@ div {
     </style>
 </head>
 <body>
-    <h2>Codexa</h2>
+    <h2>CodeSarthi</h2>
     <p>
         The CSS overflow controls big content.
         It tells whether to clip content or
@@ -1876,14 +1876,14 @@ div {
         {
           heading: "Width and Height",
           description:
-            "The width and height properties in CSS are used to define the dimensions of an element. The values can be set in various units, such as pixels (px), centimeters (cm), percentages (%), etc.\n\n- .Codexa styling: Sets width, border, text color, size, alignment, padding, and margin for the div.\n- HTML div: Displays \"Codexa\" with the applied styles.",
+            "The width and height properties in CSS are used to define the dimensions of an element. The values can be set in various units, such as pixels (px), centimeters (cm), percentages (%), etc.\n\n- .CodeSarthi styling: Sets width, border, text color, size, alignment, padding, and margin for the div.\n- HTML div: Displays \"CodeSarthi\" with the applied styles.",
           language: "html",
           code: `<!DOCTYPE html>
 <html>
 <head>
     <title>width and height</title>
     <style>
-        .Codexa {
+        .CodeSarthi {
             width: 40%;
             border: 3px solid black;
             font-size: 22px;
@@ -1896,21 +1896,21 @@ div {
     </style>
 </head>
 <body>
-    <div class="Codexa">Codexa</div>
+    <div class="CodeSarthi">CodeSarthi</div>
 </body>
 </html>`,
         },
         {
           heading: "Height and Width of Image",
           description:
-            "To set the height and width of an image, the width and height properties are used. These values can be specified in pixels, percentages, or other units.\n\n- .Codexa styling: Sets the image width to 100px, height to 50px, and adds a 2px black border.\n- HTML image: Displays the image with the applied size and border styles.",
+            "To set the height and width of an image, the width and height properties are used. These values can be specified in pixels, percentages, or other units.\n\n- .CodeSarthi styling: Sets the image width to 100px, height to 50px, and adds a 2px black border.\n- HTML image: Displays the image with the applied size and border styles.",
           language: "html",
           code: `<!DOCTYPE html>
 <html>
 <head>
     <title>Height and width of image</title>
     <style>
-        .Codexa {
+        .CodeSarthi {
             width: 100px;
             height: 50px;
             border: 2px solid black;
@@ -1919,21 +1919,21 @@ div {
 </head>
 <body>
     <h3>Set the width and height of an Image</h3>
-    <img class="Codexa" src="https://media.Codexa.org/wp-content/uploads/20210224031038/Capture4-300x174.PNG">
+    <img class="CodeSarthi" src="https://media.Codexa.org/wp-content/uploads/20210224031038/Capture4-300x174.PNG">
 </body>
 </html>`,
         },
         {
           heading: "max-width",
           description:
-            "The max-width property is used to set the maximum width of a box. Its effect can be seen by resizing the browser window.\n\n- .Codexa styling: Limits the div's width to a maximum of 500px, sets font size to 12px, and adds a 2px black border.\n- HTML div content: Displays a heading and paragraph that will not exceed 500px in width.",
+            "The max-width property is used to set the maximum width of a box. Its effect can be seen by resizing the browser window.\n\n- .CodeSarthi styling: Limits the div's width to a maximum of 500px, sets font size to 12px, and adds a 2px black border.\n- HTML div content: Displays a heading and paragraph that will not exceed 500px in width.",
           language: "html",
           code: `<!DOCTYPE html>
 <html>
 <head>
     <title>max-width of element</title>
     <style>
-        .Codexa {
+        .CodeSarthi {
             max-width: 500px;
             font-size: 12px;
             border: 2px solid black;
@@ -1941,10 +1941,10 @@ div {
     </style>
 </head>
 <body>
-    <div class="Codexa">
-        <h3>Codexa</h3>
+    <div class="CodeSarthi">
+        <h3>CodeSarthi</h3>
         <p>
-            Codexa is a computer science platform
+            CodeSarthi is a computer science platform
             where you can learn programming. It is a Computer
             Science portal for Sarthi.
         </p>
@@ -1962,7 +1962,7 @@ div {
 <head>
     <title>min-width of element</title>
     <style>
-        .Codexa {
+        .CodeSarthi {
             min-width: 400px;
             font-size: 13px;
             border: 2px solid black;
@@ -1970,10 +1970,10 @@ div {
     </style>
 </head>
 <body>
-    <div class="Codexa">
-        <h3>Codexa</h3>
+    <div class="CodeSarthi">
+        <h3>CodeSarthi</h3>
         <p>
-            Codexa is a computer science platform
+            CodeSarthi is a computer science platform
             where you can learn programming. It is a Computer
             Science portal for Sarthi.
         </p>
@@ -1984,24 +1984,24 @@ div {
         {
           heading: "max-height",
           description:
-            "The max-height property is used to set the maximum height of a box. Its effect can be seen by resizing the browser window.\n\n- .Codexa styling: Sets a maximum height of 100px and adds a 2px black border to the div.\n- HTML div content: Displays a heading and paragraph, which will be restricted to the max height of 100px.",
+            "The max-height property is used to set the maximum height of a box. Its effect can be seen by resizing the browser window.\n\n- .CodeSarthi styling: Sets a maximum height of 100px and adds a 2px black border to the div.\n- HTML div content: Displays a heading and paragraph, which will be restricted to the max height of 100px.",
           language: "html",
           code: `<!DOCTYPE html>
 <html>
 <head>
     <title>max-height of element</title>
     <style>
-        .Codexa {
+        .CodeSarthi {
             max-height: 100px;
             border: 2px solid black;
         }
     </style>
 </head>
 <body>
-    <div class="Codexa">
-        <h3>Codexa</h3>
+    <div class="CodeSarthi">
+        <h3>CodeSarthi</h3>
         <p>
-            Codexa is a computer science platform
+            CodeSarthi is a computer science platform
             where you can learn programming. It is a Computer
             Science portal for Sarthi.
         </p>
@@ -2012,24 +2012,24 @@ div {
         {
           heading: "min-height",
           description:
-            "The min-height property is used to set the minimum height of a box. Its effect can be seen by resizing the browser window.\n\n- .Codexa styling: Sets a minimum height of 50px and adds a 2px black border to the div.\n- HTML div content: Ensures the div is at least 50px tall while displaying the heading and paragraph.",
+            "The min-height property is used to set the minimum height of a box. Its effect can be seen by resizing the browser window.\n\n- .CodeSarthi styling: Sets a minimum height of 50px and adds a 2px black border to the div.\n- HTML div content: Ensures the div is at least 50px tall while displaying the heading and paragraph.",
           language: "html",
           code: `<!DOCTYPE html>
 <html>
 <head>
     <title>min-height of element</title>
     <style>
-        .Codexa {
+        .CodeSarthi {
             min-height: 50px;
             border: 2px solid black;
         }
     </style>
 </head>
 <body>
-    <div class="Codexa">
-        <h3>Codexa</h3>
+    <div class="CodeSarthi">
+        <h3>CodeSarthi</h3>
         <p>
-            Codexa is a computer science platform
+            CodeSarthi is a computer science platform
             where you can learn programming. It is a Computer
             Science portal for Sarthi.
         </p>
@@ -2107,7 +2107,7 @@ div {
     </style>
 </head>
 <body>
-    <p>Hello Codexa</p>
+    <p>Hello CodeSarthi</p>
 </body>
 </html>`,
         },
@@ -2295,7 +2295,7 @@ div {
     </style>
 </head>
 <body>
-    <h1>NEWSPAPER Codexa</h1>
+    <h1>NEWSPAPER CodeSarthi</h1>
     <div>
         CSS Text Formatting refers to applying styles to text elements to control appearance and layout.
         This includes properties for color, alignment, decoration, indentation, justification, shadows,
@@ -2342,7 +2342,7 @@ div {
     </style>
 </head>
 <body>
-    <p>Welcome to Codexa</p>
+    <p>Welcome to CodeSarthi</p>
 </body>
 </html>`,
         },
@@ -2363,7 +2363,7 @@ div {
     </style>
 </head>
 <body>
-    <p>Welcome to Codexa</p>
+    <p>Welcome to CodeSarthi</p>
 </body>
 </html>`,
         },
@@ -2384,7 +2384,7 @@ div {
     </style>
 </head>
 <body>
-    <bdo dir="rtl">Welcome to Codexa</bdo>
+    <bdo dir="rtl">Welcome to CodeSarthi</bdo>
 </body>
 </html>`,
         },
@@ -2404,7 +2404,7 @@ div {
           code: `<html>
 <head>
     <style>
-        .Codexa {
+        .CodeSarthi {
             font-family: Arial, Helvetica, sans-serif;
             font-size: 60px;
             color: #090;
@@ -2413,7 +2413,7 @@ div {
     </style>
 </head>
 <body>
-    <div class="Codexa">Codexa</div>
+    <div class="CodeSarthi">CodeSarthi</div>
 </body>
 </html>`,
         },
@@ -2577,7 +2577,7 @@ p {
     </style>
 </head>
 <body>
-    <h1>Codexa</h1>
+    <h1>CodeSarthi</h1>
     <h2>text-align property</h2>
 
     <div class="main">
@@ -2733,7 +2733,7 @@ p {
     </style>
 </head>
 <body>
-    <div>Hello Codexa</div>
+    <div>Hello CodeSarthi</div>
 </body>
 </html>`,
           image: {
@@ -2761,7 +2761,7 @@ p {
     </style>
 </head>
 <body>
-    <div>Hello Codexa</div>
+    <div>Hello CodeSarthi</div>
 </body>
 </html>`,
           image: {
@@ -2970,7 +2970,7 @@ p {
             display: block;
         }
 
-        .Codexa {
+        .CodeSarthi {
             margin-left: 20px;
             font-size: 42px;
             font-weight: bold;
@@ -2989,7 +2989,7 @@ p {
     </style>
 </head>
 <body>
-    <div class="Codexa">Codexa</div>
+    <div class="CodeSarthi">CodeSarthi</div>
     <div class="Sarthi">display: block; property</div>
     <div class="main">
         <div id="Sarthi1">Block 1</div>
@@ -3353,7 +3353,7 @@ p {
 </head>
 
 <body>
-    <h1>Codexa</h1>
+    <h1>CodeSarthi</h1>
 
     <h3>CSS overflow Property</h3>
 
@@ -3397,7 +3397,7 @@ p {
 </head>
 
 <body>
-    <h1>Codexa</h1>
+    <h1>CodeSarthi</h1>
     <h3>CSS overflow Property</h3>
     <p>
         CSS (Cascading Style Sheets) is used to 
@@ -3829,16 +3829,16 @@ p {
 <body>
     <div id="box">
         <div>1
-            <p>Codexa</p>
+            <p>CodeSarthi</p>
         </div>
         <div>2
-            <p>Codexa</p>
+            <p>CodeSarthi</p>
         </div>
         <div>3
-            <p>Codexa</p>
+            <p>CodeSarthi</p>
         </div>
         <div>4
-            <p>Codexa</p>
+            <p>CodeSarthi</p>
         </div>
     </div>
 </body>
@@ -3876,16 +3876,16 @@ p {
 <body>
     <div id="box">
         <div>1
-            <p>Codexa</p>
+            <p>CodeSarthi</p>
         </div>
         <div>2
-            <p>Codexa</p>
+            <p>CodeSarthi</p>
         </div>
         <div>3
-            <p>Codexa</p>
+            <p>CodeSarthi</p>
         </div>
         <div>4
-            <p>Codexa</p>
+            <p>CodeSarthi</p>
         </div>
     </div>
 </body>
@@ -3923,16 +3923,16 @@ p {
 <body>
     <div id="box">
         <div>1
-            <p>Codexa</p>
+            <p>CodeSarthi</p>
         </div>
         <div>2
-            <p>Codexa</p>
+            <p>CodeSarthi</p>
         </div>
         <div>3
-            <p>Codexa</p>
+            <p>CodeSarthi</p>
         </div>
         <div>4
-            <p>Codexa</p>
+            <p>CodeSarthi</p>
         </div>
     </div>
 </body>
@@ -3970,16 +3970,16 @@ p {
 <body>
     <div id="box">
         <div>1
-            <p>Codexa</p>
+            <p>CodeSarthi</p>
         </div>
         <div>2
-            <p>Codexa</p>
+            <p>CodeSarthi</p>
         </div>
         <div>3
-            <p>Codexa</p>
+            <p>CodeSarthi</p>
         </div>
         <div>4
-            <p>Codexa</p>
+            <p>CodeSarthi</p>
         </div>
     </div>
 </body>
@@ -4017,16 +4017,16 @@ p {
 <body>
     <div id="box">
         <div>1
-            <p>Codexa</p>
+            <p>CodeSarthi</p>
         </div>
         <div>2
-            <p>Codexa</p>
+            <p>CodeSarthi</p>
         </div>
         <div>3
-            <p>Codexa</p>
+            <p>CodeSarthi</p>
         </div>
         <div>4
-            <p>Codexa</p>
+            <p>CodeSarthi</p>
         </div>
     </div>
 </body>
@@ -4064,16 +4064,16 @@ p {
 <body>
     <div id="box">
         <div>1
-            <p>Codexa</p>
+            <p>CodeSarthi</p>
         </div>
         <div>2
-            <p>Codexa</p>
+            <p>CodeSarthi</p>
         </div>
         <div>3
-            <p>Codexa</p>
+            <p>CodeSarthi</p>
         </div>
         <div>4
-            <p>Codexa</p>
+            <p>CodeSarthi</p>
         </div>
     </div>
 </body>
@@ -4111,16 +4111,16 @@ p {
 <body>
     <div id="box">
         <div>1
-            <p>Codexa</p>
+            <p>CodeSarthi</p>
         </div>
         <div>2
-            <p>Codexa</p>
+            <p>CodeSarthi</p>
         </div>
         <div>3
-            <p>Codexa</p>
+            <p>CodeSarthi</p>
         </div>
         <div>4
-            <p>Codexa</p>
+            <p>CodeSarthi</p>
         </div>
     </div>
 </body>
@@ -4158,16 +4158,16 @@ p {
 <body>
     <div id="box">
         <div>1
-            <p>Codexa</p>
+            <p>CodeSarthi</p>
         </div>
         <div>2
-            <p>Codexa</p>
+            <p>CodeSarthi</p>
         </div>
         <div>3
-            <p>Codexa</p>
+            <p>CodeSarthi</p>
         </div>
         <div>4
-            <p>Codexa</p>
+            <p>CodeSarthi</p>
         </div>
     </div>
 </body>
@@ -4219,7 +4219,7 @@ p {
 
 <body>
     <center>
-        <h1 style="color:green;">Codexa</h1>
+        <h1 style="color:green;">CodeSarthi</h1>
 
         <div id="normal">
             <div style="background-color:blue;">
@@ -4261,7 +4261,7 @@ p {
 
 <body>
     <center>
-        <h1 style="color:green;">Codexa</h1>
+        <h1 style="color:green;">CodeSarthi</h1>
 
         <div id="stretch">
             <div style="background-color:Purple;">
@@ -4303,7 +4303,7 @@ p {
 
 <body>
     <center>
-        <h1 style="color:green;">Codexa</h1>
+        <h1 style="color:green;">CodeSarthi</h1>
 
         <div id="center">
             <div style="background-color:Purple;">
@@ -4346,7 +4346,7 @@ p {
 
 <body>
     <center>
-        <h1 style="color:green;">Codexa</h1>
+        <h1 style="color:green;">CodeSarthi</h1>
 
         <div id="flex-start">
             <div style="background-color:Purple;">
@@ -4388,7 +4388,7 @@ p {
 
 <body>
     <center>
-        <h1 style="color:green;">Codexa</h1>
+        <h1 style="color:green;">CodeSarthi</h1>
 
         <div id="flex-end">
             <div style="background-color:Purple;">
@@ -4430,7 +4430,7 @@ p {
 
 <body>
     <center>
-        <h1 style="color:green;">Codexa</h1>
+        <h1 style="color:green;">CodeSarthi</h1>
 
         <div id="baseline">
             <div style="background-color:Purple;">
@@ -4472,7 +4472,7 @@ p {
 
 <body>
     <center>
-        <h1 style="color:green;">Codexa</h1>
+        <h1 style="color:green;">CodeSarthi</h1>
 
         <div id="initial">
             <div style="background-color:Purple;">
@@ -4522,7 +4522,7 @@ p {
 
 <body>
     <center>
-        <h1 style="color:green;">Codexa</h1>
+        <h1 style="color:green;">CodeSarthi</h1>
 
         <div id="parent">
             <div style="background-color:Purple;">
@@ -4604,7 +4604,7 @@ p {
         </style>
     </head>
     <body>
-        <div class="Sarthi">Codexa</div>
+        <div class="Sarthi">CodeSarthi</div>
         <h2>align-content: center;</h2>
         <div class="main-container">
             <div>1</div>
@@ -4662,7 +4662,7 @@ p {
         </style>
     </head>
     <body>
-        <div class="Sarthi">Codexa</div>
+        <div class="Sarthi">CodeSarthi</div>
         <h2>align-content: stretch;</h2>
         <div class="main-container">
             <div>1</div>
@@ -4720,7 +4720,7 @@ p {
         </style>
     </head>
     <body>
-        <div class="Sarthi">Codexa</div>
+        <div class="Sarthi">CodeSarthi</div>
         <h2>align-content: flex-start;</h2>
         <div class="main-container">
             <div>1</div>
@@ -4778,7 +4778,7 @@ p {
         </style>
     </head>
     <body>
-        <div class="Sarthi">Codexa</div>
+        <div class="Sarthi">CodeSarthi</div>
         <h2>align-content: flex-end;</h2>
         <div class="main-container">
             <div>1</div>
@@ -4836,7 +4836,7 @@ p {
         </style>
     </head>
     <body>
-        <div class="Sarthi">Codexa</div>
+        <div class="Sarthi">CodeSarthi</div>
         <h2>align-content: space-around;</h2>
         <div class="main-container">
             <div>1</div>
@@ -4894,7 +4894,7 @@ p {
         </style>
     </head>
     <body>
-        <div class="Sarthi">Codexa</div>
+        <div class="Sarthi">CodeSarthi</div>
         <h2>align-content: space-between;</h2>
         <div class="main-container">
             <div>1</div>
@@ -5121,7 +5121,7 @@ footer  { grid-area: footer; }`,
             grid-gap: 10px;
         }
 
-        .Codexa {
+        .CodeSarthi {
             background-color: white;
             border: 1px solid white;
             font-size: 30px;
@@ -5132,14 +5132,14 @@ footer  { grid-area: footer; }`,
 
 <body>
     <div class="Sarthi">
-        <div class="Codexa">A</div>
-        <div class="Codexa">B</div>
-        <div class="Codexa">C</div>
-        <div class="Codexa">D</div>
-        <div class="Codexa">E</div>
-        <div class="Codexa">F</div>
-        <div class="Codexa">G</div>
-        <div class="Codexa">H</div>
+        <div class="CodeSarthi">A</div>
+        <div class="CodeSarthi">B</div>
+        <div class="CodeSarthi">C</div>
+        <div class="CodeSarthi">D</div>
+        <div class="CodeSarthi">E</div>
+        <div class="CodeSarthi">F</div>
+        <div class="CodeSarthi">G</div>
+        <div class="CodeSarthi">H</div>
     </div>
 </body>
 </html>`,
@@ -5170,7 +5170,7 @@ footer  { grid-area: footer; }`,
             grid-gap: 10px;
         }
 
-        .Codexa {
+        .CodeSarthi {
             background-color: white;
             border: 1px solid white;
             font-size: 30px;
@@ -5181,14 +5181,14 @@ footer  { grid-area: footer; }`,
 
 <body>
     <div class="Sarthi">
-        <div class="Codexa">Sarthi</div>
-        <div class="Codexa">Codexa</div>
-        <div class="Codexa">C</div>
-        <div class="Codexa">D</div>
-        <div class="Codexa">E</div>
-        <div class="Codexa">F</div>
-        <div class="Codexa">G</div>
-        <div class="Codexa">H</div>
+        <div class="CodeSarthi">Sarthi</div>
+        <div class="CodeSarthi">CodeSarthi</div>
+        <div class="CodeSarthi">C</div>
+        <div class="CodeSarthi">D</div>
+        <div class="CodeSarthi">E</div>
+        <div class="CodeSarthi">F</div>
+        <div class="CodeSarthi">G</div>
+        <div class="CodeSarthi">H</div>
     </div>
 </body>
 </html>`,
@@ -5255,7 +5255,7 @@ footer  { grid-area: footer; }`,
 </head>
 
 <body>
-    <h1>Codexa</h1>
+    <h1>CodeSarthi</h1>
     <h2>Grid-gap property</h2>
     <p>This grid has a 50px gap between
         columns and 10px gap between rows:
@@ -5315,7 +5315,7 @@ footer  { grid-area: footer; }`,
 </head>
 
 <body>
-    <h1>Codexa</h1>
+    <h1>CodeSarthi</h1>
     <h2>Grid-gap property</h2>
     <p>This grid has a 8% gap between columns
         and 5% gap between rows:
@@ -5577,7 +5577,7 @@ body {
         background-color: green;
     }
     
-    .Codexa {
+    .CodeSarthi {
         text-align: center;
         font-size: 35px;
         background-color: white;
@@ -5588,7 +5588,7 @@ body {
 </head>
 <body>
     <div class="main">
-        <div class="Codexa">Codexa</div>
+        <div class="CodeSarthi">CodeSarthi</div>
     </div>
 </body>
 </html>`,
@@ -5601,7 +5601,7 @@ body {
         {
           heading: "Example 1: Without the transform Property",
           description:
-            "This baseline demonstration displays a standard un-transformed card layout element (`.Codexa`) rendered inside a green grid wrapper (`.main`) without any `transform` geometry applied, providing a visual reference point.",
+            "This baseline demonstration displays a standard un-transformed card layout element (`.CodeSarthi`) rendered inside a green grid wrapper (`.main`) without any `transform` geometry applied, providing a visual reference point.",
           language: "html",
           code: `<html>
 <head>
@@ -5612,7 +5612,7 @@ body {
         background-color: green;
     }
     
-    .Codexa {
+    .CodeSarthi {
         text-align: center;
         font-size: 35px;
         background-color: white;
@@ -5623,7 +5623,7 @@ body {
 
 <body>
     <div class="main">
-        <div class="Codexa">Codexa</div>
+        <div class="CodeSarthi">CodeSarthi</div>
     </div>
 </body>
 </html>`,
@@ -5643,7 +5643,7 @@ body {
         transform-style: preserve-3d;
     }
     
-    .Codexa {
+    .CodeSarthi {
         text-align: center;
         font-size: 35px;
         background-color: white;
@@ -5657,7 +5657,7 @@ body {
 
 <body>
     <div class="main">
-        <div class="Codexa">Codexa</div>
+        <div class="CodeSarthi">CodeSarthi</div>
     </div>
 </body>
 </html>`,
@@ -5675,7 +5675,7 @@ body {
         padding: 30px;
         background-color: green;
     }
-    .Codexa {
+    .CodeSarthi {
         text-align: center;
         font-size: 35px;
         background-color: white;
@@ -5686,7 +5686,7 @@ body {
 </head>
 <body>
     <div class="main">
-        <div class="Codexa">Codexa</div>
+        <div class="CodeSarthi">CodeSarthi</div>
     </div>
 </body>
 </html>`,
@@ -5704,7 +5704,7 @@ body {
         padding: 30px;
         background-color: green;
     }
-    .Codexa {
+    .CodeSarthi {
         text-align: center;
         font-size: 35px;
         background-color: white;
@@ -5715,7 +5715,7 @@ body {
 </head>
 <body>
     <div class="main">
-        <div class="Codexa">Codexa</div>
+        <div class="CodeSarthi">CodeSarthi</div>
     </div>
 </body>
 </html>`,
@@ -5733,7 +5733,7 @@ body {
         padding: 30px;
         background-color: green;
     }
-    .Codexa {
+    .CodeSarthi {
         text-align: center;
         font-size: 35px;
         background-color: white;
@@ -5744,7 +5744,7 @@ body {
 </head>
 <body>
     <div class="main">
-        <div class="Codexa">Codexa</div>
+        <div class="CodeSarthi">CodeSarthi</div>
     </div>
 </body>
 </html>`,
@@ -5762,7 +5762,7 @@ body {
         padding: 30px;
         background-color: green;
     }
-    .Codexa {
+    .CodeSarthi {
         text-align: center;
         font-size: 35px;
         background-color: white;
@@ -5773,7 +5773,7 @@ body {
 </head>
 <body>
     <div class="main">
-        <div class="Codexa">Codexa</div>
+        <div class="CodeSarthi">CodeSarthi</div>
     </div>
 </body>
 </html>`,
@@ -5791,7 +5791,7 @@ body {
         padding: 30px;
         background-color: green;
     }
-    .Codexa {
+    .CodeSarthi {
         text-align: center;
         font-size: 35px;
         background-color: white;
@@ -5802,7 +5802,7 @@ body {
 </head>
 <body>
     <div class="main">
-        <div class="Codexa">Codexa</div>
+        <div class="CodeSarthi">CodeSarthi</div>
     </div>
 </body>
 </html>`,
@@ -5820,7 +5820,7 @@ body {
         padding: 30px;
         background-color: green;
     }
-    .Codexa {
+    .CodeSarthi {
         text-align: center;
         font-size: 35px;
         background-color: white;
@@ -5831,7 +5831,7 @@ body {
 </head>
 <body>
     <div class="main">
-        <div class="Codexa">Codexa</div>
+        <div class="CodeSarthi">CodeSarthi</div>
     </div>
 </body>
 </html>`,
@@ -5849,7 +5849,7 @@ body {
         padding: 30px;
         background-color: green;
     }
-    .Codexa {
+    .CodeSarthi {
         text-align: center;
         font-size: 35px;
         background-color: white;
@@ -5860,7 +5860,7 @@ body {
 </head>
 <body>
     <div class="main">
-        <div class="Codexa">Codexa</div>
+        <div class="CodeSarthi">CodeSarthi</div>
     </div>
 </body>
 </html>`,
@@ -5878,7 +5878,7 @@ body {
         padding: 30px;
         background-color: green;
     }
-    .Codexa {
+    .CodeSarthi {
         text-align: center;
         font-size: 35px;
         background-color: white;
@@ -5889,7 +5889,7 @@ body {
 </head>
 <body>
     <div class="main">
-        <div class="Codexa">Codexa</div>
+        <div class="CodeSarthi">CodeSarthi</div>
     </div>
 </body>
 </html>`,
@@ -5907,7 +5907,7 @@ body {
         padding: 30px;
         background-color: green;
     }
-    .Codexa {
+    .CodeSarthi {
         text-align: center;
         font-size: 35px;
         background-color: white;
@@ -5918,7 +5918,7 @@ body {
 </head>
 <body>
     <div class="main">
-        <div class="Codexa">Codexa</div>
+        <div class="CodeSarthi">CodeSarthi</div>
     </div>
 </body>
 </html>`,
@@ -5936,7 +5936,7 @@ body {
         padding: 30px;
         background-color: green;
     }
-    .Codexa {
+    .CodeSarthi {
         text-align: center;
         font-size: 35px;
         background-color: white;
@@ -5947,7 +5947,7 @@ body {
 </head>
 <body>
     <div class="main">
-        <div class="Codexa">Codexa</div>
+        <div class="CodeSarthi">CodeSarthi</div>
     </div>
 </body>
 </html>`,
@@ -5965,7 +5965,7 @@ body {
         padding: 30px;
         background-color: green;
     }
-    .Codexa {
+    .CodeSarthi {
         text-align: center;
         font-size: 35px;
         background-color: white;
@@ -5976,7 +5976,7 @@ body {
 </head>
 <body>
     <div class="main">
-        <div class="Codexa">Codexa</div>
+        <div class="CodeSarthi">CodeSarthi</div>
     </div>
 </body>
 </html>`,
@@ -5994,7 +5994,7 @@ body {
         padding: 30px;
         background-color: green;
     }
-    .Codexa {
+    .CodeSarthi {
         text-align: center;
         font-size: 35px;
         background-color: white;
@@ -6006,7 +6006,7 @@ body {
 
 <body>
     <div class="main">
-        <div class="Codexa">Codexa</div>
+        <div class="CodeSarthi">CodeSarthi</div>
     </div>
 </body>
 </html>`,
@@ -6024,7 +6024,7 @@ body {
         padding: 30px;
         background-color: green;
     }
-    .Codexa {
+    .CodeSarthi {
         text-align: center;
         font-size: 35px;
         background-color: white;
@@ -6035,7 +6035,7 @@ body {
 </head>
 <body>
     <div class="main">
-        <div class="Codexa">Codexa</div>
+        <div class="CodeSarthi">CodeSarthi</div>
     </div>
 </body>
 </html>`,
@@ -6053,7 +6053,7 @@ body {
         padding: 30px;
         background-color: green;
     }
-    .Codexa {
+    .CodeSarthi {
         text-align: center;
         font-size: 35px;
         background-color: white;
@@ -6064,7 +6064,7 @@ body {
 </head>
 <body>
     <div class="main">
-        <div class="Codexa">Codexa</div>
+        <div class="CodeSarthi">CodeSarthi</div>
     </div>
 </body>
 </html>`,
@@ -6082,7 +6082,7 @@ body {
         padding: 30px;
         background-color: green;
     }
-    .Codexa {
+    .CodeSarthi {
         text-align: center;
         font-size: 35px;
         background-color: white;
@@ -6093,7 +6093,7 @@ body {
 </head>
 <body>
     <div class="main">
-        <div class="Codexa">Codexa</div>
+        <div class="CodeSarthi">CodeSarthi</div>
     </div>
 </body>
 </html>`,
@@ -6111,7 +6111,7 @@ body {
         padding: 30px;
         background-color: green;
     }
-    .Codexa {
+    .CodeSarthi {
         text-align: center;
         font-size: 35px;
         background-color: white;
@@ -6122,7 +6122,7 @@ body {
 </head>
 <body>
     <div class="main">
-        <div class="Codexa">Codexa</div>
+        <div class="CodeSarthi">CodeSarthi</div>
     </div>
 </body>
 </html>`,
@@ -6140,7 +6140,7 @@ body {
         padding: 30px;
         background-color: green;
     }
-    .Codexa {
+    .CodeSarthi {
         text-align: center;
         font-size: 35px;
         background-color: white;
@@ -6151,7 +6151,7 @@ body {
 </head>
 <body>
     <div class="main">
-        <div class="Codexa">Codexa</div>
+        <div class="CodeSarthi">CodeSarthi</div>
     </div>
 </body>
 </html>`,
@@ -6169,7 +6169,7 @@ body {
         padding: 30px;
         background-color: green;
     }
-    .Codexa {
+    .CodeSarthi {
         text-align: center;
         font-size: 35px;
         background-color: white;
@@ -6180,7 +6180,7 @@ body {
 </head>
 <body>
     <div class="main">
-        <div class="Codexa">Codexa</div>
+        <div class="CodeSarthi">CodeSarthi</div>
     </div>
 </body>
 </html>`,
@@ -6198,7 +6198,7 @@ body {
         padding: 30px;
         background-color: green;
     }
-    .Codexa {
+    .CodeSarthi {
         text-align: center;
         font-size: 35px;
         background-color: white;
@@ -6209,7 +6209,7 @@ body {
 </head>
 <body>
     <div class="main">
-        <div class="Codexa">Codexa</div>
+        <div class="CodeSarthi">CodeSarthi</div>
     </div>
 </body>
 </html>`,
@@ -6217,7 +6217,7 @@ body {
         {
           heading: "Example 22: inherit Property Value",
           description:
-            "This demonstration shows a child element inheriting transformation geometry directly from its DOM wrapper container (`.main` applies `rotateX(45deg)` while `.Codexa` declares `transform: inherit;`), multiplying the total forward tilting angle.",
+            "This demonstration shows a child element inheriting transformation geometry directly from its DOM wrapper container (`.main` applies `rotateX(45deg)` while `.CodeSarthi` declares `transform: inherit;`), multiplying the total forward tilting angle.",
           language: "html",
           code: `<html>
 <head>
@@ -6228,7 +6228,7 @@ body {
         background-color: green;
         transform: rotateX(45deg);
     }
-    .Codexa {
+    .CodeSarthi {
         text-align: center;
         font-size: 35px;
         background-color: white;
@@ -6239,7 +6239,7 @@ body {
 </head>
 <body>
     <div class="main">
-        <div class="Codexa">Codexa</div>
+        <div class="CodeSarthi">CodeSarthi</div>
     </div>
 </body>
 </html>`,
@@ -6649,7 +6649,7 @@ body {
 
 <body>
     <div class="Codexa1">
-        <h1>Welcome to Codexa!</h1>
+        <h1>Welcome to CodeSarthi!</h1>
     </div>
     <br><br>
     <div class="Codexa2"> A computer Science portal </div>
@@ -6694,7 +6694,7 @@ body {
 
 <body>
     <div class="Codexa1">
-        <h1>Welcome to Codexa!</h1>
+        <h1>Welcome to CodeSarthi!</h1>
     </div>
     <br><br>
     <div class="Codexa2"> A computer Science portal </div>
@@ -6739,7 +6739,7 @@ body {
 
 <body>
     <div class="Codexa1">
-        <h1>Welcome to Codexa!</h1>
+        <h1>Welcome to CodeSarthi!</h1>
     </div>
     <br><br>
     <div class="Codexa2"> A computer Science portal </div>
@@ -6783,7 +6783,7 @@ body {
 
 <body>
     <div class="Codexa1">
-        <h1>Welcome to Codexa!</h1>
+        <h1>Welcome to CodeSarthi!</h1>
     </div>
     <br><br>
     <div class="Codexa2"> A computer Science portal </div>
@@ -6826,7 +6826,7 @@ body {
 
 <body>
     <div class="Codexa1">
-        <h1>Welcome to Codexa!</h1>
+        <h1>Welcome to CodeSarthi!</h1>
     </div>
     <br><br>
     <div class="Codexa2"> A computer Science portal </div>
@@ -6875,7 +6875,7 @@ body {
     </style>
 </head>
 <body>
-    <h1> Codexa </h1>
+    <h1> CodeSarthi </h1>
 </body>
 </html>`,
         },

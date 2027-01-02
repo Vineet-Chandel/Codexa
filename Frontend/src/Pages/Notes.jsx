@@ -2754,7 +2754,7 @@ const Notes = () => {
           <div className="fixed inset-0 z-[110] flex items-center justify-center bg-theme-bg-primary/80 backdrop-blur-sm p-4">
             <div className="w-full max-w-md bg-theme-bg-primary border border-theme-border-primary/10 rounded-xl shadow-2xl p-5 space-y-4 animate-in fade-in zoom-in-95 duration-150">
               <div className="flex items-center justify-between border-b border-theme-border-primary/10/60 pb-3">
-                <h3 className="text-sm font-semibold text-theme-text-primary">Convert Note to Codexa Issue</h3>
+                <h3 className="text-sm font-semibold text-theme-text-primary">Convert Note to CodeSarthi Issue</h3>
                 <button onClick={() => setShowIssueModal(false)} className="text-theme-text-disabled hover:text-theme-text-primary">
                   <X size={15} />
                 </button>

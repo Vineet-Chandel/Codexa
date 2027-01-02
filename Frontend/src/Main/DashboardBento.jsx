@@ -54,7 +54,7 @@ const DashboardBento = () => {
               <div className="w-full bg-[#0d0f12]  rounded-2xl shadow-[0_10px_40px_rgba(0,0,0,0.9)] relative overflow-hidden mb-8 transition-all duration-500  ">
                 <img
                   src="https://res.cloudinary.com/dj0ivep44/image/upload/v1785955500/Screenshot_2026-08-06_at_12.14.04_AM_p31mh3.png"
-                  alt="Codexa Interactive Dashboard"
+                  alt="CodeSarthi Interactive Dashboard"
                   className="w-full h-auto object-cover rounded-2xl transform transition-transform duration-700 "
                 />
 

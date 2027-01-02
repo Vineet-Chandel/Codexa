@@ -6,7 +6,7 @@ description: "How to use team analytics to track velocity and AI verification ra
 
 # Analytics and Insights
 
-Codexa provides team analytics to help you understand velocity, bottleneck areas, and AI verification success rates.
+CodeSarthi provides team analytics to help you understand velocity, bottleneck areas, and AI verification success rates.
 
 ## Dashboard overview
 

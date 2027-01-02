@@ -1,10 +1,10 @@
 ---
 slug: /
 sidebar_position: 1
-title: Welcome to Codexa
+title: Welcome to CodeSarthi
 ---
 
-# Codexa Documentation
+# CodeSarthi Documentation
 
 
 ## What you can do

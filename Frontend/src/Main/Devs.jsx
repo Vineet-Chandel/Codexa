@@ -87,7 +87,7 @@ bg-black
         <div className='w-full p-4 lg:w-1/2  flex flex-col gap-8
 justify-center items-center justify-center'>
           <p className='text-[#f9f9f9] font-display font-normal text-lg sm:text-xl leading-relaxed justify-start'>
-            "I built Codexa alone, from scratch, while managing everything else in life. Every server, every domain, every tool you see here was paid out of pocket."
+            "I built CodeSarthi alone, from scratch, while managing everything else in life. Every server, every domain, every tool you see here was paid out of pocket."
           </p>
           <p className="text-zinc-400 font-display font-normal text-sm sm:text-base leading-relaxed">
             No funding. No team. No company backing. Just a developer who wanted to create something genuinely useful for engineers in India, Ecosystem that actually helps you grow.
@@ -102,7 +102,7 @@ sm:text-md
             </p>
             <p className='flex  justify-end text-white/50 mt-1 font-poppins font-medium text-sm
 sm:text-md
-'>Engineer  @Codexa
+'>Engineer  @CodeSarthi
             </p>
           </div>
 

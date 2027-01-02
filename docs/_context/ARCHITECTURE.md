@@ -1,6 +1,6 @@
-# Codexa — architecture
+# CodeSarthi — architecture
 
-> System-level architecture of the Codexa platform. This document covers deployment topology, layer structure, data flow, and the 3-agent verification pipeline. For field-level model docs see [`Backend/docs/MODELS.md`](./Backend/docs/MODELS.md); for API routes see [`Backend/docs/API.md`](./Backend/docs/API.md); for frontend routing see [`Frontend/docs/ROUTING.md`](./Frontend/docs/ROUTING.md).
+> System-level architecture of the CodeSarthi platform. This document covers deployment topology, layer structure, data flow, and the 3-agent verification pipeline. For field-level model docs see [`Backend/docs/MODELS.md`](./Backend/docs/MODELS.md); for API routes see [`Backend/docs/API.md`](./Backend/docs/API.md); for frontend routing see [`Frontend/docs/ROUTING.md`](./Frontend/docs/ROUTING.md).
 
 ---
 
@@ -156,7 +156,7 @@ sequenceDiagram
 
 ## Verification pipeline — Pramana (3-agent adversarial)
 
-The heart of Codexa's project management system. When a developer submits evidence for a completed issue, the system runs a three-agent adversarial verification pipeline.
+The heart of CodeSarthi's project management system. When a developer submits evidence for a completed issue, the system runs a three-agent adversarial verification pipeline.
 
 ### Pipeline overview
 

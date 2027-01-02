@@ -1,4 +1,4 @@
-# Codexa — workflows
+# CodeSarthi — workflows
 
 > User-facing workflows traced end-to-end through the codebase. Each workflow shows the exact sequence of frontend navigation, API calls, backend processing, and data mutations. For API details see [`Backend/docs/API.md`](./Backend/docs/API.md); for model schemas see [`Backend/docs/MODELS.md`](./Backend/docs/MODELS.md).
 

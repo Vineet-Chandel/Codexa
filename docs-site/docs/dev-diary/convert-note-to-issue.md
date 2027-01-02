@@ -6,7 +6,7 @@ description: "How to convert your personal notes directly into team issues."
 
 # Convert Note to Issue
 
-Codexa allows you to seamlessly bridge your personal Dev Diary with your team's workflow by converting personal notes directly into trackable issues.
+CodeSarthi allows you to seamlessly bridge your personal Dev Diary with your team's workflow by converting personal notes directly into trackable issues.
 
 ## Why convert notes?
 

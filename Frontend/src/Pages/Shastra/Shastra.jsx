@@ -329,7 +329,7 @@ const Footer = () => (
                 href="#"
                 className="relative text-theme-text-muted after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-full after:origin-right after:scale-x-0 after:bg-zinc-400 after:transition-transform after:duration-300 hover:after:origin-left hover:after:scale-x-100"
             >
-                Codexa
+                CodeSarthi
             </a>
         </p>
     </motion.div>
